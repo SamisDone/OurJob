@@ -37,6 +37,9 @@ describe("key encryption", () => {
 
   it("accepts a pasted key with spaces or quotes and refuses other text", () => {
     expect(normalizeKey(`  "${KEY}"\n`)).toBe(KEY);
+    // The newer format starts with "AQ." and has dots (fictional value).
+    const newer = "AQ.Ab8RN6FictionalKeyForTests.0000000000000000000000";
+    expect(normalizeKey(newer)).toBe(newer);
     expect(normalizeKey("my key")).toBeNull();
     expect(normalizeKey("https://aistudio.google.com/apikey")).toBeNull();
   });

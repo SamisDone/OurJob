@@ -124,7 +124,7 @@ export function GeminiKeyForm({ initial, onSaved }: { initial?: KeyStatus; onSav
             spellCheck={false}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="AIza..."
+            placeholder="Paste your key"
             aria-invalid={save.isError || undefined}
           />
           {save.isError ? (

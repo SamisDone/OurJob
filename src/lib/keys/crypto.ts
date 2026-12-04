@@ -51,13 +51,15 @@ export function keyHint(plain: string): string {
 }
 
 /**
- * Gemini API keys from AI Studio are 39 characters starting with "AIza".
  * Only a shape check, to catch a pasted wrong thing early; the real check is
- * one request to Google (verifyGeminiKey).
+ * one request to Google (verifyGeminiKey). Older AI Studio keys are 39
+ * characters starting with "AIza"; newer ones start with "AQ." and contain
+ * dots (53 characters, seen 2026-12-05). So: one token of letters, digits,
+ * "_", "-" and ".", 30 to 120 long.
  */
 export function normalizeKey(raw: string): string | null {
   const k = raw.trim().replace(/^["']|["']$/g, "");
-  return /^[A-Za-z0-9_-]{30,60}$/.test(k) ? k : null;
+  return /^[A-Za-z0-9_.-]{30,120}$/.test(k) ? k : null;
 }
 
 /** A short id for a key, for in-memory maps; never logged with the key. */

@@ -27,6 +27,8 @@ export default async function globalSetup() {
     // today.spec.ts seeds its own fictional company (its job goes with it) and run.
     await sql`delete from companies where normalized_name like 'e2e %'`;
     await sql`delete from pipeline_runs where stats->>'e2e' = 'true'`;
+    // public.spec.ts runs the demo live; start every run with today's demo limits unused.
+    await sql`delete from demo_runs`;
     const raw = JSON.parse(readFileSync("tests/fixtures/llm/p1-profile/nadia-chowdhury.json", "utf8")).output;
     const profile = normalizeProfile(p1OutputSchema.parse(raw));
     await sql`insert into master_profiles (user_id, version, data, is_current, confirmed_at, note)
