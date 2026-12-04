@@ -6,8 +6,14 @@ import { getKeyStatus, removeUserKey, saveUserKey } from "@/lib/keys/store";
 import { verifyGeminiKey } from "@/lib/keys/verify";
 import { profileDb } from "@/lib/profile/service";
 
-/** GET: whether he has saved a key, and its last 4 characters. Never the key itself. */
-export const GET = withUser(async (_req, { user }) => getKeyStatus(profileDb(), user.id));
+/**
+ * GET: whether he has saved a key, and its last 4 characters. Never the key
+ * itself. `required` is false only with LLM_PROVIDER=mock (tests).
+ */
+export const GET = withUser(async (_req, { user }) => ({
+  ...(await getKeyStatus(profileDb(), user.id)),
+  required: (process.env.LLM_PROVIDER || "gemini") !== "mock",
+}));
 
 /** PUT { key }: checks the key with Google (one models.get, no generate quota), then saves it encrypted. */
 export const PUT = withUser(async (req, { user }) => {

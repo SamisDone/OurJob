@@ -80,8 +80,8 @@ export function AiSection() {
       <Alert>
         <ShieldAlert />
         <AlertDescription>
-          On Gemini&apos;s free tier, Google can use what you send to improve its products. Use a paid key or another
-          provider if you would rather it did not.
+          Every model call uses your own key above. On Gemini&apos;s free tier, Google can use what you send to improve
+          its products. Turn on billing for your key if you would rather it did not.
         </AlertDescription>
       </Alert>
     </div>

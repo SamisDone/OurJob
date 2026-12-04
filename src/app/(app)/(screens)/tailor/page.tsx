@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Nums } from "@/components/nums";
 import { NeedsProfile } from "@/components/shell/page-states";
 import { TailorWorkspace } from "@/components/tailor/tailor-workspace";
+import { KeyRound } from "lucide-react";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getKeyStatus } from "@/lib/keys/store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/session";
 import { jobPostText } from "@/lib/jobs/feed";
@@ -31,9 +35,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   // "Tailor CV" on a job in Today: the post is already in the box.
   const { job } = await searchParams;
   const initialPost = job ? ((await jobPostText(profileDb(), user.id, job)) ?? "") : "";
+  const needsKey = (process.env.LLM_PROVIDER || "gemini") !== "mock" && !(await getKeyStatus(profileDb(), user.id)).saved;
   return (
     <TailorWorkspace
       initialPost={initialPost}
+      disabled={needsKey}
+      notice={
+        needsKey && (
+          <Alert className="mb-6 max-w-3xl">
+            <KeyRound />
+            <AlertTitle>Add your Gemini key to tailor</AlertTitle>
+            <AlertDescription>
+              OurJob tailors your CV with your own free Gemini key. Getting one takes about 2 minutes.
+            </AlertDescription>
+            <AlertAction>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/settings#gemini-key">Add key</Link>
+              </Button>
+            </AlertAction>
+          </Alert>
+        )
+      }
       recent={
         recent.length > 0 && (
           <Card className="mt-8 max-w-3xl">

@@ -4,7 +4,11 @@ import { Page, PageHeader } from "@/components/shell/page-states";
 import { SignOutButton } from "@/components/shell/sign-out";
 import { ThemeControl } from "@/components/shell/theme-control";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DeleteAccount } from "@/components/settings/delete-account";
+import { GeminiKeyForm } from "@/components/settings/gemini-key-form";
 import { requireUser } from "@/lib/auth/session";
+import { getKeyStatus } from "@/lib/keys/store";
+import { profileDb } from "@/lib/profile/service";
 import { AiSection } from "./ai-section";
 import { PreferencesSection } from "./preferences-section";
 
@@ -36,6 +40,7 @@ function SettingsCard({
 
 export default async function SettingsPage() {
   const user = await requireUser();
+  const key = await getKeyStatus(profileDb(), user.id);
   return (
     <Page className="max-w-3xl">
       <PageHeader
@@ -55,12 +60,28 @@ export default async function SettingsPage() {
           <PreferencesSection />
         </SettingsCard>
 
+        <SettingsCard
+          id="gemini-key"
+          title="Your Gemini key"
+          description="OurJob uses your own free Gemini key to read your CV, tailor it and score jobs for you."
+        >
+          <GeminiKeyForm initial={key} />
+        </SettingsCard>
+
         <SettingsCard id="ai" title="AI provider" description="The model that reads job posts and tailors your CV.">
           <AiSection />
         </SettingsCard>
 
         <SettingsCard id="theme" title="Theme" description="System follows your device.">
           <ThemeControl />
+        </SettingsCard>
+
+        <SettingsCard
+          id="delete-account"
+          title="Delete account"
+          description="Removes your account and everything OurJob stores about you."
+        >
+          <DeleteAccount />
         </SettingsCard>
       </div>
     </Page>

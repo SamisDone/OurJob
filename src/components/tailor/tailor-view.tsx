@@ -58,6 +58,10 @@ export function TailorPaste({
   initial = "",
   error,
   below,
+  above,
+  title = "Tailor",
+  description = DESCRIPTION,
+  disabled = false,
 }: {
   onSubmit: (text: string) => void;
   initial?: string;
@@ -65,12 +69,19 @@ export function TailorPaste({
   error?: string | null;
   /** Shown under the card: his recent tailorings. */
   below?: ReactNode;
+  /** Shown above the card: a missing key, the demo's examples. */
+  above?: ReactNode;
+  title?: string;
+  description?: ReactNode;
+  /** The button stays off (no key yet, or the demo's limit is reached). */
+  disabled?: boolean;
 }) {
   const [text, setText] = useState(initial);
-  const ready = text.trim().length > 0;
+  const ready = text.trim().length > 0 && !disabled;
   return (
     <Page>
-      <PageHeader title="Tailor" description={DESCRIPTION} />
+      <PageHeader title={title} description={description} />
+      {above}
       <Card className="max-w-3xl">
         <CardHeader>
           <CardTitle>
@@ -123,10 +134,18 @@ export function TailorPaste({
 const steps = ["Reading the job", "Tailoring your CV", "Checking every fact against your profile"] as const;
 
 /** While tailoring: the three named steps, and the result layout in skeletons. */
-export function TailorWorking({ step }: { step: 0 | 1 | 2 }) {
+export function TailorWorking({
+  step,
+  title = "Tailor",
+  description = DESCRIPTION,
+}: {
+  step: 0 | 1 | 2;
+  title?: string;
+  description?: ReactNode;
+}) {
   return (
     <Page wide>
-      <PageHeader title="Tailor" description={DESCRIPTION} />
+      <PageHeader title={title} description={description} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4" aria-hidden>
           <Skeleton className="h-8 w-72" />
@@ -180,11 +199,19 @@ export function TailorResultView({
   onNewPost,
   newPostHref,
   fileName = "resume.tex",
+  title = "Tailor",
+  cvLabel = "Your CV",
+  above,
 }: {
   result: TailorResult;
+  /** "Your CV", or in the demo "Nadia's CV". */
+  cvLabel?: string;
   onNewPost?: () => void;
   newPostHref?: string;
   fileName?: string;
+  title?: string;
+  /** Shown under the header: the demo says whose CV this is. */
+  above?: ReactNode;
 }) {
   const r = result;
   const overleaf = useOverleaf(r.latex);
@@ -201,10 +228,10 @@ export function TailorResultView({
   return (
     <Page wide>
       <PageHeader
-        title="Tailor"
+        title={title}
         description={
           <>
-            Your CV for <span className="font-medium text-foreground">{r.job.title}</span> at{" "}
+            {cvLabel} for <span className="font-medium text-foreground">{r.job.title}</span> at{" "}
             <span className="font-medium text-foreground">{r.job.company}</span>, ready to open in Overleaf.
           </>
         }
@@ -249,6 +276,7 @@ export function TailorResultView({
         }
       />
 
+      {above}
       {/* Phones: score, CV, job post. Wide screens: CV on the left, score and job post on the right. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="xl:col-start-2 xl:row-start-1">

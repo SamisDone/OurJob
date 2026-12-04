@@ -13,6 +13,7 @@ import { Nums } from "@/components/nums";
 import { RunSearchButton, useRunSearch } from "@/components/jobs/run-search";
 import { PreferencesForm } from "@/components/profile/preferences-form";
 import { ProfileEditor } from "@/components/profile/profile-editor";
+import { GeminiKeyForm } from "@/components/settings/gemini-key-form";
 import { TaskSteps } from "@/components/task-steps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +35,7 @@ import {
   useUploadSource,
   type SourceSummary,
 } from "@/lib/query/profile";
+import { useKeyStatus } from "@/lib/query/settings";
 import { RUN_STEPS, runProgressText, runStep } from "@/lib/pipeline/run-progress";
 import { cn } from "@/lib/utils";
 
@@ -358,6 +360,9 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
   const saveText = useSaveTextSource();
   const remove = useRemoveSource();
   const build = useBuildProfile();
+  const key = useKeyStatus();
+  // Until the key check answers, assume it is there: the build call would say so anyway.
+  const needsKey = key.data ? key.data.required !== false && !key.data.saved : false;
   const find = (kind: string) => sources.data?.find((s) => s.kind === kind);
   const li = find("linkedin_pdf");
   const gh = find("github");
@@ -491,6 +496,23 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
         </CardContent>
       </Card>
 
+      {needsKey && (
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle>
+              <h2>Add your Gemini key</h2>
+            </CardTitle>
+            <CardDescription>
+              OurJob reads your CV with your own free Gemini key, so your data goes to Google under your account, not
+              someone else&apos;s.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GeminiKeyForm />
+          </CardContent>
+        </Card>
+      )}
+
       <div className="mt-8">
         {build.isPending ? (
           <Card>
@@ -504,7 +526,7 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
           </Card>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button size="lg" onClick={() => build.mutate(undefined, { onSuccess: next })}>
+            <Button size="lg" disabled={needsKey} onClick={() => build.mutate(undefined, { onSuccess: next })}>
               Build my profile
             </Button>
             <Button size="lg" variant="ghost" onClick={back}>

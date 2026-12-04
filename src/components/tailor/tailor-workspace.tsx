@@ -14,7 +14,18 @@ export const CLIENT_LIMIT_MS = 100_000;
  * Paste, then the three named steps as the server reports them, then the
  * saved tailoring. The request streams one JSON line per stage.
  */
-export function TailorWorkspace({ recent, initialPost = "" }: { recent?: ReactNode; initialPost?: string }) {
+export function TailorWorkspace({
+  recent,
+  initialPost = "",
+  notice,
+  disabled = false,
+}: {
+  recent?: ReactNode;
+  initialPost?: string;
+  /** Above the job post: why tailoring cannot start yet (no key). */
+  notice?: ReactNode;
+  disabled?: boolean;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<0 | 1 | 2 | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,5 +83,15 @@ export function TailorWorkspace({ recent, initialPost = "" }: { recent?: ReactNo
   };
 
   if (step !== null) return <TailorWorking step={step} />;
-  return <TailorPaste key={error ?? "paste"} initial={text} error={error} onSubmit={run} below={recent} />;
+  return (
+    <TailorPaste
+      key={error ?? "paste"}
+      initial={text}
+      error={error}
+      onSubmit={run}
+      below={recent}
+      above={notice}
+      disabled={disabled}
+    />
+  );
 }

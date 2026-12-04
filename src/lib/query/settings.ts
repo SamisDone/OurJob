@@ -31,3 +31,33 @@ export function useSaveTailorModel() {
     onSuccess: (r) => qc.setQueryData(queryKeys.settings.ai, r),
   });
 }
+
+export type KeyStatus = ({ saved: false } | { saved: true; hint: string; addedAt: string | null }) & {
+  /** False only when the deployment uses the mock model (tests). */
+  required?: boolean;
+};
+
+/** Whether he has saved his Gemini key, and its last 4 characters. */
+export function useKeyStatus(initial?: KeyStatus) {
+  return useQuery({
+    queryKey: queryKeys.settings.key,
+    queryFn: ({ signal }) => api<KeyStatus>("/api/settings/key", { signal }),
+    initialData: initial,
+  });
+}
+
+export function useSaveKey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (key: string) => api<KeyStatus>("/api/settings/key", { method: "PUT", json: { key } }),
+    onSuccess: (r) => qc.setQueryData(queryKeys.settings.key, r),
+  });
+}
+
+export function useRemoveKey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<KeyStatus>("/api/settings/key", { method: "DELETE" }),
+    onSuccess: (r) => qc.setQueryData(queryKeys.settings.key, r),
+  });
+}

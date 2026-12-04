@@ -82,6 +82,7 @@ export const queryKeys = {
   preferenceSuggestion: ["preferences", "suggestion"] as const,
   settings: {
     ai: ["settings", "ai"] as const,
+    key: ["settings", "key"] as const,
   },
 } as const;
 
