@@ -4,7 +4,6 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 
 ## Phase 0: foundation and style tile
 
-- Use the decided defaults in `CLAUDE.md`; do not wait for confirmation to start.
 - Scaffold Next.js (App Router, TypeScript strict), Tailwind, shadcn/ui, ESLint, Prettier, Vitest, Playwright, pnpm.
 - `tokens.css` with every token from DESIGN.md section 3, light and dark; fonts via `next/font`.
 - Restyle the base primitives (Button, Input, Textarea, Chip, Tabs, Dialog, Sheet, Toast, Tooltip, Skeleton) to the tokens.

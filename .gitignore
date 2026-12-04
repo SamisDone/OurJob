@@ -39,3 +39,13 @@ SESSION_HANDOFF.md
 
 # prompt eval output (fictional data, regenerated)
 eval-output/
+
+# AI agent and personal setup files: kept locally, never in the repo
+CLAUDE.md
+AGENTS.md
+KICKOFF_PROMPT.md
+SETUP_CHECKLIST.md
+.claude/
+.cursor/
+.codex/
+GEMINI.md

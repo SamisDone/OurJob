@@ -25,7 +25,6 @@
 
 ```
 .
-├── CLAUDE.md
 ├── DECISIONS.md
 ├── README.md                 # user-facing: what it is, self-host guide
 ├── .env.example

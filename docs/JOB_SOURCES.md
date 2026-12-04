@@ -2,7 +2,7 @@
 
 This doc defines where jobs come from, how companies are discovered, and how jobs are normalized, deduplicated, dated and filtered.
 
-**Status of the facts below:** endpoints and terms were collected from public docs and third-party write-ups in October 2026. Field names marked "(verify)" are expected, not confirmed. Before writing any adapter, follow golden rule 3 in `CLAUDE.md`: read the current official docs, make one real request, save the response to `tests/fixtures/sources/<source>/`, and code against the fixture.
+**Status of the facts below:** endpoints and terms were collected from public docs and third-party write-ups in October 2026. Field names marked "(verify)" are expected, not confirmed. Before writing any adapter, read the current official docs, make one real request, save the response to `tests/fixtures/sources/<source>/`, and code against the fixture.
 
 ## 1. Source tiers
 
