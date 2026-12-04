@@ -11,7 +11,7 @@
 | Client data | TanStack Query v5 (`@tanstack/react-query`, 5.105 at setup) | Caching, optimistic updates with rollback, and mutation state for progress UI, on top of App Router routing. | Server components prefetch and hydrate; see section 4a. |
 | Database | Postgres (Neon free tier default; Supabase works) | Relational data, JSONB for profiles. | |
 | ORM | Drizzle ORM + drizzle-kit migrations | Typed SQL, light. | |
-| Auth | Auth.js with Google sign-in, allowlist via `ALLOWED_EMAILS` | Single-owner deployments, no passwords to store. | Every page and route except sign-in requires a session. |
+| Auth | Auth.js with Google sign-in. `ALLOWED_EMAILS` are the owners; `OPEN_SIGN_IN=1` lets any verified Google account in, up to `MAX_USERS` | No passwords to store. | Every page and route except sign-in, the landing page, `/demo`, `/api/demo/*` and `/privacy` requires a session. |
 | LLM | Gemini API through a `LLMProvider` interface | Free tier for one user. | Interface allows OpenAI-compatible or Anthropic providers later. Model id from env. |
 | Validation | Zod | Validate every LLM output and every source response. | |
 | File parsing | `unpdf` or `pdf-parse` for PDF, `mammoth` for DOCX | Text only. | Pick by testing on 3 sample CVs; log choice in DECISIONS.md. |
@@ -247,14 +247,17 @@ APP_URL=
 AUTH_SECRET=
 AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
-ALLOWED_EMAILS=                 # comma separated
+ALLOWED_EMAILS=                 # comma separated; the owners
+OPEN_SIGN_IN=                   # 1: any verified Google account may sign in
+MAX_USERS=                      # default 50
+KEYS_SECRET=                    # encrypts each person's Gemini key (AES-256-GCM)
 
 # Database
 DATABASE_URL=
 
 # LLM
 LLM_PROVIDER=gemini
-GEMINI_API_KEY=
+GEMINI_API_KEY=                 # the public demo only
 LLM_MODEL=gemini-3.5-flash-lite
 LLM_FALLBACK_MODEL=gemini-3.8-flash
 LLM_THOROUGH_MODEL=gemini-3.8-flash
@@ -275,7 +278,14 @@ GITHUB_REPO=                    # owner/name
 CRON_SECRET=                    # only for the Vercel cron fallback
 ```
 
-The same `DATABASE_URL`, `GEMINI_API_KEY` and source keys are added as GitHub Actions secrets for the scheduled workflow.
+`DATABASE_URL`, `KEYS_SECRET` and source keys are added as GitHub Actions secrets for the scheduled workflow, and `OPEN_SIGN_IN` as a repository variable. The workflow decrypts each person's own Gemini key to score their matches; people without a key keep prefilter scores.
+
+### Whose Gemini key does what (2026-12-05)
+
+Gemini's free tier must not receive personal information, and apps used in the EEA, Switzerland or the UK must use the paid tier (Gemini API Additional Terms, effective 2026-03-23). So:
+
+- **A person's own key** (Settings, stored encrypted in `users.gemini_key_enc`) for everything about them: P1 on their CV, P2 on posts they paste, P3, P5 and the daily P4. `getUserLLMProvider` in `src/lib/llm/index.ts`. Cached answers carry their `user_id` and go when the account is deleted.
+- **The deployment's key** (`GEMINI_API_KEY`) only for the public demo: the fictional Nadia Chowdhury profile and a pasted post. Live runs are limited per visitor (a daily-changing HMAC of the IP in `demo_runs`) and per day, and visitors from the EEA, Switzerland and the UK (by `x-vercel-ip-country`) see saved examples (`src/lib/demo/examples.json`, made by `scripts/demo-examples.ts`).
 
 ## 12. Free tier budget (one user, per day)
 

@@ -1,8 +1,10 @@
 # OurJob
 
-A self-hostable job search workspace for one person. It keeps a master profile built from your CV, LinkedIn export, GitHub and portfolio; tailors your CV to a job description and gives you LaTeX to open in Overleaf; shows an explainable, estimated ATS match; and every morning lists fresh remote jobs from companies' own career pages and remote job boards.
+A free, open-source, self-hostable job search workspace. It keeps a master profile built from your CV, LinkedIn export, GitHub and portfolio; tailors your CV to a job description and gives you LaTeX to open in Overleaf; shows an explainable, estimated ATS match; and every morning lists fresh remote jobs from companies' own career pages and remote job boards.
 
-Status: early development (Phase 2 of [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md)). Not ready to self-host yet.
+Anyone can try the demo without an account: it tailors the made-up CV of Nadia Chowdhury to any job post. With `OPEN_SIGN_IN=1`, any Google account can sign in; every person adds their own free Gemini API key in Settings, so their CV goes to Google under their own account and the deployment pays nothing (see [DECISIONS.md](DECISIONS.md), 2026-12-05, and the privacy page at `/privacy`).
+
+Status: in use; see [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ## Run it locally
 
@@ -11,12 +13,12 @@ Requirements: Node.js 22 or newer, pnpm 10, Docker (for a local Postgres).
 ```sh
 pnpm install
 docker run -d --name ourjob-pg -e POSTGRES_USER=ourjob -e POSTGRES_PASSWORD=ourjob -e POSTGRES_DB=ourjob -p 5433:5432 postgres:17-alpine
-cp .env.example .env.local      # then fill in DATABASE_URL, AUTH_SECRET, Google OAuth and ALLOWED_EMAILS
+cp .env.example .env.local      # then fill in DATABASE_URL, AUTH_SECRET, KEYS_SECRET, Google OAuth and ALLOWED_EMAILS
 pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:3000/design for the style tile, or http://localhost:3000 to sign in.
+Open http://localhost:3000 for the landing page and the demo, http://localhost:3000/design for the style tile. After signing in, add your own Gemini key in Settings.
 
 ## Commands
 
@@ -60,8 +62,12 @@ The app runs on Vercel with its functions in Singapore (`vercel.json` sets `sin1
    | `AUTH_SECRET` | from step 3 | now |
    | `AUTH_GOOGLE_ID` | Google OAuth client ID | now |
    | `AUTH_GOOGLE_SECRET` | Google OAuth client secret | now |
-   | `ALLOWED_EMAILS` | comma-separated Google emails allowed to sign in | now |
-   | `GEMINI_API_KEY` | from Google AI Studio | now |
+   | `ALLOWED_EMAILS` | comma-separated Google emails of the owners: always allowed in, and the only ones who can press Run search now | now |
+   | `OPEN_SIGN_IN` | `1` to let any verified Google account sign in | optional |
+   | `MAX_USERS` | accounts allowed with open sign-in, default 50 | optional |
+   | `KEYS_SECRET` | `openssl rand -base64 32`; encrypts each person's Gemini key. Also a GitHub Actions secret | now |
+   | `GEMINI_API_KEY` | from Google AI Studio; serves only the public demo | for the demo |
+   | `DEMO_PER_VISITOR`, `DEMO_DAILY_LIMIT` | demo live runs per visitor and per day, defaults 3 and 40 | optional |
    | `LLM_PROVIDER` | `gemini` | now |
    | `LLM_MODEL` | `gemini-3.5-flash-lite` | now |
    | `LLM_FALLBACK_MODEL` | `gemini-3.8-flash` | now |
@@ -75,7 +81,9 @@ The app runs on Vercel with its functions in Singapore (`vercel.json` sets `sin1
    - Authorized JavaScript origin: `https://<your-app>.vercel.app`
    - Authorized redirect URI: `https://<your-app>.vercel.app/api/auth/callback/google`
 
-   The same client can keep its localhost entries. If the consent screen is in _Testing_, add every allowed email as a test user.
+   The same client can keep its localhost entries. If the consent screen is in _Testing_, only its test users can sign in (at most 100): with `OPEN_SIGN_IN`, set the publishing status to _In production_. With only the basic scopes (email, profile) Google does not ask for verification.
+
+   For the daily search, add `DATABASE_URL` and `KEYS_SECRET` as GitHub Actions secrets, and `OPEN_SIGN_IN` as a repository variable if you set it. The workflow no longer needs `GEMINI_API_KEY`: each person's jobs are scored with their own key.
 
 6. **Check.** Open the address, sign in with an allowed email, and confirm that `/design` returns 404.
 

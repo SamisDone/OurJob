@@ -7,7 +7,9 @@ A personal job-search workspace for one software engineer (Pratik), open source 
 ## 2. Users
 
 - **Primary user: Pratik.** Software engineer, applying to remote roles. Cares about design quality and speed. Uses Overleaf for his CV. Will use the app daily.
-- **Secondary: anyone who self-hosts it.** Each deployment is single-owner (one person's profile), with an email allowlist. Multi-tenant SaaS is out of scope.
+- **Secondary: anyone who self-hosts it.** By default a deployment lets in only its owners (`ALLOWED_EMAILS`).
+- **Also: people who sign in to a deployment with open sign-in** (`OPEN_SIGN_IN=1`, changed 2026-12-05). Each has their own profile and adds their own free Gemini key; the deployment's key serves only the public demo. Accounts are capped (`MAX_USERS`). Teams and billing stay out of scope.
+- **Visitors** (for example someone opening the link on Sam's CV) can try the demo without an account: Nadia Chowdhury's made-up CV tailored to any pasted post, or saved examples.
 
 ## 3. Goals
 
@@ -15,14 +17,14 @@ A personal job-search workspace for one software engineer (Pratik), open source 
 2. Show clearly which job keywords he matches and which he lacks.
 3. Deliver 10 to 40 relevant, real, fresh remote jobs per day without him searching.
 4. Surface lesser-known, well-paying remote companies, not only famous brands.
-5. Run on free tiers for one user.
+5. Run on free tiers, at no cost to the person running the deployment, for its owners and the people it lets in.
 
 ## 4. Non-goals (v1)
 
 - Auto-applying to jobs or filling application forms.
 - Scraping HTML from LinkedIn, Indeed, Glassdoor or any site whose terms forbid it. (Their listings may still arrive through an aggregator API we are allowed to use, such as JSearch.)
 - Writing cover letters (possible v2).
-- Multi-user accounts, teams, billing.
+- Teams and billing. (Open sign-in with separate accounts exists since 2026-12-05.)
 - Compiling PDFs on the server (Overleaf compiles; we show an HTML preview).
 
 ## 5. Features
@@ -144,11 +146,18 @@ Columns: Saved, Applied, Interviewing, Offer, Closed. Drag between columns. Each
 - Account: shows the signed-in email and a Sign out button. Sign out is also in the account menu at the bottom of the desktop rail, at the bottom of the mobile "More" sheet and in the command palette. Signing out needs no confirmation, clears all client-side cached data, and returns to the sign-in page with a "Signed out" note.
 - Profile sources (re-import).
 - Search preferences (F2).
-- LLM provider and model, with a clear privacy note: on Gemini's free tier, submitted content can be used by Google to improve its products. Offer a paid key or another provider for people who do not want that.
+- Your Gemini key: steps to create one in Google AI Studio, a field that checks the key with Google before saving it encrypted, its last 4 characters once saved, Replace and Remove. Onboarding asks for it before building the profile; Tailor points to it when missing.
+- LLM provider and model, with a clear privacy note: on Gemini's free tier, submitted content can be used by Google to improve its products. Turning on billing for one's own key stops that.
 - CV defaults: page length, spelling (US / UK), date format, section order.
 - Display name for greetings in the app (can differ from the name printed on the CV).
 - Theme: system, light, dark.
-- Export all data (JSON) and delete all data.
+- Export all data (JSON) (not built) and Delete account (built: deletes the account and everything stored about the person, behind a confirmation).
+
+### F9. Public pages (2026-12-05)
+
+- `/`: landing page for signed-out visitors (signed-in people go to Today): what OurJob does, one real example score, Try the demo and Sign in.
+- `/demo`: no sign-in. Tailors the fictional Nadia Chowdhury profile to a pasted post on the deployment's key, 3 live runs per visitor and 40 per day by default; three saved examples open without a live run. Visitors from the EEA, Switzerland and the UK get the examples only.
+- `/privacy`: what is stored, what goes to Google and under whose key, the demo's visitor code, cookies, deletion.
 
 ## 6. Non-functional requirements
 

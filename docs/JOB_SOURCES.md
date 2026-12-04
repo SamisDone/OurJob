@@ -130,6 +130,7 @@ type NormalizedJob = {
 - Greenhouse `updated_at` changes when a job is edited, so it is not a post date. Use `first_published` (present on every posting checked); otherwise fall back to `first_seen_at`.
 - `first_seen_at` is when our crawler first saw the job. It is reliable only after a company has been tracked for at least one previous run. So: **on the first crawl of a newly added company, jobs without a real post date are stored but not shown as fresh.** From the second crawl on, a job first seen today counts as posted today.
 - Remotive delays listings 24 hours; its dates are still the original publish dates.
+- Remotive is left out while `OPEN_SIGN_IN` is on (2026-12-05): its terms forbid showing its jobs to collect signups, and an app open to sign-ups showing them could be read that way. Its stored jobs are closed on the next run.
 - A job is in the feed if `postedAt >= now - 7 days`. Jobs that disappear from their source are marked closed (`closed_at`) and hidden.
 
 ## 9. Remote eligibility (critical for working from Bangladesh)
