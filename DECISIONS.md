@@ -508,3 +508,8 @@ Sam's run left out Gemini API, Bun and Chrome APIs although project tech lines n
 - **Cards link to the newest finished tailored CV** for the job (`tailorings.job_id`, LaTeX present); without one, "Tailor a CV" opens the tailor page with the post filled in. Tailorings from a pasted post that is not in the feed have no job, so they are not on the board.
 - **A closed post stays on the board** with a "Post closed" badge: the application can still be in progress after the company takes the post down.
 - **Left for later (Sam's skip list):** job detail page, data export, storage housekeeping.
+
+## 2026-12-05: Next.js 16.4.6
+
+- Upgraded `next` and `eslint-config-next` from 16.4.3 to 16.4.6 for two moderate advisories (information disclosure and a cache leak across root params, fixed in 16.4.5). Stayed on 16.4 rather than 16.5.0 to keep the change to a patch. `pnpm audit --prod` shows no Next advisories after it. Lint, typecheck, 373 unit tests and the e2e suite pass.
+- Still open, all through tooling rather than the served app: `cross-spawn` (critical and high, Windows only) and `minimatch` (moderate) under the shadcn CLI, and `ws` (high) under `@google/genai`.
