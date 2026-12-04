@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { TodayEmpty, TodayError, TodaySkeleton, TodayView } from "@/components/jobs/today-view";
+import { TrackerEmpty, TrackerError, TrackerSkeleton, TrackerView } from "@/components/jobs/tracker-board";
 import { TailorPaste, TailorResultView, TailorWorking, type TailorResult } from "@/components/tailor/tailor-view";
 import {
   findSampleMarks,
@@ -15,6 +16,7 @@ import {
   sampleNow,
   sampleRun,
   sampleTimeZone,
+  sampleTracker,
 } from "@/lib/design/sample";
 
 /**
@@ -36,6 +38,21 @@ export function TodayPreview({ state }: { state?: string }) {
       tailorHref={() => "/preview/tailor"}
       saveJob={async () => {}}
       onRunNow={() => toast("Search started. New jobs appear here as they are scored.")}
+    />
+  );
+}
+
+export function TrackerPreview({ state }: { state?: string }) {
+  if (state === "loading") return <TrackerSkeleton />;
+  if (state === "empty") return <TrackerEmpty />;
+  if (state === "error") return <TrackerError />;
+  return (
+    <TrackerView
+      cards={sampleTracker}
+      now={sampleNow}
+      timeZone={sampleTimeZone}
+      tailorHref={() => "/preview/tailor"}
+      api={{ move: async (_id, _to, movedAt) => movedAt ?? new Date().toISOString(), saveNotes: async () => {} }}
     />
   );
 }

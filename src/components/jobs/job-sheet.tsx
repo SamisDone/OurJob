@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ExternalLink, FileText } from "lucide-react";
+import { Bookmark, ExternalLink, FileText, SquareKanban } from "lucide-react";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Nums } from "@/components/nums";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { eligibilityLabel, formatPay, formatPosted, type FeedJob } from "@/lib/jobs/view";
+import { eligibilityLabel, formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
 import { MatchBadge } from "./match-badge";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -148,21 +148,30 @@ export function JobSheet({
                   Open posting
                 </a>
               </Button>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="icon-lg"
-                    variant="ghost"
-                    className="ml-auto"
-                    aria-pressed={job.saved}
-                    aria-label={job.saved ? "Saved. Remove from saved" : "Save job"}
-                    onClick={() => onToggleSave(job)}
-                  >
-                    <Bookmark className={job.saved ? "fill-current" : undefined} />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{job.saved ? "Remove from saved" : "Save job"}</TooltipContent>
-              </Tooltip>
+              {job.stage ? (
+                <Button asChild size="lg" variant="ghost" className="ml-auto">
+                  <Link href="/tracker">
+                    <SquareKanban data-icon="inline-start" />
+                    {stageLabel[job.stage]} in tracker
+                  </Link>
+                </Button>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="icon-lg"
+                      variant="ghost"
+                      className="ml-auto"
+                      aria-pressed={job.saved}
+                      aria-label={job.saved ? "Saved. Remove from saved" : "Save job"}
+                      onClick={() => onToggleSave(job)}
+                    >
+                      <Bookmark className={job.saved ? "fill-current" : undefined} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{job.saved ? "Remove from saved" : "Save job"}</TooltipContent>
+                </Tooltip>
+              )}
             </SheetFooter>
           </>
         )}

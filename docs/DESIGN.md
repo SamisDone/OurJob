@@ -251,7 +251,7 @@ The goal is a clean, familiar app that looks like it was made with care. A scree
 - Placeholder text like "Lorem ipsum" or "John Doe" in anything shown to Sam or Pratik. Use realistic fictional data (Nadia Chowdhury).
 
 ### 10.3 Style tile
-`/design` (dev only; `ENABLE_DESIGN_TILE=1` shows it in a production build) shows the theme in both modes, the status colors and badges, type, every component in use, and the screen states. Update it when components change. The dev-only routes `/preview/today` and `/preview/tailor` show those screens with fictional data inside the real shell (`?state=` for loading, empty, error, late, paste and working).
+`/design` (dev only; `ENABLE_DESIGN_TILE=1` shows it in a production build) shows the theme in both modes, the status colors and badges, type, every component in use, and the screen states. Update it when components change. The dev-only routes `/preview/today`, `/preview/tailor` and `/preview/tracker` show those screens with fictional data inside the real shell (`?state=` for loading, empty, error, late, paste and working).
 
 ### 10.4 Side-by-side check
 Put the screenshot next to the official shadcn example of a similar screen (dashboard, tasks table, settings, sidebar). It should look like it belongs to the same family, and be at least as clear and roomy.

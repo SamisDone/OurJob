@@ -3,6 +3,7 @@
  * Every person, company and job here is invented. Never put real data here.
  */
 import { boldSegments, type CvDocument } from "@/lib/cv/document";
+import type { TrackerCard } from "@/lib/jobs/tracker-view";
 import type { FeedJob } from "@/lib/jobs/view";
 
 const b = boldSegments;
@@ -513,5 +514,75 @@ export const sampleChanges: SampleChange[] = [
     where: "Taka Pay",
     text: "Added PostgreSQL row-level security for multi-tenant reporting.",
     reason: "One bullet per role keeps the CV to one page.",
+  },
+];
+
+/** Nadia's tracker: fictional jobs at fictional companies, dated around sampleNow. */
+export const sampleTracker: TrackerCard[] = [
+  {
+    id: "lumen-backend",
+    title: "Senior Backend Engineer",
+    company: "Lumen Labs",
+    status: "saved",
+    movedAt: "2026-10-29T02:40:00Z",
+    notes: "",
+    tailoringId: null,
+    url: "https://example.com/jobs/lumen-backend",
+    postClosed: false,
+  },
+  {
+    id: "orbitpay-platform",
+    title: "Platform Engineer, Payments",
+    company: "Orbitpay",
+    status: "saved",
+    movedAt: "2026-10-27T09:15:00Z",
+    notes: "Referral possible through Imran from the Dhaka Go meetup.",
+    tailoringId: "t-orbitpay",
+    url: "https://example.com/jobs/orbitpay-platform",
+    postClosed: false,
+  },
+  {
+    id: "fernhill-api",
+    title: "Backend Engineer, Public API",
+    company: "Fernhill Software",
+    status: "applied",
+    movedAt: "2026-10-28T11:05:00Z",
+    notes: "",
+    tailoringId: "t-fernhill",
+    url: "https://example.com/jobs/fernhill-api",
+    postClosed: false,
+  },
+  {
+    id: "tidewater-go",
+    title: "Go Engineer",
+    company: "Tidewater Analytics",
+    status: "applied",
+    movedAt: "2026-10-21T06:30:00Z",
+    notes: "",
+    tailoringId: "t-tidewater",
+    url: "https://example.com/jobs/tidewater-go",
+    postClosed: true,
+  },
+  {
+    id: "brightloom-senior",
+    title: "Senior Software Engineer, Infrastructure",
+    company: "Brightloom",
+    status: "interviewing",
+    movedAt: "2026-10-24T13:20:00Z",
+    notes: "Technical call with Ana on 3 Nov, 16:00 Dhaka. Systems design, 60 minutes.",
+    tailoringId: "t-brightloom",
+    url: "https://example.com/jobs/brightloom-senior",
+    postClosed: false,
+  },
+  {
+    id: "quayside-backend",
+    title: "Backend Developer",
+    company: "Quayside",
+    status: "closed",
+    movedAt: "2026-10-12T08:00:00Z",
+    notes: "Rejected after the take-home. Feedback: wanted more Kafka.",
+    tailoringId: "t-quayside",
+    url: "https://example.com/jobs/quayside-backend",
+    postClosed: true,
   },
 ];

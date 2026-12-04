@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import { countryName } from "@/lib/geo";
 import { feedScore } from "@/lib/pipeline/rank";
@@ -8,6 +8,7 @@ import { ADAPTERS } from "@/lib/sources/boards";
 import { FEEDS, type FeedId } from "@/lib/sources/feeds";
 import type { AtsType } from "@/lib/sources/types";
 import type { RemoteScope, Salary, Workplace } from "./types";
+import { isTrackerStatus } from "./tracker-view";
 import type { FeedJob } from "./view";
 
 const DAY = 86_400_000;
@@ -107,6 +108,7 @@ export async function getFeed(
         newCompany: c.discoveredVia !== "seed" && now.getTime() - c.createdAt.getTime() < 14 * DAY,
         isNew: !!last && j.firstSeenAt.getTime() >= last.startedAt.getTime(),
         saved: m.status === "saved",
+        stage: isTrackerStatus(m.status) && m.status !== "saved" ? m.status : undefined,
         source: ADAPTERS[j.source as AtsType]?.label ?? FEEDS[j.source as FeedId]?.label ?? j.source,
         sourceUrl: j.attribution?.url,
         direct: j.tier === 1,
@@ -132,14 +134,24 @@ export async function getFeed(
   };
 }
 
-/** Saved or back to new: the Today star. The tracker builds on the same status. */
+/**
+ * Saved or back to new: the Today star. It only moves a job between new, seen
+ * and saved, so a job he applied to never falls back to new from Today.
+ * Returns false when the job is not one of his matches.
+ */
 export async function setSaved(db: Db, userId: string, jobId: string, saved: boolean): Promise<boolean> {
-  const rows = await db
+  const mine = and(eq(schema.jobMatches.userId, userId), eq(schema.jobMatches.jobId, jobId));
+  await db
     .update(schema.jobMatches)
     .set({ status: saved ? "saved" : "new", statusChangedAt: new Date() })
-    .where(and(eq(schema.jobMatches.userId, userId), eq(schema.jobMatches.jobId, jobId)))
-    .returning({ id: schema.jobMatches.id });
-  return rows.length > 0;
+    .where(
+      and(
+        mine,
+        saved ? inArray(schema.jobMatches.status, ["new", "seen"]) : eq(schema.jobMatches.status, "saved"),
+      ),
+    );
+  const [row] = await db.select({ id: schema.jobMatches.id }).from(schema.jobMatches).where(mine);
+  return !!row;
 }
 
 /** The job post as text for the tailor paste box, when the job is one of his matches. */

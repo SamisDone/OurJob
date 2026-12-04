@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatPay, formatPosted, type FeedJob } from "@/lib/jobs/view";
+import { formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
 import { cn } from "@/lib/utils";
 import { Nums } from "@/components/nums";
 import { MatchBadge } from "./match-badge";
@@ -64,6 +64,9 @@ export function JobsTable({
                     {j.title}
                   </button>
                   {j.isNew && <Badge variant="info">New</Badge>}
+                  {j.stage && (
+                    <Badge variant={j.stage === "applied" ? "success" : "secondary"}>{stageLabel[j.stage]}</Badge>
+                  )}
                   {j.saved && (
                     <Bookmark className="size-3.5 shrink-0 fill-current text-muted-foreground" aria-label="Saved" />
                   )}

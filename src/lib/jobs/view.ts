@@ -14,6 +14,8 @@ export type FeedJob = {
   /** New since the last visit. */
   isNew: boolean;
   saved: boolean;
+  /** Further along in the tracker than saved. The star is replaced by this stage. */
+  stage?: "applied" | "interviewing" | "offer" | "closed";
   /** Where the job came from, for the source line: "Careers page (Ashby)", "Himalayas". */
   source: string;
   /** The job's page on the board it came from, for the source link their terms ask for. */
@@ -33,6 +35,13 @@ export type FeedJob = {
   reasons: string[];
   missing: string[];
   url: string;
+};
+
+export const stageLabel: Record<NonNullable<FeedJob["stage"]>, string> = {
+  applied: "Applied",
+  interviewing: "Interviewing",
+  offer: "Offer",
+  closed: "Closed",
 };
 
 export type MatchTone = "success" | "warning" | "secondary" | "outline";
@@ -88,5 +97,5 @@ export const feedFilters: { value: FeedFilter; label: string; test: (j: FeedJob)
   { value: "all", label: "All", test: () => true },
   { value: "strong", label: "Strong match", test: isStrongMatch },
   { value: "pay", label: "Pay listed", test: (j) => j.pay !== null },
-  { value: "saved", label: "Saved", test: (j) => j.saved },
+  { value: "saved", label: "Saved", test: (j) => j.saved || !!j.stage },
 ];
