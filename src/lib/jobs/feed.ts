@@ -60,7 +60,8 @@ export async function getFeed(
   const [last] = await db
     .select()
     .from(schema.pipelineRuns)
-    .where(isNotNull(schema.pipelineRuns.finishedAt))
+    // A failed run (GitHub refused to start it, or it died) checked nothing worth naming as the last search.
+    .where(and(isNotNull(schema.pipelineRuns.finishedAt), ne(schema.pipelineRuns.status, "failed")))
     .orderBy(desc(schema.pipelineRuns.startedAt))
     .limit(1);
   const rows = await db

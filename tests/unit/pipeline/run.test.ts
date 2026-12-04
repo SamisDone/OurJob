@@ -257,4 +257,30 @@ describe("daily run (PGlite, real migrations, real board fixtures, fake model)",
     expect(bolt.map((j) => j.title)).toEqual(["Platform Engineer II"]);
     expect(bolt[0]).toMatchObject({ source: "Himalayas", postedAt: t2.toISOString() });
   });
+
+  it("a run started from the app fills in the row the app made, keeping its Actions page", async () => {
+    resetBoards();
+    const actionsUrl = "https://github.com/owner/ourjob/actions/runs/1";
+    const [made] = await db
+      .insert(schema.pipelineRuns)
+      .values({
+        trigger: "manual",
+        startedAt: NOW,
+        stats: { sources: {}, companiesCrawled: 0, jobsScored: 0, llmCalls: 0, stage: "queued", actionsUrl },
+      })
+      .returning();
+    const before = (await db.select().from(schema.pipelineRuns)).length;
+    const t = new Date(NOW.getTime() + 2 * 86_400_000);
+    const r = await runDailyPipeline(
+      { db, http, provider, cache, now: () => t },
+      { trigger: "manual", llmBudget: 40, runId: made.id },
+    );
+    expect(r.runId).toBe(made.id);
+    expect(await db.select().from(schema.pipelineRuns)).toHaveLength(before);
+    const [row] = await db.select().from(schema.pipelineRuns).where(eq(schema.pipelineRuns.id, made.id));
+    expect(row.startedAt).toEqual(t);
+    expect(row.finishedAt).not.toBeNull();
+    expect(row.stats).toMatchObject({ stage: "done", actionsUrl, companiesPlanned: 3, companiesCrawled: 3 });
+    expect(row.stats!.jobsFetched).toBeGreaterThan(0);
+  });
 });

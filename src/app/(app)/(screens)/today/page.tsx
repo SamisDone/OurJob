@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { TodayEmpty, TodayLoadError, TodayView } from "@/components/jobs/today-view";
 import { NeedsProfile } from "@/components/shell/page-states";
 import { requireUser } from "@/lib/auth/session";
+import type { RunControl } from "@/components/jobs/run-search";
 import { getFeed } from "@/lib/jobs/feed";
+import { dispatchConfig, latestRun } from "@/lib/pipeline/manual-run";
 import { getPreferencesOrDraft, profileDb } from "@/lib/profile/service";
 import { currentProfileStatus } from "@/lib/profile/status";
 
@@ -25,14 +27,26 @@ export default async function Page() {
   const now = new Date();
   let timeZone = "Asia/Dhaka";
   let feed: Awaited<ReturnType<typeof getFeed>>;
+  let runControl: RunControl;
   try {
     const { data: prefs } = await getPreferencesOrDraft(user.id);
     timeZone = prefs.timezone || timeZone;
     feed = await getFeed(profileDb(), user.id, prefs, now);
+    runControl = { enabled: !!dispatchConfig(), run: await latestRun(profileDb(), user.id, now) };
   } catch (e) {
     console.error("[today] the feed did not load:", e instanceof Error ? e.message : "unknown");
     return <TodayLoadError />;
   }
-  if (!feed.run || !feed.jobs.length) return <TodayEmpty run={feed.run} timeZone={timeZone} />;
-  return <TodayView jobs={feed.jobs} run={feed.run} now={now} timeZone={timeZone} />;
+  if (!feed.run || !feed.jobs.length) return <TodayEmpty run={feed.run} timeZone={timeZone} runControl={runControl} />;
+  // A new run remounts the view, so its jobs come from the new feed.
+  return (
+    <TodayView
+      key={feed.run.finishedAt}
+      jobs={feed.jobs}
+      run={feed.run}
+      now={now}
+      timeZone={timeZone}
+      runControl={runControl}
+    />
+  );
 }

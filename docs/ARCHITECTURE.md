@@ -185,7 +185,9 @@ Use Overleaf's documented "Open in Overleaf" interface. Create a form in the bro
 
 ## 8. Daily pipeline
 
-**Schedule:** `.github/workflows/daily-jobs.yml`, cron in UTC, default `30 0 * * *` (06:30 in Dhaka). Also `workflow_dispatch` so the app's "Run now" button can trigger it through the GitHub API (needs a fine-grained `GITHUB_DISPATCH_TOKEN` with Actions write on this repo only).
+**Schedule:** `.github/workflows/daily-jobs.yml`, cron in UTC, default `30 0 * * *` (06:30 in Dhaka). Also `workflow_dispatch` so the app's "Run search now" button can trigger it through the GitHub API (needs a fine-grained `GITHUB_DISPATCH_TOKEN` with Actions read and write on this repo only, and `GITHUB_REPO`; the button is hidden without them).
+
+**Run search now** (`src/lib/pipeline/manual-run.ts`, `POST /api/jobs/run`): the app opens the `pipeline_runs` row itself (stage `queued`), then dispatches the workflow on `main` with the input `run_id`; the script fills in that row instead of opening one. While it runs, the pipeline writes its stage (`fetching`, `storing`, `scoring`) and counts to `stats`, and the app polls `GET /api/jobs/run` every 4 s for the progress line. One run at a time; not within 30 minutes of the last good run (every run asks each board again); a run still open after 25 minutes (the workflow stops at 20) is closed as failed. A failed run is never shown as "Last search".
 
 GitHub caveats to verify and handle: scheduled runs can start late at busy times, and scheduled workflows in public repos may be disabled after a long period with no repository activity. The feed header's "last run" warning (PRD F5) covers both.
 

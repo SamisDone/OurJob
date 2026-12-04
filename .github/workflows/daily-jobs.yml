@@ -11,6 +11,10 @@ on:
         description: "Check only this many companies (empty for all)"
         required: false
         default: ""
+      run_id:
+        description: "Set by the app's Run search now button (leave empty)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -37,4 +41,5 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_MODEL: gemini-3.5-flash-lite
           LLM_DAILY_CALL_BUDGET: "40"
+          PIPELINE_RUN_ID: ${{ inputs.run_id }}
         run: pnpm jobs:daily ${{ inputs.limit_companies && format('--limit-companies={0}', inputs.limit_companies) || '' }}

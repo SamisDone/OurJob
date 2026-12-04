@@ -34,6 +34,11 @@ if (source && !["greenhouse", "lever", "ashby", "himalayas", "remotive", "jobicy
   process.exit(1);
 }
 
+// Set by the app's "Run search now" button through the workflow input run_id: the log row it made.
+const runIdInput = process.env.PIPELINE_RUN_ID?.trim();
+const runId = runIdInput && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(runIdInput) ? runIdInput : undefined;
+if (runIdInput && !runId) console.warn("PIPELINE_RUN_ID is not a run id; this run logs a row of its own.");
+
 const url = process.env.DATABASE_URL;
 if (!url && !dryRun) {
   console.error("DATABASE_URL is not set. Copy .env.example to .env.local, or run with --dry-run.");
@@ -105,6 +110,7 @@ async function main() {
         source,
         llmBudget: Number(process.env.LLM_DAILY_CALL_BUDGET) || 40,
         maxCompanies: Number(process.env.PIPELINE_MAX_COMPANIES) || 400,
+        runId,
       },
       seedCompanies,
     );

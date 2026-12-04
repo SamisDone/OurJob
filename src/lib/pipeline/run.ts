@@ -63,6 +63,8 @@ export type RunOptions = {
   /** New jobs scored per user per run. */
   maxScore?: number;
   maxCompanies?: number;
+  /** A row "Run search now" made (src/lib/pipeline/manual-run.ts): this run fills it in instead of adding one. */
+  runId?: string;
 };
 
 export type RunSummary = PipelineStats & {
@@ -95,9 +97,12 @@ export async function runDailyPipeline(
   };
   const sourceStats = (s: string) => (stats.sources[s] ??= { fetched: 0, new: 0, errors: 0 });
 
-  const [run] = db
-    ? await db.insert(schema.pipelineRuns).values({ trigger: opts.trigger, startedAt: started }).returning()
-    : [null];
+  const run = db ? await openRun(db, opts, started, stats) : null;
+  /** Writes the stats so far, so the app can show how far the run is. */
+  const progress = async (stage: NonNullable<PipelineStats["stage"]>) => {
+    stats.stage = stage;
+    if (db && run) await db.update(schema.pipelineRuns).set({ stats }).where(eq(schema.pipelineRuns.id, run.id));
+  };
 
   try {
     /* 1. Who to match, and which companies to crawl. */
@@ -107,6 +112,8 @@ export async function runDailyPipeline(
     const feedIds = (Object.keys(FEEDS) as FeedId[]).filter((id) => !opts.source || opts.source === id);
     companies = companies.slice(0, opts.limitCompanies ?? opts.maxCompanies ?? 400);
     log(`${companies.length} companies, ${seekers.length} people with a confirmed profile`);
+    stats.companiesPlanned = companies.length;
+    await progress("fetching");
 
     /* 2. Fetch: one queue per ATS host, hosts in parallel; the polite client spaces requests 1 s apart per host. */
     // Tier 2 boards run alongside: their hosts are different, and each is called once or a few times.
@@ -143,7 +150,10 @@ export async function runDailyPipeline(
         fresh(j) &&
         prefsList.some((s) => prefilterScore(j, s.profile, s.prefs) > 0 && eligibilityOf(j, s.prefs) !== "ineligible"),
     );
+    stats.jobsFetched = fetched.reduce((n, f) => n + ("jobs" in f ? f.jobs.length : 0), 0) +
+      okFeeds.reduce((n, f) => n + f.jobs.length, 0);
     stats.jobsStored = relevant.length;
+    await progress("storing");
     log(`${all.length} jobs after dedupe, ${relevant.length} kept (role, place, last ${FRESH_DAYS} days)`);
 
     if (!db) {
@@ -270,6 +280,7 @@ export async function runDailyPipeline(
 
     /* 8. P4 on the best unscored fresh matches, within the call budget. */
     if (deps.provider) {
+      await progress("scoring");
       let budget = opts.llmBudget;
       for (const s of seekers) {
         if (budget <= 0) break;
@@ -283,6 +294,7 @@ export async function runDailyPipeline(
         stats.llmCalls += r.calls;
         stats.jobsScored += r.scored;
         if (r.error) errors.push({ source: "p4", message: r.error });
+        await progress("scoring");
       }
     }
 
@@ -306,6 +318,7 @@ export async function runDailyPipeline(
     tried: number,
   ): Promise<RunSummary> {
     s.durationMs = now().getTime() - started.getTime();
+    s.stage = "done";
     const status = tried > 0 && s.companiesCrawled === 0 ? "failed" : errs.length ? "partial" : "succeeded";
     if (db && runId)
       await db
@@ -314,6 +327,30 @@ export async function runDailyPipeline(
         .where(eq(schema.pipelineRuns.id, runId));
     return { ...s, runId, status, errors: errs, preview };
   }
+}
+
+/**
+ * The run's log row. A run started from the app already has one, made when
+ * the button was pressed; it is used only while it is still open.
+ */
+async function openRun(db: Db, opts: RunOptions, started: Date, stats: PipelineStats) {
+  if (opts.runId) {
+    const [made] = await db
+      .select()
+      .from(schema.pipelineRuns)
+      .where(and(eq(schema.pipelineRuns.id, opts.runId), isNull(schema.pipelineRuns.finishedAt)));
+    if (made) {
+      if (made.stats?.actionsUrl) stats.actionsUrl = made.stats.actionsUrl;
+      const [run] = await db
+        .update(schema.pipelineRuns)
+        .set({ startedAt: started, stats: { ...stats, stage: "fetching" } })
+        .where(eq(schema.pipelineRuns.id, made.id))
+        .returning();
+      return run;
+    }
+  }
+  const [run] = await db.insert(schema.pipelineRuns).values({ trigger: opts.trigger, startedAt: started }).returning();
+  return run;
 }
 
 export async function loadSeekers(db: Db): Promise<Seeker[]> {

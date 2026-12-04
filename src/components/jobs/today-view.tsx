@@ -1,19 +1,23 @@
 "use client";
 
-import { CircleAlert, Inbox, Play, RotateCw, Search, TriangleAlert } from "lucide-react";
+import { CircleAlert, Inbox, RotateCw, Search, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Page, PageHeader } from "@/components/shell/page-states";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { feedFilters, formatClock, isSearchLate, type FeedFilter, type FeedJob } from "@/lib/jobs/view";
+import type { RunView } from "@/lib/pipeline/manual-run";
+import { runProgressText } from "@/lib/pipeline/run-progress";
+import { cn } from "@/lib/utils";
 import { JobSheet } from "./job-sheet";
 import { JobsTable } from "./jobs-table";
+import { RunSearchButton, useRunSearch, type RunControl } from "./run-search";
 
 export type TodayRun = { finishedAt: string; companies: number };
 
@@ -31,7 +35,7 @@ export function TodayView({
   timeZone,
   tailorHref = (j) => `/tailor?job=${encodeURIComponent(j.id)}`,
   saveJob = postSave,
-  onRunNow,
+  runControl,
 }: {
   jobs: FeedJob[];
   run: TodayRun;
@@ -40,9 +44,10 @@ export function TodayView({
   tailorHref?: (job: FeedJob) => string;
   /** Stores the star; the default calls the API. */
   saveJob?: (id: string, saved: boolean) => Promise<void>;
-  /** Shown only when a run can be started from here. */
-  onRunNow?: () => void;
+  /** "Run search now": the button shows only when it is set up on this deployment. */
+  runControl?: RunControl;
 }) {
+  const search = useTodaySearch(runControl);
   const [jobs, setJobs] = useState(initialJobs);
   const [filter, setFilter] = useState<FeedFilter>("all");
   const [query, setQuery] = useState("");
@@ -84,12 +89,9 @@ export function TodayView({
         description={DESCRIPTION}
         actions={
           <>
-            <span className="text-sm text-muted-foreground">{lastChecked(run, timeZone)}</span>
-            {onRunNow && (
-              <Button variant="outline" onClick={onRunNow}>
-                <Play data-icon="inline-start" />
-                Run search now
-              </Button>
+            <RunLine search={search} idle={lastChecked(run, timeZone)} />
+            {search.enabled && (
+              <RunSearchButton running={search.running} starting={search.starting} onStart={search.start} />
             )}
           </>
         }
@@ -101,7 +103,7 @@ export function TodayView({
           <AlertTitle>The daily search is late.</AlertTitle>
           <AlertDescription>
             The last search finished more than 30 hours ago, so newer jobs may be missing.{" "}
-            {onRunNow ? "Run it now or check the GitHub Actions schedule." : "Check the GitHub Actions schedule."}
+            {search.enabled ? "Run it now or check the GitHub Actions schedule." : "Check the GitHub Actions schedule."}
           </AlertDescription>
         </Alert>
       )}
@@ -172,8 +174,37 @@ async function postSave(id: string, saved: boolean) {
   if (!res.ok) throw new Error(`Save answered ${res.status}`);
 }
 
+/** Today's search controls: a finished run reloads the page, so the new jobs and "Last search" show. */
+function useTodaySearch(runControl: RunControl | undefined) {
+  const router = useRouter();
+  return useRunSearch(runControl ?? { enabled: false, run: null }, (r: RunView) => {
+    if (r.status === "failed") toast.error(runProgressText(r));
+    else toast.success(runProgressText(r));
+    router.refresh();
+  });
+}
+
+/** The line next to the button: the run's progress while it runs, an error, or when the last search was. */
+function RunLine({ search, idle }: { search: ReturnType<typeof useRunSearch>; idle: string }) {
+  const text = search.error ?? (search.running && search.run ? runProgressText(search.run) : idle);
+  return (
+    <span aria-live="polite" className={cn("text-sm text-muted-foreground", search.error && "text-destructive")}>
+      {text}
+    </span>
+  );
+}
+
 /** Today when the last search found nothing new, or before the first search. */
-export function TodayEmpty({ run, timeZone }: { run: TodayRun | null; timeZone: string }) {
+export function TodayEmpty({
+  run,
+  timeZone,
+  runControl,
+}: {
+  run: TodayRun | null;
+  timeZone: string;
+  runControl?: RunControl;
+}) {
+  const search = useTodaySearch(runControl);
   return (
     <Page wide>
       <PageHeader title="Today" description={DESCRIPTION} />
@@ -186,9 +217,17 @@ export function TodayEmpty({ run, timeZone }: { run: TodayRun | null; timeZone: 
           <EmptyDescription>
             {run
               ? `${run.companies} companies checked at ${formatClock(run.finishedAt, timeZone)}. Jobs from the last 7 days that fit you and are open where you live show up here.`
-              : "The search runs every morning at 06:30 Dhaka time and checks each company's careers page. Your matches show up here after it finishes."}
+              : "The search runs once a day and checks each company's careers page and the remote job boards. Your matches show up here after it finishes."}
           </EmptyDescription>
         </EmptyHeader>
+        {(search.enabled || search.error) && (
+          <EmptyContent>
+            {search.enabled && (
+              <RunSearchButton running={search.running} starting={search.starting} onStart={search.start} />
+            )}
+            {(search.running || search.error) && <RunLine search={search} idle="" />}
+          </EmptyContent>
+        )}
       </Empty>
     </Page>
   );

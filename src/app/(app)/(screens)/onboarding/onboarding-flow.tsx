@@ -10,6 +10,7 @@ import { z } from "zod";
 import { DropZone } from "@/components/forms/drop-zone";
 import { LoadError } from "@/components/load-error";
 import { Nums } from "@/components/nums";
+import { RunSearchButton, useRunSearch } from "@/components/jobs/run-search";
 import { PreferencesForm } from "@/components/profile/preferences-form";
 import { ProfileEditor } from "@/components/profile/profile-editor";
 import { TaskSteps } from "@/components/task-steps";
@@ -33,6 +34,7 @@ import {
   useUploadSource,
   type SourceSummary,
 } from "@/lib/query/profile";
+import { RUN_STEPS, runProgressText, runStep } from "@/lib/pipeline/run-progress";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["Add your CV", "More sources", "Review profile", "What you want", "First search"];
@@ -118,7 +120,7 @@ function StepTitle({ title, children }: { title: string; children?: ReactNode })
   );
 }
 
-/** Onboarding (DESIGN.md 5.2). Step 5 points to Today; a live first search needs "Run search now". */
+/** Onboarding (DESIGN.md 5.2). Step 5 runs the first search live where "Run search now" is set up. */
 export function OnboardingFlow() {
   const { step, go, href } = useStep();
   return (
@@ -604,6 +606,72 @@ function PreferencesStep({ back, next }: { back: () => void; next: () => void })
 /* Step 5 ---------------------------------------------------------------------- */
 
 function DoneStep({ back }: { back: () => void }) {
+  const search = useRunSearch(null);
+  // The run this screen follows: one started here, or one already going when it opened.
+  const [followed, setFollowed] = useState<string | null>(null);
+  if (search.running && search.run && followed !== search.run.id) setFollowed(search.run.id);
+
+  if (!search.loaded) {
+    return (
+      <>
+        <StepTitle title="Your profile is ready" />
+        <div aria-busy aria-label="Loading" className="space-y-3">
+          <Skeleton className="h-5 w-full max-w-md" />
+          <Skeleton className="h-9 w-48" />
+        </div>
+      </>
+    );
+  }
+  if (!search.enabled) return <DailyOnly back={back} />;
+
+  const run = search.run && followed === search.run.id ? search.run : null;
+  const failed = run?.status === "failed";
+  const done = !!run && !search.running && !failed;
+  return (
+    <>
+      <StepTitle
+        title={done ? "Your first search is done" : search.running ? "Your first search is running" : "Your profile is ready"}
+      >
+        {run
+          ? "You can leave this page. The search keeps going and its jobs show on Today."
+          : "Run your first search now, or wait for the daily one. It checks every tracked company and the remote job boards, and takes a few minutes."}
+      </StepTitle>
+      {run && !failed && (
+        <div className="mb-6 space-y-4">
+          <TaskSteps steps={RUN_STEPS} current={runStep(run)} />
+          <p className="text-sm text-muted-foreground">{runProgressText(run)}</p>
+        </div>
+      )}
+      {(failed || search.error) && (
+        <p role="alert" className="mb-6 text-sm text-destructive">
+          {search.error ?? runProgressText(run!)}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {!done && !search.running && (
+          <RunSearchButton
+            variant="default"
+            label={failed ? "Try again" : "Run my first search"}
+            running={false}
+            starting={search.starting}
+            onStart={search.start}
+          />
+        )}
+        <Button asChild variant={done ? "default" : "outline"}>
+          <Link href="/today">Go to Today</Link>
+        </Button>
+        {!run && (
+          <Button variant="ghost" onClick={back}>
+            Back
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Step 5 where "Run search now" is not set up: the daily search finds his jobs. */
+function DailyOnly({ back }: { back: () => void }) {
   return (
     <>
       <StepTitle title="Your profile is ready" />

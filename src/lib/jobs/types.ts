@@ -52,4 +52,14 @@ export type PipelineStats = {
   jobsStored?: number;
   jobsClosed?: number;
   durationMs?: number;
+  /** Where the run is, for the progress line while it runs. */
+  stage?: RunStage;
+  /** Companies this run checks (the job boards come on top). */
+  companiesPlanned?: number;
+  /** Postings fetched from every source, before dedupe and the rules. */
+  jobsFetched?: number;
+  /** The GitHub Actions run page, for a run started from the app. */
+  actionsUrl?: string;
 };
+
+export type RunStage = "queued" | "fetching" | "storing" | "scoring" | "done";

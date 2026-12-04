@@ -517,3 +517,13 @@ Sam's run left out Gemini API, Bun and Chrome APIs although project tech lines n
 ## 2026-12-05: Onboarding step 5 copy
 
 - The last onboarding screen still said the daily search was not switched on, which stopped being true when the feed went live. It now says the search runs once a day and links to Today. No time is promised: GitHub starts scheduled runs hours late at busy times. The live first search in DESIGN.md 5.2 needs "Run search now" (a GitHub dispatch token), which is not built.
+
+## 2026-12-05: Run search now
+
+- **Checked against reality:** one real dispatch of `daily-jobs.yml` (run 47404241785) and one with an undeclared input, saved in `tests/fixtures/actions/`. The endpoint now answers **200 with `workflow_run_id`, `run_url` and `html_url`** (older docs said 204 with no body); an unknown input answers 422 "Unexpected inputs provided". API version header `2026-03-10`.
+- **The app opens the run's row before dispatching** and passes its id as the workflow input `run_id` (env `PIPELINE_RUN_ID`, checked as a UUID in the script). So the progress line has a row to read during GitHub's start-up minute, a refused dispatch is recorded, and no matching of GitHub runs to rows by time is needed. If the row was already closed (stale), the script opens its own.
+- **Progress without a migration:** `stage`, `companiesPlanned`, `jobsFetched` and `actionsUrl` are optional fields in the existing `stats` JSON. The pipeline writes them at each stage and after each person's scoring.
+- **Limits:** one run at a time (two presses at once: the earlier row wins); 30 minutes after the last good run, because every run asks all 130 boards again (golden rule 6); a failed run can be retried at once. A run open after 25 minutes is closed as failed ("The search stopped without finishing."). Today's "Last search" now skips failed runs.
+- **Polling:** React Query on `queryKeys.pipeline.status`, every 4 s only while a run is open. A finished run toasts its result and refreshes Today; the view remounts on the new run so its jobs update.
+- **Onboarding step 5** runs the first search live (step list plus the progress line) where the button is set up, and keeps the "runs once a day" screen otherwise.
+- **Not tested end to end:** e2e would need a fake GitHub, and tests never call real APIs. Unit tests cover the dispatch request, GitHub's errors, the limits and the progress copy; screenshots checked the running and idle states at 1440 and 390 in light and dark.

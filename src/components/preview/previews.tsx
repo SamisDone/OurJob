@@ -1,6 +1,5 @@
 "use client";
 
-import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { TodayEmpty, TodayError, TodaySkeleton, TodayView } from "@/components/jobs/today-view";
 import { TrackerEmpty, TrackerError, TrackerSkeleton, TrackerView } from "@/components/jobs/tracker-board";
@@ -37,7 +36,7 @@ export function TodayPreview({ state }: { state?: string }) {
       timeZone={sampleTimeZone}
       tailorHref={() => "/preview/tailor"}
       saveJob={async () => {}}
-      onRunNow={() => toast("Search started. New jobs appear here as they are scored.")}
+      runControl={{ enabled: true, run: null }}
     />
   );
 }
