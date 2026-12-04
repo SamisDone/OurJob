@@ -39,6 +39,8 @@ const CONFIRMED: Record<string, (main: Locator) => Promise<void>> = {
     ).toBeVisible(),
   "/tailor": (main) => expect(main.getByLabel("Job post")).toBeVisible(),
   "/tailor/example-id": (main) => expect(main.getByText("This page does not exist.")).toBeVisible(),
+  // The board, or its empty state when nothing is saved (today.spec.ts may have saved a job meanwhile).
+  "/tracker": (main) => expect(main.getByText(/Nothing tracked yet\.|Saved/).first()).toBeVisible(),
 };
 const PHONE_BAR = new Set(["Today", "Tailor", "Tracker"]);
 
