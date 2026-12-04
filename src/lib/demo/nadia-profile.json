@@ -1,0 +1,445 @@
+{
+  "basics": {
+    "name": "Nadia Chowdhury",
+    "headline": "Backend Engineer",
+    "email": "nadia.chowdhury@example.com",
+    "phone": "+880 1700 000000",
+    "location": "Sylhet, Bangladesh",
+    "links": [
+      {
+        "id": "link_1",
+        "label": "GitHub",
+        "url": "https://github.com/example-nadia"
+      },
+      {
+        "id": "link_2",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/example-nadia"
+      }
+    ],
+    "summary": {
+      "id": "summary",
+      "text": "Backend engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products.",
+      "sources": [
+        "cv"
+      ]
+    }
+  },
+  "experience": [
+    {
+      "id": "exp_1",
+      "company": "Parcelwise",
+      "title": "Senior Backend Engineer",
+      "location": "Remote",
+      "start": "2023-06",
+      "end": "present",
+      "bullets": [
+        {
+          "id": "b_1_1",
+          "text": "Designed the rate-quote service in Go that answers about 1,200 requests per second at p99 under 80 ms.",
+          "boldPhrases": [
+            "rate-quote service"
+          ],
+          "skills": [
+            "Go"
+          ],
+          "metrics": [
+            {
+              "value": "1,200 requests per second",
+              "hedge": "about"
+            },
+            {
+              "value": "p99 under 80 ms"
+            }
+          ],
+          "sources": [
+            "cv",
+            "linkedin"
+          ]
+        },
+        {
+          "id": "b_1_2",
+          "text": "Moved nightly billing jobs from cron scripts to a Kafka-based event pipeline; cut failed invoice runs by roughly 60%.",
+          "boldPhrases": [
+            "Kafka"
+          ],
+          "skills": [
+            "Kafka"
+          ],
+          "metrics": [
+            {
+              "value": "60%",
+              "hedge": "roughly"
+            }
+          ],
+          "sources": [
+            "cv",
+            "linkedin"
+          ]
+        },
+        {
+          "id": "b_1_3",
+          "text": "Mentor 3 junior engineers and run the weekly architecture review.",
+          "boldPhrases": [],
+          "skills": [],
+          "metrics": [
+            {
+              "value": "3"
+            }
+          ],
+          "sources": [
+            "cv"
+          ]
+        }
+      ],
+      "tech": [
+        "Go",
+        "PostgreSQL",
+        "Kafka",
+        "Redis",
+        "Docker",
+        "Kubernetes",
+        "gRPC"
+      ],
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    },
+    {
+      "id": "exp_2",
+      "company": "Taka Pay",
+      "title": "Backend Developer",
+      "location": "Dhaka, Bangladesh",
+      "start": "2020-02",
+      "end": "2023-05",
+      "bullets": [
+        {
+          "id": "b_2_1",
+          "text": "Built the merchant settlement API in Python (Django) used by 2,000+ merchants.",
+          "boldPhrases": [
+            "Python (Django)"
+          ],
+          "skills": [
+            "Python",
+            "Django"
+          ],
+          "metrics": [
+            {
+              "value": "2,000+"
+            }
+          ],
+          "sources": [
+            "cv",
+            "linkedin"
+          ]
+        },
+        {
+          "id": "b_2_2",
+          "text": "Wrote the reconciliation job that matches bank statements to ledger entries, with 98% automatic matches.",
+          "boldPhrases": [],
+          "skills": [],
+          "metrics": [
+            {
+              "value": "98%"
+            }
+          ],
+          "sources": [
+            "cv"
+          ]
+        },
+        {
+          "id": "b_2_3",
+          "text": "Added Postgres row-level security for multi-tenant reporting.",
+          "boldPhrases": [],
+          "skills": [
+            "PostgreSQL"
+          ],
+          "metrics": [],
+          "sources": [
+            "cv"
+          ]
+        }
+      ],
+      "tech": [
+        "Python",
+        "Django",
+        "PostgreSQL",
+        "Celery",
+        "AWS"
+      ],
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_1",
+      "name": "pgwatch-lite",
+      "sourceUrl": "https://github.com/example-nadia/pgwatch-lite",
+      "description": "Small CLI that samples pg_stat_statements and flags slow queries in CI.",
+      "bullets": [
+        {
+          "id": "b_p1_1",
+          "text": "Small CLI that samples pg_stat_statements and flags slow queries in CI.",
+          "boldPhrases": [],
+          "skills": [],
+          "metrics": [],
+          "sources": [
+            "cv"
+          ]
+        }
+      ],
+      "tech": [
+        "Go",
+        "PostgreSQL"
+      ],
+      "sources": [
+        "cv"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu_1",
+      "institution": "Shahjalal University of Science and Technology",
+      "degree": "B.Sc. in Computer Science",
+      "field": "Computer Science",
+      "location": "Sylhet, Bangladesh",
+      "start": "2015",
+      "end": "2019",
+      "highlights": [],
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk_go",
+      "name": "Go",
+      "aliases": [
+        "Golang"
+      ],
+      "category": "language",
+      "evidence": [
+        "b_1_1",
+        "proj_1"
+      ],
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    },
+    {
+      "id": "sk_python",
+      "name": "Python",
+      "aliases": [],
+      "category": "language",
+      "evidence": [
+        "b_2_1"
+      ],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_sql",
+      "name": "SQL",
+      "aliases": [],
+      "category": "language",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_django",
+      "name": "Django",
+      "aliases": [],
+      "category": "framework",
+      "evidence": [
+        "b_2_1"
+      ],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_grpc",
+      "name": "gRPC",
+      "aliases": [],
+      "category": "framework",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_restapis",
+      "name": "REST APIs",
+      "aliases": [
+        "REST"
+      ],
+      "category": "practice",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_kafka",
+      "name": "Kafka",
+      "aliases": [],
+      "category": "tool",
+      "evidence": [
+        "b_1_2"
+      ],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_celery",
+      "name": "Celery",
+      "aliases": [],
+      "category": "library",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_postgresql",
+      "name": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "category": "database",
+      "evidence": [
+        "b_2_3",
+        "proj_1"
+      ],
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    },
+    {
+      "id": "sk_redis",
+      "name": "Redis",
+      "aliases": [],
+      "category": "database",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_docker",
+      "name": "Docker",
+      "aliases": [],
+      "category": "tool",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_kubernetes",
+      "name": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ],
+      "category": "cloud",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_amazonwebservices",
+      "name": "Amazon Web Services",
+      "aliases": [
+        "AWS"
+      ],
+      "category": "cloud",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_githubactions",
+      "name": "GitHub Actions",
+      "aliases": [],
+      "category": "tool",
+      "evidence": [],
+      "sources": [
+        "cv"
+      ]
+    },
+    {
+      "id": "sk_terraform",
+      "name": "Terraform",
+      "aliases": [],
+      "category": "tool",
+      "evidence": [],
+      "sources": [
+        "linkedin"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert_1",
+      "name": "AWS Certified Developer - Associate",
+      "issuer": "Amazon Web Services",
+      "date": "2022",
+      "sources": [
+        "cv",
+        "linkedin"
+      ]
+    }
+  ],
+  "awards": [],
+  "languages": [
+    {
+      "id": "lang_1",
+      "name": "Bengali",
+      "level": "Native or Bilingual",
+      "sources": [
+        "linkedin"
+      ]
+    },
+    {
+      "id": "lang_2",
+      "name": "English",
+      "level": "Full Professional",
+      "sources": [
+        "linkedin"
+      ]
+    }
+  ],
+  "publications": [],
+  "extraSections": [],
+  "unplaced": [],
+  "conflicts": [
+    {
+      "field": "experience.exp_2.end",
+      "values": [
+        {
+          "value": "2023-05",
+          "source": "cv"
+        },
+        {
+          "value": "2023-04",
+          "source": "linkedin"
+        }
+      ]
+    }
+  ]
+}

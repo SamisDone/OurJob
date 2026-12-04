@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { NeedsProfile } from "@/components/shell/page-states";
 import { TailorResultView, type TailorResult } from "@/components/tailor/tailor-view";
 import { requireUser } from "@/lib/auth/session";
-import { buildCvDocument } from "@/lib/cv/build";
 import { currentProfileStatus } from "@/lib/profile/status";
-import { cvChanges, jobMarks } from "@/lib/tailor/report";
+import { toTailorResult } from "@/lib/tailor/result";
 import { getProfileVersion, getTailoring } from "@/lib/tailor/service";
 
 export const metadata: Metadata = { title: "Tailored CV" };
@@ -30,31 +29,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!profile) notFound();
 
   const spec = row.jobSpec;
-  const matchedTerms = new Set(row.atsTailored.matched.map((m) => m.term));
-  const keywords = spec.keywords.filter((k) => k.kind !== "title");
-  const changes = cvChanges(profile, row.tailored);
-  const roleCompanies = new Set(profile.experience.map((e) => e.company));
-  const result: TailorResult = {
-    job: { title: spec.title, company: spec.company ?? "", text: row.jdClean },
-    marks: jobMarks(
-      row.jdClean,
-      keywords.filter((k) => matchedTerms.has(k.term)),
-      keywords.filter((k) => !matchedTerms.has(k.term)),
-    ),
-    cv: buildCvDocument(profile, row.tailored),
+  const result: TailorResult = toTailorResult(profile, {
+    spec,
+    jdClean: row.jdClean,
+    tailored: row.tailored,
     latex: row.latex,
-    changes,
-    score: row.atsTailored.score,
-    master: row.atsMaster?.score ?? row.atsTailored.score,
-    parts: row.atsTailored.components,
-    matched: row.atsTailored.matched.map((m) => m.term),
-    missing: row.atsTailored.missing.map((m) => m.term),
-    // Role bullets left out, with why (projects not chosen are only in Changes).
-    removed: changes
-      .filter((c) => c.kind === "dropped" && roleCompanies.has(c.where))
-      .map((c) => (c.kind === "dropped" ? { where: c.where, text: c.text, reason: c.reason } : null))
-      .filter((x): x is { where: string; text: string; reason: string } => x !== null),
-  };
+    ats: row.atsTailored,
+    atsMaster: row.atsMaster,
+  });
   const slug = [profile.basics.name, spec.company]
     .filter(Boolean)
     .join("-")

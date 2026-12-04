@@ -1,0 +1,1544 @@
+[
+ {
+  "id": "lumen-backend",
+  "post": "Senior Backend Engineer\nLumen Labs\n\nLumen Labs builds scheduling software for community clinics in 14 countries. Nurses, front-desk staff and patients use it every day to book, move and confirm appointments, often on old Android phones and slow connections. We are a team of 31, fully remote across eight time zones, and we are hiring a Senior Backend Engineer to own the availability service end to end.\n\nIn your first months you will rebuild the service that answers one question thousands of times a minute: which slots are free? Today it reads every clinic's full calendar from PostgreSQL on each request, which makes the first screen slow for patients and puts heavy load on the database at 8 a.m. in every time zone. You will work with our product designer and one frontend engineer to split it into smaller steps, cache availability in Redis, and publish booking changes as events instead of polling. You will write services in Go, keep the schema healthy as clinics grow, and ship weekly behind feature flags, so a change reaches a few clinics first and everyone a week later.\n\nOur services talk over gRPC and run on Kubernetes, packaged with Docker. Booking events flow through Kafka, so when a patient books, the slot disappears from the front desk's screen within a second. Some reporting jobs are still in Python, and we expect new work to be covered by tests.\n\nRequirements: 5+ years building backend services, with production Go. Strong PostgreSQL skills, including query tuning. Experience with event-driven systems such as Kafka. Comfort with Terraform for the infrastructure you own.\n\nNice to have: GraphQL, OpenTelemetry, load testing, experience working in a remote, async team.\n\nPay is $95,000 to $130,000 a year, or the local equivalent. We hire anywhere between UTC-3 and UTC+8.",
+  "result": {
+   "job": {
+    "title": "Senior Backend Engineer",
+    "company": "Lumen Labs",
+    "text": "Senior Backend Engineer\nLumen Labs\n\nLumen Labs builds scheduling software for community clinics in 14 countries. Nurses, front-desk staff and patients use it every day to book, move and confirm appointments, often on old Android phones and slow connections. We are a team of 31, fully remote across eight time zones, and we are hiring a Senior Backend Engineer to own the availability service end to end.\n\nIn your first months you will rebuild the service that answers one question thousands of times a minute: which slots are free? Today it reads every clinic's full calendar from PostgreSQL on each request, which makes the first screen slow for patients and puts heavy load on the database at 8 a.m. in every time zone. You will work with our product designer and one frontend engineer to split it into smaller steps, cache availability in Redis, and publish booking changes as events instead of polling. You will write services in Go, keep the schema healthy as clinics grow, and ship weekly behind feature flags, so a change reaches a few clinics first and everyone a week later.\n\nOur services talk over gRPC and run on Kubernetes, packaged with Docker. Booking events flow through Kafka, so when a patient books, the slot disappears from the front desk's screen within a second. Some reporting jobs are still in Python, and we expect new work to be covered by tests.\n\nRequirements: 5+ years building backend services, with production Go. Strong PostgreSQL skills, including query tuning. Experience with event-driven systems such as Kafka. Comfort with Terraform for the infrastructure you own.\n\nNice to have: GraphQL, OpenTelemetry, load testing, experience working in a remote, async team.\n\nPay is $95,000 to $130,000 a year, or the local equivalent. We hire anywhere between UTC-3 and UTC+8."
+   },
+   "marks": [
+    {
+     "start": 221,
+     "end": 228,
+     "kind": "missing",
+     "term": "Android"
+    },
+    {
+     "start": 582,
+     "end": 592,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 843,
+     "end": 848,
+     "kind": "matched",
+     "term": "Redis"
+    },
+    {
+     "start": 935,
+     "end": 937,
+     "kind": "matched",
+     "term": "Go"
+    },
+    {
+     "start": 1109,
+     "end": 1113,
+     "kind": "matched",
+     "term": "gRPC"
+    },
+    {
+     "start": 1125,
+     "end": 1135,
+     "kind": "matched",
+     "term": "Kubernetes"
+    },
+    {
+     "start": 1151,
+     "end": 1157,
+     "kind": "matched",
+     "term": "Docker"
+    },
+    {
+     "start": 1187,
+     "end": 1192,
+     "kind": "matched",
+     "term": "Kafka"
+    },
+    {
+     "start": 1318,
+     "end": 1324,
+     "kind": "matched",
+     "term": "Python"
+    },
+    {
+     "start": 1440,
+     "end": 1442,
+     "kind": "matched",
+     "term": "Go"
+    },
+    {
+     "start": 1451,
+     "end": 1461,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 1539,
+     "end": 1544,
+     "kind": "matched",
+     "term": "Kafka"
+    },
+    {
+     "start": 1559,
+     "end": 1568,
+     "kind": "matched",
+     "term": "Terraform"
+    },
+    {
+     "start": 1616,
+     "end": 1623,
+     "kind": "missing",
+     "term": "GraphQL"
+    },
+    {
+     "start": 1625,
+     "end": 1638,
+     "kind": "missing",
+     "term": "OpenTelemetry"
+    },
+    {
+     "start": 1640,
+     "end": 1652,
+     "kind": "missing",
+     "term": "load testing"
+    }
+   ],
+   "cv": {
+    "name": "Nadia Chowdhury",
+    "contact": [
+     {
+      "text": "Sylhet, Bangladesh"
+     },
+     {
+      "text": "nadia.chowdhury@example.com",
+      "url": "mailto:nadia.chowdhury@example.com"
+     },
+     {
+      "text": "GitHub",
+      "url": "https://github.com/example-nadia"
+     },
+     {
+      "text": "LinkedIn",
+      "url": "https://www.linkedin.com/in/example-nadia"
+     }
+    ],
+    "sections": [
+     {
+      "kind": "summary",
+      "title": "Summary",
+      "segments": [
+       {
+        "text": "Senior Backend Engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products."
+       }
+      ]
+     },
+     {
+      "kind": "skills",
+      "title": "Technical Skills",
+      "lines": [
+       [
+        {
+         "group": "Languages",
+         "items": [
+          "Go",
+          "Python",
+          "SQL"
+         ]
+        },
+        {
+         "group": "Backend",
+         "items": [
+          "gRPC",
+          "Django",
+          "REST APIs",
+          "Celery"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Data",
+         "items": [
+          "Kafka",
+          "PostgreSQL",
+          "Redis"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Infrastructure",
+         "items": [
+          "Docker",
+          "Kubernetes",
+          "Terraform",
+          "Amazon Web Services",
+          "GitHub Actions"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Professional Experience",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "exp_1",
+        "org": "Parcelwise",
+        "title": "Senior Backend Engineer",
+        "right": "Jun 2023 – Present",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_1_1"
+          ],
+          "segments": [
+           {
+            "text": "Designed the "
+           },
+           {
+            "text": "rate-quote service in Go",
+            "bold": true
+           },
+           {
+            "text": " that answers about "
+           },
+           {
+            "text": "1,200 requests per second",
+            "bold": true
+           },
+           {
+            "text": " at "
+           },
+           {
+            "text": "p99 under 80 ms",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_2"
+          ],
+          "segments": [
+           {
+            "text": "Moved nightly billing jobs from cron scripts to a "
+           },
+           {
+            "text": "Kafka-based event pipeline",
+            "bold": true
+           },
+           {
+            "text": "; cut failed invoice runs by "
+           },
+           {
+            "text": "roughly 60%",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_3"
+          ],
+          "segments": [
+           {
+            "text": "Mentor "
+           },
+           {
+            "text": "3 junior engineers",
+            "bold": true
+           },
+           {
+            "text": " and run the weekly architecture review."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Go",
+         "Redis",
+         "Docker",
+         "Kubernetes",
+         "gRPC",
+         "PostgreSQL",
+         "Kafka"
+        ]
+       },
+       {
+        "kind": "role",
+        "id": "exp_2",
+        "org": "Taka Pay",
+        "title": "Backend Developer",
+        "right": "Feb 2020 – May 2023",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_2_1"
+          ],
+          "segments": [
+           {
+            "text": "Built the "
+           },
+           {
+            "text": "merchant settlement API in Python",
+            "bold": true
+           },
+           {
+            "text": " (Django) used by "
+           },
+           {
+            "text": "2,000+",
+            "bold": true
+           },
+           {
+            "text": " merchants."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_2"
+          ],
+          "segments": [
+           {
+            "text": "Wrote the "
+           },
+           {
+            "text": "reconciliation job",
+            "bold": true
+           },
+           {
+            "text": " that matches bank statements to ledger entries, with "
+           },
+           {
+            "text": "98%",
+            "bold": true
+           },
+           {
+            "text": " automatic matches."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_3"
+          ],
+          "segments": [
+           {
+            "text": "Added Postgres (psql) row-level security for multi-tenant reporting."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Python",
+         "Django",
+         "PostgreSQL",
+         "Celery",
+         "AWS"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Projects",
+      "entries": [
+       {
+        "kind": "project",
+        "id": "proj_1",
+        "name": "pgwatch-lite",
+        "links": [
+         {
+          "label": "Source",
+          "url": "https://github.com/example-nadia/pgwatch-lite"
+         }
+        ],
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_p1_1"
+          ],
+          "segments": [
+           {
+            "text": "Small CLI that samples "
+           },
+           {
+            "text": "pg_stat_statements",
+            "bold": true
+           },
+           {
+            "text": " and flags slow queries in CI."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Go",
+         "PostgreSQL"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Education",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "edu_1",
+        "org": "Shahjalal University of Science and Technology",
+        "title": "B.Sc. in Computer Science",
+        "right": "Sylhet, Bangladesh",
+        "bullets": []
+       }
+      ]
+     }
+    ]
+   },
+   "latex": "\\documentclass[letterpaper,10pt]{article}\n\n\\usepackage{latexsym}\n\\usepackage[letterpaper,top=0.3in,bottom=0.3in,left=0.4in,right=0.4in]{geometry}\n\\usepackage{titlesec}\n\\usepackage{marvosym}\n\\usepackage[usenames,dvipsnames]{color}\n\\usepackage{verbatim}\n\\usepackage{enumitem}\n\\usepackage[hidelinks]{hyperref}\n\\usepackage{fancyhdr}\n\\usepackage[english]{babel}\n\\usepackage{tabularx}\n\\input{glyphtounicode}\n\n\\pagestyle{fancy}\n\\fancyhf{}\n\\fancyfoot{}\n\\renewcommand{\\headrulewidth}{0pt}\n\\renewcommand{\\footrulewidth}{0pt}\n\n\\urlstyle{same}\n\\raggedbottom\n\\raggedright\n\\setlength{\\tabcolsep}{0in}\n\n% Sections formatting\n\\titleformat{\\section}{\n  \\vspace{-4pt}\\scshape\\raggedright\\large\\bfseries\n}{}{0em}{}[\\color{black}\\titlerule \\vspace{-5pt}]\n\\titlespacing*{\\section}{0pt}{8pt}{8pt}\n\n% Make the PDF machine readable / ATS parsable\n\\pdfgentounicode=1\n\\linespread{1.0}\n\n%-------------------------\n% Custom commands\n\\newcommand{\\resumeItem}[1]{\n  \\item\\small{\n    {#1 \\vspace{-2pt}}\n  }\n}\n\n% One-line heading: Company | Role ........ Date or Location\n\\newcommand{\\resumeSubheading}[3]{\n  \\vspace{-2pt}\\item\n    \\begin{tabular*}{1.0\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}\n      \\textbf{#1} $|$ \\textit{\\small #2} & \\textit{\\small #3} \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\newcommand{\\resumeProjectHeading}[2]{\n    \\item\n    \\begin{tabular*}{1.0\\textwidth}{l@{\\extracolsep{\\fill}}r}\n      \\small#1 & \\small #2 \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\renewcommand\\labelitemi{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\\renewcommand\\labelitemii{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\n\\newcommand{\\resumeSubHeadingListStart}{\\begin{itemize}[leftmargin=0.0in, label={}]}\n\\newcommand{\\resumeSubHeadingListEnd}{\\end{itemize}}\n\\newcommand{\\resumeItemListStart}{\\begin{itemize}[itemsep=1pt,parsep=0pt,topsep=3pt]}\n\\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{1pt}}\n\n% A link shown as underlined text\n\\newcommand{\\lnk}[2]{\\href{#1}{\\underline{#2}}}\n% The tech line at the end of an entry\n\\newcommand{\\tech}[1]{\\resumeItem{\\textbf{Tech:} \\emph{#1}}}\n\n\n%-------------------------------------------\n\\begin{document}\n\n%----------HEADING----------\n\\begin{center}\n    {\\huge \\scshape Nadia Chowdhury} \\\\ \\vspace{2pt}\n    \\small Sylhet, Bangladesh $|$ \\lnk{mailto:nadia.chowdhury@example.com}{nadia.chowdhury@example.com} $|$ \\lnk{https://github.com/example-nadia}{GitHub} $|$ \\lnk{https://www.linkedin.com/in/example-nadia}{LinkedIn}\n    \\vspace{-4pt}\n\\end{center}\n\n%-----------SUMMARY-----------\n\\section{Summary}\n\\small{Senior Backend Engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products.}\n\\vspace{-3pt}\n\n%-----------TECHNICAL SKILLS-----------\n\\section{Technical Skills}\n \\begin{itemize}[leftmargin=0in, label={}]\n    \\small{\\item{\n     \\textbf{Languages}{: Go, Python, SQL} $|$ \\textbf{Backend}{: gRPC, Django, REST APIs, Celery} \\\\\n     \\textbf{Data}{: Kafka, PostgreSQL, Redis} \\\\\n     \\textbf{Infrastructure}{: Docker, Kubernetes, Terraform, Amazon Web Services, GitHub Actions} \\\\\n    }}\n \\end{itemize}\n\\vspace{-6pt}\n\n%-----------PROFESSIONAL EXPERIENCE-----------\n\\section{Professional Experience}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {\\underline{Parcelwise}{}}{Senior Backend Engineer}{Jun 2023 -- Present}\n      \\resumeItemListStart\n        \\resumeItem{Designed the \\textbf{rate-quote service in Go} that answers about \\textbf{1,200 requests per second} at \\textbf{p99 under 80 ms}.}\n        \\resumeItem{Moved nightly billing jobs from cron scripts to a \\textbf{Kafka-based event pipeline}; cut failed invoice runs by \\textbf{roughly 60\\%}.}\n        \\resumeItem{Mentor \\textbf{3 junior engineers} and run the weekly architecture review.}\n        \\tech{Go, Redis, Docker, Kubernetes, gRPC, PostgreSQL, Kafka}\n      \\resumeItemListEnd\n\n    \\resumeSubheading\n      {\\underline{Taka Pay}{}}{Backend Developer}{Feb 2020 -- May 2023}\n      \\resumeItemListStart\n        \\resumeItem{Built the \\textbf{merchant settlement API in Python} (Django) used by \\textbf{2,000+} merchants.}\n        \\resumeItem{Wrote the \\textbf{reconciliation job} that matches bank statements to ledger entries, with \\textbf{98\\%} automatic matches.}\n        \\resumeItem{Added Postgres (psql) row-level security for multi-tenant reporting.}\n        \\tech{Python, Django, PostgreSQL, Celery, AWS}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------PROJECTS-----------\n\\section{Projects}\n  \\resumeSubHeadingListStart\n\n    \\resumeProjectHeading\n      {\\textbf{pgwatch-lite}}{\\lnk{https://github.com/example-nadia/pgwatch-lite}{Source}}\n      \\resumeItemListStart\n        \\resumeItem{Small CLI that samples \\textbf{pg\\_stat\\_statements} and flags slow queries in CI.}\n        \\tech{Go, PostgreSQL}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------EDUCATION-----------\n\\section{Education}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {Shahjalal University of Science and Technology}{B.Sc. in Computer Science}{Sylhet, Bangladesh}\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n\\end{document}\n",
+   "changes": [
+    {
+     "kind": "rewritten",
+     "where": "Taka Pay",
+     "before": "Added Postgres row-level security for multi-tenant reporting.",
+     "after": "Added Postgres (psql) row-level security for multi-tenant reporting."
+    }
+   ],
+   "score": 79,
+   "master": 75,
+   "parts": [
+    {
+     "id": "must",
+     "label": "Required keywords",
+     "points": 40.5,
+     "max": 45,
+     "detail": "9 of 10 found"
+    },
+    {
+     "id": "nice",
+     "label": "Nice-to-have keywords",
+     "points": 0,
+     "max": 15,
+     "detail": "0 of 3 found"
+    },
+    {
+     "id": "placement",
+     "label": "Keywords in experience",
+     "points": 8.9,
+     "max": 10,
+     "detail": "8 of 9 appear in experience or projects, not only in skills"
+    },
+    {
+     "id": "title",
+     "label": "Title alignment",
+     "points": 10,
+     "max": 10,
+     "detail": "The headline says \"Senior Backend Engineer\""
+    },
+    {
+     "id": "seniority",
+     "label": "Seniority and years",
+     "points": 5,
+     "max": 5,
+     "detail": "6+ years fits a senior role"
+    },
+    {
+     "id": "parse",
+     "label": "Parseability",
+     "points": 15,
+     "max": 15,
+     "detail": "7 of 7 checks pass"
+    }
+   ],
+   "matched": [
+    "Go",
+    "PostgreSQL",
+    "Kafka",
+    "Terraform",
+    "Redis",
+    "Python",
+    "Docker",
+    "Kubernetes",
+    "gRPC"
+   ],
+   "missing": [
+    "GraphQL",
+    "OpenTelemetry",
+    "load testing",
+    "Android"
+   ],
+   "removed": []
+  }
+ },
+ {
+  "id": "ledgerbird-payments",
+  "post": "Backend Engineer, Payments\nLedgerbird\n\nLedgerbird gives small online shops in South and Southeast Asia one account for card payments, wallets and bank transfers. About 9,000 merchants settle through us every day. Our backend is Python and Django on PostgreSQL, with Celery for background work.\n\nYou will join the settlements squad. The squad owns everything between a successful payment and the money landing in a merchant's bank account: payout schedules, fees, reconciliation against bank files, and the reports merchants download at month end.\n\nResponsibilities\n- Build and maintain settlement and payout services in Python (Django).\n- Write reconciliation jobs that match bank statements against our ledger and surface the exceptions.\n- Design PostgreSQL schemas and queries that stay fast as transaction volume grows.\n- Run background jobs with Celery and keep them idempotent and observable.\n- Work with finance and support to explain and fix settlement issues.\n\nRequirements\n- 3+ years of backend development with Python and Django.\n- Strong SQL and PostgreSQL.\n- Experience with payments, banking or accounting systems.\n- REST API design.\n- Experience with AWS.\n\nNice to have\n- Experience with multi-tenant data isolation (for example row-level security).\n- Familiarity with ISO 20022 or bank file formats.\n- Experience with Kafka.\n\nSalary: $55,000 to $80,000 a year. Remote, Asia time zones preferred.",
+  "result": {
+   "job": {
+    "title": "Backend Engineer, Payments",
+    "company": "Ledgerbird",
+    "text": "Backend Engineer, Payments\nLedgerbird\n\nLedgerbird gives small online shops in South and Southeast Asia one account for card payments, wallets and bank transfers. About 9,000 merchants settle through us every day. Our backend is Python and Django on PostgreSQL, with Celery for background work.\n\nYou will join the settlements squad. The squad owns everything between a successful payment and the money landing in a merchant's bank account: payout schedules, fees, reconciliation against bank files, and the reports merchants download at month end.\n\nResponsibilities\n- Build and maintain settlement and payout services in Python (Django).\n- Write reconciliation jobs that match bank statements against our ledger and surface the exceptions.\n- Design PostgreSQL schemas and queries that stay fast as transaction volume grows.\n- Run background jobs with Celery and keep them idempotent and observable.\n- Work with finance and support to explain and fix settlement issues.\n\nRequirements\n- 3+ years of backend development with Python and Django.\n- Strong SQL and PostgreSQL.\n- Experience with payments, banking or accounting systems.\n- REST API design.\n- Experience with AWS.\n\nNice to have\n- Experience with multi-tenant data isolation (for example row-level security).\n- Familiarity with ISO 20022 or bank file formats.\n- Experience with Kafka.\n\nSalary: $55,000 to $80,000 a year. Remote, Asia time zones preferred."
+   },
+   "marks": [
+    {
+     "start": 18,
+     "end": 26,
+     "kind": "matched",
+     "term": "payments"
+    },
+    {
+     "start": 124,
+     "end": 132,
+     "kind": "matched",
+     "term": "payments"
+    },
+    {
+     "start": 228,
+     "end": 234,
+     "kind": "matched",
+     "term": "Python"
+    },
+    {
+     "start": 239,
+     "end": 245,
+     "kind": "matched",
+     "term": "Django"
+    },
+    {
+     "start": 249,
+     "end": 259,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 266,
+     "end": 272,
+     "kind": "matched",
+     "term": "Celery"
+    },
+    {
+     "start": 620,
+     "end": 626,
+     "kind": "matched",
+     "term": "Python"
+    },
+    {
+     "start": 628,
+     "end": 634,
+     "kind": "matched",
+     "term": "Django"
+    },
+    {
+     "start": 748,
+     "end": 758,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 829,
+     "end": 844,
+     "kind": "missing",
+     "term": "background jobs"
+    },
+    {
+     "start": 850,
+     "end": 856,
+     "kind": "matched",
+     "term": "Celery"
+    },
+    {
+     "start": 1021,
+     "end": 1027,
+     "kind": "matched",
+     "term": "Python"
+    },
+    {
+     "start": 1032,
+     "end": 1038,
+     "kind": "matched",
+     "term": "Django"
+    },
+    {
+     "start": 1049,
+     "end": 1052,
+     "kind": "matched",
+     "term": "SQL"
+    },
+    {
+     "start": 1057,
+     "end": 1067,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 1087,
+     "end": 1095,
+     "kind": "matched",
+     "term": "payments"
+    },
+    {
+     "start": 1097,
+     "end": 1104,
+     "kind": "missing",
+     "term": "banking"
+    },
+    {
+     "start": 1108,
+     "end": 1126,
+     "kind": "missing",
+     "term": "accounting systems"
+    },
+    {
+     "start": 1130,
+     "end": 1134,
+     "kind": "matched",
+     "term": "REST"
+    },
+    {
+     "start": 1165,
+     "end": 1168,
+     "kind": "matched",
+     "term": "AWS"
+    },
+    {
+     "start": 1202,
+     "end": 1229,
+     "kind": "matched",
+     "term": "multi-tenant data isolation"
+    },
+    {
+     "start": 1243,
+     "end": 1261,
+     "kind": "matched",
+     "term": "row-level security"
+    },
+    {
+     "start": 1283,
+     "end": 1292,
+     "kind": "missing",
+     "term": "ISO 20022"
+    },
+    {
+     "start": 1296,
+     "end": 1313,
+     "kind": "missing",
+     "term": "bank file formats"
+    },
+    {
+     "start": 1333,
+     "end": 1338,
+     "kind": "matched",
+     "term": "Kafka"
+    }
+   ],
+   "cv": {
+    "name": "Nadia Chowdhury",
+    "contact": [
+     {
+      "text": "Sylhet, Bangladesh"
+     },
+     {
+      "text": "nadia.chowdhury@example.com",
+      "url": "mailto:nadia.chowdhury@example.com"
+     },
+     {
+      "text": "GitHub",
+      "url": "https://github.com/example-nadia"
+     },
+     {
+      "text": "LinkedIn",
+      "url": "https://www.linkedin.com/in/example-nadia"
+     }
+    ],
+    "sections": [
+     {
+      "kind": "summary",
+      "title": "Summary",
+      "segments": [
+       {
+        "text": "Backend Engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products."
+       }
+      ]
+     },
+     {
+      "kind": "skills",
+      "title": "Technical Skills",
+      "lines": [
+       [
+        {
+         "group": "Languages",
+         "items": [
+          "Python",
+          "SQL",
+          "Go"
+         ]
+        },
+        {
+         "group": "Backend",
+         "items": [
+          "Django",
+          "REST APIs",
+          "Celery",
+          "gRPC"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Data",
+         "items": [
+          "Kafka",
+          "PostgreSQL",
+          "Redis"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Infrastructure",
+         "items": [
+          "Amazon Web Services",
+          "Docker",
+          "Kubernetes",
+          "GitHub Actions",
+          "Terraform"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Professional Experience",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "exp_1",
+        "org": "Parcelwise",
+        "title": "Senior Backend Engineer",
+        "right": "Jun 2023 – Present",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_1_2"
+          ],
+          "segments": [
+           {
+            "text": "Moved nightly billing jobs from cron scripts to a "
+           },
+           {
+            "text": "Kafka-based event pipeline",
+            "bold": true
+           },
+           {
+            "text": "; cut failed invoice runs by "
+           },
+           {
+            "text": "roughly 60%",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_1"
+          ],
+          "segments": [
+           {
+            "text": "Designed the rate-quote service in Go that answers "
+           },
+           {
+            "text": "about 1,200 requests per second",
+            "bold": true
+           },
+           {
+            "text": " at "
+           },
+           {
+            "text": "p99 under 80 ms",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_3"
+          ],
+          "segments": [
+           {
+            "text": "Mentor "
+           },
+           {
+            "text": "3 junior engineers",
+            "bold": true
+           },
+           {
+            "text": " and run the weekly architecture review."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Go",
+         "PostgreSQL",
+         "Kafka",
+         "Redis",
+         "Docker",
+         "Kubernetes",
+         "gRPC"
+        ]
+       },
+       {
+        "kind": "role",
+        "id": "exp_2",
+        "org": "Taka Pay",
+        "title": "Backend Developer",
+        "right": "Feb 2020 – May 2023",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_2_2"
+          ],
+          "segments": [
+           {
+            "text": "Wrote the reconciliation job that matches bank statements to ledger entries, with "
+           },
+           {
+            "text": "98% automatic matches",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_1"
+          ],
+          "segments": [
+           {
+            "text": "Built the merchant settlement API in "
+           },
+           {
+            "text": "Python (Django)",
+            "bold": true
+           },
+           {
+            "text": " used by "
+           },
+           {
+            "text": "2,000+ merchants",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_3"
+          ],
+          "segments": [
+           {
+            "text": "Added Postgres (psql) row-level security for multi-tenant reporting."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Python",
+         "Django",
+         "PostgreSQL",
+         "Celery",
+         "AWS"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Projects",
+      "entries": [
+       {
+        "kind": "project",
+        "id": "proj_1",
+        "name": "pgwatch-lite",
+        "links": [
+         {
+          "label": "Source",
+          "url": "https://github.com/example-nadia/pgwatch-lite"
+         }
+        ],
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_p1_1"
+          ],
+          "segments": [
+           {
+            "text": "Small CLI that samples "
+           },
+           {
+            "text": "pg_stat_statements",
+            "bold": true
+           },
+           {
+            "text": " and flags slow queries in CI."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Go",
+         "PostgreSQL"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Education",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "edu_1",
+        "org": "Shahjalal University of Science and Technology",
+        "title": "B.Sc. in Computer Science",
+        "right": "Sylhet, Bangladesh",
+        "bullets": []
+       }
+      ]
+     }
+    ]
+   },
+   "latex": "\\documentclass[letterpaper,10pt]{article}\n\n\\usepackage{latexsym}\n\\usepackage[letterpaper,top=0.3in,bottom=0.3in,left=0.4in,right=0.4in]{geometry}\n\\usepackage{titlesec}\n\\usepackage{marvosym}\n\\usepackage[usenames,dvipsnames]{color}\n\\usepackage{verbatim}\n\\usepackage{enumitem}\n\\usepackage[hidelinks]{hyperref}\n\\usepackage{fancyhdr}\n\\usepackage[english]{babel}\n\\usepackage{tabularx}\n\\input{glyphtounicode}\n\n\\pagestyle{fancy}\n\\fancyhf{}\n\\fancyfoot{}\n\\renewcommand{\\headrulewidth}{0pt}\n\\renewcommand{\\footrulewidth}{0pt}\n\n\\urlstyle{same}\n\\raggedbottom\n\\raggedright\n\\setlength{\\tabcolsep}{0in}\n\n% Sections formatting\n\\titleformat{\\section}{\n  \\vspace{-4pt}\\scshape\\raggedright\\large\\bfseries\n}{}{0em}{}[\\color{black}\\titlerule \\vspace{-5pt}]\n\\titlespacing*{\\section}{0pt}{8pt}{8pt}\n\n% Make the PDF machine readable / ATS parsable\n\\pdfgentounicode=1\n\\linespread{1.0}\n\n%-------------------------\n% Custom commands\n\\newcommand{\\resumeItem}[1]{\n  \\item\\small{\n    {#1 \\vspace{-2pt}}\n  }\n}\n\n% One-line heading: Company | Role ........ Date or Location\n\\newcommand{\\resumeSubheading}[3]{\n  \\vspace{-2pt}\\item\n    \\begin{tabular*}{1.0\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}\n      \\textbf{#1} $|$ \\textit{\\small #2} & \\textit{\\small #3} \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\newcommand{\\resumeProjectHeading}[2]{\n    \\item\n    \\begin{tabular*}{1.0\\textwidth}{l@{\\extracolsep{\\fill}}r}\n      \\small#1 & \\small #2 \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\renewcommand\\labelitemi{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\\renewcommand\\labelitemii{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\n\\newcommand{\\resumeSubHeadingListStart}{\\begin{itemize}[leftmargin=0.0in, label={}]}\n\\newcommand{\\resumeSubHeadingListEnd}{\\end{itemize}}\n\\newcommand{\\resumeItemListStart}{\\begin{itemize}[itemsep=1pt,parsep=0pt,topsep=3pt]}\n\\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{1pt}}\n\n% A link shown as underlined text\n\\newcommand{\\lnk}[2]{\\href{#1}{\\underline{#2}}}\n% The tech line at the end of an entry\n\\newcommand{\\tech}[1]{\\resumeItem{\\textbf{Tech:} \\emph{#1}}}\n\n\n%-------------------------------------------\n\\begin{document}\n\n%----------HEADING----------\n\\begin{center}\n    {\\huge \\scshape Nadia Chowdhury} \\\\ \\vspace{2pt}\n    \\small Sylhet, Bangladesh $|$ \\lnk{mailto:nadia.chowdhury@example.com}{nadia.chowdhury@example.com} $|$ \\lnk{https://github.com/example-nadia}{GitHub} $|$ \\lnk{https://www.linkedin.com/in/example-nadia}{LinkedIn}\n    \\vspace{-4pt}\n\\end{center}\n\n%-----------SUMMARY-----------\n\\section{Summary}\n\\small{Backend Engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products.}\n\\vspace{-3pt}\n\n%-----------TECHNICAL SKILLS-----------\n\\section{Technical Skills}\n \\begin{itemize}[leftmargin=0in, label={}]\n    \\small{\\item{\n     \\textbf{Languages}{: Python, SQL, Go} $|$ \\textbf{Backend}{: Django, REST APIs, Celery, gRPC} \\\\\n     \\textbf{Data}{: Kafka, PostgreSQL, Redis} \\\\\n     \\textbf{Infrastructure}{: Amazon Web Services, Docker, Kubernetes, GitHub Actions, Terraform} \\\\\n    }}\n \\end{itemize}\n\\vspace{-6pt}\n\n%-----------PROFESSIONAL EXPERIENCE-----------\n\\section{Professional Experience}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {\\underline{Parcelwise}{}}{Senior Backend Engineer}{Jun 2023 -- Present}\n      \\resumeItemListStart\n        \\resumeItem{Moved nightly billing jobs from cron scripts to a \\textbf{Kafka-based event pipeline}; cut failed invoice runs by \\textbf{roughly 60\\%}.}\n        \\resumeItem{Designed the rate-quote service in Go that answers \\textbf{about 1,200 requests per second} at \\textbf{p99 under 80 ms}.}\n        \\resumeItem{Mentor \\textbf{3 junior engineers} and run the weekly architecture review.}\n        \\tech{Go, PostgreSQL, Kafka, Redis, Docker, Kubernetes, gRPC}\n      \\resumeItemListEnd\n\n    \\resumeSubheading\n      {\\underline{Taka Pay}{}}{Backend Developer}{Feb 2020 -- May 2023}\n      \\resumeItemListStart\n        \\resumeItem{Wrote the reconciliation job that matches bank statements to ledger entries, with \\textbf{98\\% automatic matches}.}\n        \\resumeItem{Built the merchant settlement API in \\textbf{Python (Django)} used by \\textbf{2,000+ merchants}.}\n        \\resumeItem{Added Postgres (psql) row-level security for multi-tenant reporting.}\n        \\tech{Python, Django, PostgreSQL, Celery, AWS}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------PROJECTS-----------\n\\section{Projects}\n  \\resumeSubHeadingListStart\n\n    \\resumeProjectHeading\n      {\\textbf{pgwatch-lite}}{\\lnk{https://github.com/example-nadia/pgwatch-lite}{Source}}\n      \\resumeItemListStart\n        \\resumeItem{Small CLI that samples \\textbf{pg\\_stat\\_statements} and flags slow queries in CI.}\n        \\tech{Go, PostgreSQL}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------EDUCATION-----------\n\\section{Education}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {Shahjalal University of Science and Technology}{B.Sc. in Computer Science}{Sylhet, Bangladesh}\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n\\end{document}\n",
+   "changes": [
+    {
+     "kind": "rewritten",
+     "where": "Taka Pay",
+     "before": "Added Postgres row-level security for multi-tenant reporting.",
+     "after": "Added Postgres (psql) row-level security for multi-tenant reporting."
+    }
+   ],
+   "score": 73,
+   "master": 73,
+   "parts": [
+    {
+     "id": "must",
+     "label": "Required keywords",
+     "points": 30,
+     "max": 45,
+     "detail": "8 of 12 found"
+    },
+    {
+     "id": "nice",
+     "label": "Nice-to-have keywords",
+     "points": 9,
+     "max": 15,
+     "detail": "3 of 5 found"
+    },
+    {
+     "id": "placement",
+     "label": "Keywords in experience",
+     "points": 8,
+     "max": 10,
+     "detail": "8 of 10 appear in experience or projects, not only in skills"
+    },
+    {
+     "id": "title",
+     "label": "Title alignment",
+     "points": 6,
+     "max": 10,
+     "detail": "backend and engineer appear in the headline or summary"
+    },
+    {
+     "id": "seniority",
+     "label": "Seniority and years",
+     "points": 5,
+     "max": 5,
+     "detail": "6+ years fits a mid role"
+    },
+    {
+     "id": "parse",
+     "label": "Parseability",
+     "points": 15,
+     "max": 15,
+     "detail": "7 of 7 checks pass"
+    }
+   ],
+   "matched": [
+    "Python",
+    "Django",
+    "PostgreSQL",
+    "SQL",
+    "payments",
+    "AWS",
+    "multi-tenant data isolation",
+    "row-level security",
+    "Kafka",
+    "Celery",
+    "REST"
+   ],
+   "missing": [
+    "banking",
+    "accounting systems",
+    "REST API",
+    "ISO 20022",
+    "bank file formats",
+    "background jobs"
+   ],
+   "removed": []
+  }
+ },
+ {
+  "id": "tidewater-platform",
+  "post": "Platform Engineer (Remote, APAC)\nTidewater Freight\n\nTidewater Freight moves containers between 40 ports in Asia and Oceania. Our booking and tracking platform runs on AWS, and a small platform team of four keeps it fast, cheap and boring. We are hiring a Platform Engineer to own our Kubernetes clusters and the paved road our 30 product engineers use to ship.\n\nWhat you will do\n- Run and upgrade our EKS clusters and the Helm charts every service deploys with.\n- Manage infrastructure as code with Terraform, including networking, IAM and RDS for PostgreSQL.\n- Build CI/CD pipelines in GitHub Actions so a merge reaches production in under ten minutes.\n- Improve observability with Prometheus and Grafana, and own the alerts that page us.\n- Help product teams containerize services with Docker and tune them for cost.\n\nWhat we need\n- 4+ years in platform, infrastructure or backend roles.\n- Hands-on Kubernetes in production.\n- Terraform and AWS experience (EKS, RDS, IAM, VPC).\n- Comfortable writing tooling in Go or Python.\n- Experience with Linux and networking basics.\n\nNice to have\n- Experience with Kafka or other event streaming.\n- AWS certification.\n- Experience joining an on-call rotation.\n\nWe pay $70,000 to $95,000 USD a year. Fully remote within UTC+5 to UTC+10.",
+  "result": {
+   "job": {
+    "title": "Platform Engineer",
+    "company": "Tidewater Freight",
+    "text": "Platform Engineer (Remote, APAC)\nTidewater Freight\n\nTidewater Freight moves containers between 40 ports in Asia and Oceania. Our booking and tracking platform runs on AWS, and a small platform team of four keeps it fast, cheap and boring. We are hiring a Platform Engineer to own our Kubernetes clusters and the paved road our 30 product engineers use to ship.\n\nWhat you will do\n- Run and upgrade our EKS clusters and the Helm charts every service deploys with.\n- Manage infrastructure as code with Terraform, including networking, IAM and RDS for PostgreSQL.\n- Build CI/CD pipelines in GitHub Actions so a merge reaches production in under ten minutes.\n- Improve observability with Prometheus and Grafana, and own the alerts that page us.\n- Help product teams containerize services with Docker and tune them for cost.\n\nWhat we need\n- 4+ years in platform, infrastructure or backend roles.\n- Hands-on Kubernetes in production.\n- Terraform and AWS experience (EKS, RDS, IAM, VPC).\n- Comfortable writing tooling in Go or Python.\n- Experience with Linux and networking basics.\n\nNice to have\n- Experience with Kafka or other event streaming.\n- AWS certification.\n- Experience joining an on-call rotation.\n\nWe pay $70,000 to $95,000 USD a year. Fully remote within UTC+5 to UTC+10."
+   },
+   "marks": [
+    {
+     "start": 167,
+     "end": 170,
+     "kind": "matched",
+     "term": "AWS"
+    },
+    {
+     "start": 284,
+     "end": 294,
+     "kind": "matched",
+     "term": "Kubernetes"
+    },
+    {
+     "start": 401,
+     "end": 404,
+     "kind": "missing",
+     "term": "EKS"
+    },
+    {
+     "start": 499,
+     "end": 508,
+     "kind": "matched",
+     "term": "Terraform"
+    },
+    {
+     "start": 532,
+     "end": 535,
+     "kind": "missing",
+     "term": "IAM"
+    },
+    {
+     "start": 540,
+     "end": 543,
+     "kind": "missing",
+     "term": "RDS"
+    },
+    {
+     "start": 548,
+     "end": 558,
+     "kind": "matched",
+     "term": "PostgreSQL"
+    },
+    {
+     "start": 568,
+     "end": 573,
+     "kind": "missing",
+     "term": "CI/CD"
+    },
+    {
+     "start": 587,
+     "end": 601,
+     "kind": "matched",
+     "term": "GitHub Actions"
+    },
+    {
+     "start": 683,
+     "end": 693,
+     "kind": "missing",
+     "term": "Prometheus"
+    },
+    {
+     "start": 698,
+     "end": 705,
+     "kind": "missing",
+     "term": "Grafana"
+    },
+    {
+     "start": 788,
+     "end": 794,
+     "kind": "matched",
+     "term": "Docker"
+    },
+    {
+     "start": 901,
+     "end": 911,
+     "kind": "matched",
+     "term": "Kubernetes"
+    },
+    {
+     "start": 929,
+     "end": 938,
+     "kind": "matched",
+     "term": "Terraform"
+    },
+    {
+     "start": 943,
+     "end": 946,
+     "kind": "matched",
+     "term": "AWS"
+    },
+    {
+     "start": 959,
+     "end": 962,
+     "kind": "missing",
+     "term": "EKS"
+    },
+    {
+     "start": 964,
+     "end": 967,
+     "kind": "missing",
+     "term": "RDS"
+    },
+    {
+     "start": 969,
+     "end": 972,
+     "kind": "missing",
+     "term": "IAM"
+    },
+    {
+     "start": 974,
+     "end": 977,
+     "kind": "missing",
+     "term": "VPC"
+    },
+    {
+     "start": 1013,
+     "end": 1015,
+     "kind": "matched",
+     "term": "Go"
+    },
+    {
+     "start": 1019,
+     "end": 1025,
+     "kind": "matched",
+     "term": "Python"
+    },
+    {
+     "start": 1045,
+     "end": 1050,
+     "kind": "missing",
+     "term": "Linux"
+    },
+    {
+     "start": 1106,
+     "end": 1111,
+     "kind": "matched",
+     "term": "Kafka"
+    },
+    {
+     "start": 1140,
+     "end": 1143,
+     "kind": "matched",
+     "term": "AWS"
+    }
+   ],
+   "cv": {
+    "name": "Nadia Chowdhury",
+    "contact": [
+     {
+      "text": "Sylhet, Bangladesh"
+     },
+     {
+      "text": "nadia.chowdhury@example.com",
+      "url": "mailto:nadia.chowdhury@example.com"
+     },
+     {
+      "text": "GitHub",
+      "url": "https://github.com/example-nadia"
+     },
+     {
+      "text": "LinkedIn",
+      "url": "https://www.linkedin.com/in/example-nadia"
+     }
+    ],
+    "sections": [
+     {
+      "kind": "summary",
+      "title": "Summary",
+      "segments": [
+       {
+        "text": "Backend engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products."
+       }
+      ]
+     },
+     {
+      "kind": "skills",
+      "title": "Technical Skills",
+      "lines": [
+       [
+        {
+         "group": "Languages",
+         "items": [
+          "Go",
+          "Python",
+          "SQL"
+         ]
+        },
+        {
+         "group": "Backend",
+         "items": [
+          "Django",
+          "gRPC",
+          "REST APIs",
+          "Celery"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Data",
+         "items": [
+          "Kafka",
+          "PostgreSQL",
+          "Redis"
+         ]
+        }
+       ],
+       [
+        {
+         "group": "Infrastructure",
+         "items": [
+          "Docker",
+          "Kubernetes",
+          "Amazon Web Services",
+          "GitHub Actions",
+          "Terraform"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Professional Experience",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "exp_1",
+        "org": "Parcelwise",
+        "title": "Senior Backend Engineer",
+        "right": "Jun 2023 – Present",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_1_2"
+          ],
+          "segments": [
+           {
+            "text": "Moved nightly billing jobs from cron scripts to a "
+           },
+           {
+            "text": "Kafka-based event pipeline",
+            "bold": true
+           },
+           {
+            "text": "; cut failed invoice runs by "
+           },
+           {
+            "text": "roughly 60%",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_1"
+          ],
+          "segments": [
+           {
+            "text": "Designed the "
+           },
+           {
+            "text": "rate-quote service in Go",
+            "bold": true
+           },
+           {
+            "text": " that answers about "
+           },
+           {
+            "text": "1,200 requests per second",
+            "bold": true
+           },
+           {
+            "text": " at p99 under 80 ms."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_1_3"
+          ],
+          "segments": [
+           {
+            "text": "Mentor "
+           },
+           {
+            "text": "3 junior engineers",
+            "bold": true
+           },
+           {
+            "text": " and run the weekly architecture review."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Kubernetes",
+         "Go",
+         "Docker",
+         "PostgreSQL",
+         "Kafka",
+         "Redis",
+         "gRPC"
+        ]
+       },
+       {
+        "kind": "role",
+        "id": "exp_2",
+        "org": "Taka Pay",
+        "title": "Backend Developer",
+        "right": "Feb 2020 – May 2023",
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_2_3"
+          ],
+          "segments": [
+           {
+            "text": "Added Postgres (psql) row-level security for multi-tenant reporting."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_1"
+          ],
+          "segments": [
+           {
+            "text": "Built the "
+           },
+           {
+            "text": "merchant settlement API",
+            "bold": true
+           },
+           {
+            "text": " in Python (Django) used by "
+           },
+           {
+            "text": "2,000+ merchants",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         },
+         {
+          "sourceIds": [
+           "b_2_2"
+          ],
+          "segments": [
+           {
+            "text": "Wrote the "
+           },
+           {
+            "text": "reconciliation job",
+            "bold": true
+           },
+           {
+            "text": " that matches bank statements to ledger entries, with "
+           },
+           {
+            "text": "98% automatic matches",
+            "bold": true
+           },
+           {
+            "text": "."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "AWS",
+         "Python",
+         "PostgreSQL",
+         "Django",
+         "Celery"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Projects",
+      "entries": [
+       {
+        "kind": "project",
+        "id": "proj_1",
+        "name": "pgwatch-lite",
+        "links": [
+         {
+          "label": "Source",
+          "url": "https://github.com/example-nadia/pgwatch-lite"
+         }
+        ],
+        "bullets": [
+         {
+          "sourceIds": [
+           "b_p1_1"
+          ],
+          "segments": [
+           {
+            "text": "Small CLI that samples "
+           },
+           {
+            "text": "pg_stat_statements",
+            "bold": true
+           },
+           {
+            "text": " and flags slow queries in CI."
+           }
+          ]
+         }
+        ],
+        "tech": [
+         "Go",
+         "PostgreSQL"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "entries",
+      "title": "Education",
+      "entries": [
+       {
+        "kind": "role",
+        "id": "edu_1",
+        "org": "Shahjalal University of Science and Technology",
+        "title": "B.Sc. in Computer Science",
+        "right": "Sylhet, Bangladesh",
+        "bullets": []
+       }
+      ]
+     }
+    ]
+   },
+   "latex": "\\documentclass[letterpaper,10pt]{article}\n\n\\usepackage{latexsym}\n\\usepackage[letterpaper,top=0.3in,bottom=0.3in,left=0.4in,right=0.4in]{geometry}\n\\usepackage{titlesec}\n\\usepackage{marvosym}\n\\usepackage[usenames,dvipsnames]{color}\n\\usepackage{verbatim}\n\\usepackage{enumitem}\n\\usepackage[hidelinks]{hyperref}\n\\usepackage{fancyhdr}\n\\usepackage[english]{babel}\n\\usepackage{tabularx}\n\\input{glyphtounicode}\n\n\\pagestyle{fancy}\n\\fancyhf{}\n\\fancyfoot{}\n\\renewcommand{\\headrulewidth}{0pt}\n\\renewcommand{\\footrulewidth}{0pt}\n\n\\urlstyle{same}\n\\raggedbottom\n\\raggedright\n\\setlength{\\tabcolsep}{0in}\n\n% Sections formatting\n\\titleformat{\\section}{\n  \\vspace{-4pt}\\scshape\\raggedright\\large\\bfseries\n}{}{0em}{}[\\color{black}\\titlerule \\vspace{-5pt}]\n\\titlespacing*{\\section}{0pt}{8pt}{8pt}\n\n% Make the PDF machine readable / ATS parsable\n\\pdfgentounicode=1\n\\linespread{1.0}\n\n%-------------------------\n% Custom commands\n\\newcommand{\\resumeItem}[1]{\n  \\item\\small{\n    {#1 \\vspace{-2pt}}\n  }\n}\n\n% One-line heading: Company | Role ........ Date or Location\n\\newcommand{\\resumeSubheading}[3]{\n  \\vspace{-2pt}\\item\n    \\begin{tabular*}{1.0\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}\n      \\textbf{#1} $|$ \\textit{\\small #2} & \\textit{\\small #3} \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\newcommand{\\resumeProjectHeading}[2]{\n    \\item\n    \\begin{tabular*}{1.0\\textwidth}{l@{\\extracolsep{\\fill}}r}\n      \\small#1 & \\small #2 \\\\\n    \\end{tabular*}\\vspace{-4pt}\n}\n\n\\renewcommand\\labelitemi{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\\renewcommand\\labelitemii{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}\n\n\\newcommand{\\resumeSubHeadingListStart}{\\begin{itemize}[leftmargin=0.0in, label={}]}\n\\newcommand{\\resumeSubHeadingListEnd}{\\end{itemize}}\n\\newcommand{\\resumeItemListStart}{\\begin{itemize}[itemsep=1pt,parsep=0pt,topsep=3pt]}\n\\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{1pt}}\n\n% A link shown as underlined text\n\\newcommand{\\lnk}[2]{\\href{#1}{\\underline{#2}}}\n% The tech line at the end of an entry\n\\newcommand{\\tech}[1]{\\resumeItem{\\textbf{Tech:} \\emph{#1}}}\n\n\n%-------------------------------------------\n\\begin{document}\n\n%----------HEADING----------\n\\begin{center}\n    {\\huge \\scshape Nadia Chowdhury} \\\\ \\vspace{2pt}\n    \\small Sylhet, Bangladesh $|$ \\lnk{mailto:nadia.chowdhury@example.com}{nadia.chowdhury@example.com} $|$ \\lnk{https://github.com/example-nadia}{GitHub} $|$ \\lnk{https://www.linkedin.com/in/example-nadia}{LinkedIn}\n    \\vspace{-4pt}\n\\end{center}\n\n%-----------SUMMARY-----------\n\\section{Summary}\n\\small{Backend engineer with 5+ years of experience designing Go and Python services, PostgreSQL schemas and event pipelines for logistics and payments products.}\n\\vspace{-3pt}\n\n%-----------TECHNICAL SKILLS-----------\n\\section{Technical Skills}\n \\begin{itemize}[leftmargin=0in, label={}]\n    \\small{\\item{\n     \\textbf{Languages}{: Go, Python, SQL} $|$ \\textbf{Backend}{: Django, gRPC, REST APIs, Celery} \\\\\n     \\textbf{Data}{: Kafka, PostgreSQL, Redis} \\\\\n     \\textbf{Infrastructure}{: Docker, Kubernetes, Amazon Web Services, GitHub Actions, Terraform} \\\\\n    }}\n \\end{itemize}\n\\vspace{-6pt}\n\n%-----------PROFESSIONAL EXPERIENCE-----------\n\\section{Professional Experience}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {\\underline{Parcelwise}{}}{Senior Backend Engineer}{Jun 2023 -- Present}\n      \\resumeItemListStart\n        \\resumeItem{Moved nightly billing jobs from cron scripts to a \\textbf{Kafka-based event pipeline}; cut failed invoice runs by \\textbf{roughly 60\\%}.}\n        \\resumeItem{Designed the \\textbf{rate-quote service in Go} that answers about \\textbf{1,200 requests per second} at p99 under 80 ms.}\n        \\resumeItem{Mentor \\textbf{3 junior engineers} and run the weekly architecture review.}\n        \\tech{Kubernetes, Go, Docker, PostgreSQL, Kafka, Redis, gRPC}\n      \\resumeItemListEnd\n\n    \\resumeSubheading\n      {\\underline{Taka Pay}{}}{Backend Developer}{Feb 2020 -- May 2023}\n      \\resumeItemListStart\n        \\resumeItem{Added Postgres (psql) row-level security for multi-tenant reporting.}\n        \\resumeItem{Built the \\textbf{merchant settlement API} in Python (Django) used by \\textbf{2,000+ merchants}.}\n        \\resumeItem{Wrote the \\textbf{reconciliation job} that matches bank statements to ledger entries, with \\textbf{98\\% automatic matches}.}\n        \\tech{AWS, Python, PostgreSQL, Django, Celery}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------PROJECTS-----------\n\\section{Projects}\n  \\resumeSubHeadingListStart\n\n    \\resumeProjectHeading\n      {\\textbf{pgwatch-lite}}{\\lnk{https://github.com/example-nadia/pgwatch-lite}{Source}}\n      \\resumeItemListStart\n        \\resumeItem{Small CLI that samples \\textbf{pg\\_stat\\_statements} and flags slow queries in CI.}\n        \\tech{Go, PostgreSQL}\n      \\resumeItemListEnd\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n%-----------EDUCATION-----------\n\\section{Education}\n  \\resumeSubHeadingListStart\n\n    \\resumeSubheading\n      {Shahjalal University of Science and Technology}{B.Sc. in Computer Science}{Sylhet, Bangladesh}\n\n  \\resumeSubHeadingListEnd\n\\vspace{-5pt}\n\n\\end{document}\n",
+   "changes": [
+    {
+     "kind": "rewritten",
+     "where": "Taka Pay",
+     "before": "Added Postgres row-level security for multi-tenant reporting.",
+     "after": "Added Postgres (psql) row-level security for multi-tenant reporting."
+    }
+   ],
+   "score": 55,
+   "master": 55,
+   "parts": [
+    {
+     "id": "must",
+     "label": "Required keywords",
+     "points": 22.5,
+     "max": 45,
+     "detail": "8 of 16 found"
+    },
+    {
+     "id": "nice",
+     "label": "Nice-to-have keywords",
+     "points": 7.5,
+     "max": 15,
+     "detail": "1 of 2 found"
+    },
+    {
+     "id": "placement",
+     "label": "Keywords in experience",
+     "points": 7.8,
+     "max": 10,
+     "detail": "7 of 9 appear in experience or projects, not only in skills"
+    },
+    {
+     "id": "title",
+     "label": "Title alignment",
+     "points": 0,
+     "max": 10,
+     "detail": "The headline and summary do not name the role"
+    },
+    {
+     "id": "seniority",
+     "label": "Seniority and years",
+     "points": 2.5,
+     "max": 5,
+     "detail": "The job does not say its level"
+    },
+    {
+     "id": "parse",
+     "label": "Parseability",
+     "points": 15,
+     "max": 15,
+     "detail": "7 of 7 checks pass"
+    }
+   ],
+   "matched": [
+    "Kubernetes",
+    "Terraform",
+    "AWS",
+    "Go",
+    "Python",
+    "Kafka",
+    "PostgreSQL",
+    "Docker",
+    "GitHub Actions"
+   ],
+   "missing": [
+    "EKS",
+    "RDS",
+    "IAM",
+    "VPC",
+    "Linux",
+    "AWS certification",
+    "CI/CD",
+    "Prometheus",
+    "Grafana"
+   ],
+   "removed": []
+  }
+ }
+]

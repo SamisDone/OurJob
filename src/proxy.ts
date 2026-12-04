@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { mayUseApp } from "@/lib/auth/allowlist";
 
 /**
- * Optimistic auth check before every page and API route: the session token
- * must decode and its email must be on ALLOWED_EMAILS. Pages and route
+ * Optimistic auth check before every page and API route but the public ones:
+ * the session token must decode and its email must be allowed in
+ * (lib/auth/allowlist.ts). Pages and route
  * handlers check again themselves (lib/auth/session.ts, lib/api.ts).
  *
  * This reads the token and never re-issues the cookie. Auth.js's own proxy
@@ -42,7 +43,8 @@ export default async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Auth.js routes, sign-in, the dev style tile, Next internals and static files.
-    "/((?!api/auth|sign-in|design|_next/static|_next/image|favicon.ico|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2)$).*)",
+    // Everything except the public pages (the landing page at "/", the demo and its API, privacy),
+    // Auth.js routes, sign-in, the dev style tile, Next internals and static files.
+    "/((?!$|demo(?:/|$)|privacy(?:/|$)|api/demo/|api/auth|sign-in|design|_next/static|_next/image|favicon.ico|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2)$).*)",
   ],
 };

@@ -53,19 +53,19 @@ export default async function SettingsPage() {
         </SettingsCard>
 
         <SettingsCard
-          id="preferences"
-          title="Search preferences"
-          description="What the daily job search looks for. Changes apply from the next run."
-        >
-          <PreferencesSection />
-        </SettingsCard>
-
-        <SettingsCard
           id="gemini-key"
           title="Your Gemini key"
           description="OurJob uses your own free Gemini key to read your CV, tailor it and score jobs for you."
         >
           <GeminiKeyForm initial={key} />
+        </SettingsCard>
+
+        <SettingsCard
+          id="preferences"
+          title="Search preferences"
+          description="What the daily job search looks for. Changes apply from the next run."
+        >
+          <PreferencesSection />
         </SettingsCard>
 
         <SettingsCard id="ai" title="AI provider" description="The model that reads job posts and tailors your CV.">

@@ -33,7 +33,7 @@ export function KeySteps() {
         </a>{" "}
         and sign in with any Google account.
       </li>
-      <li>Create an API key. It is free and needs no card.</li>
+      <li>Select Create API key. Google&apos;s free tier is enough for OurJob.</li>
       <li>Copy the key and paste it below.</li>
     </ol>
   );

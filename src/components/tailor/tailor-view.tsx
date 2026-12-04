@@ -62,8 +62,10 @@ export function TailorPaste({
   title = "Tailor",
   description = DESCRIPTION,
   disabled = false,
+  submitLabel = "Tailor my CV",
 }: {
   onSubmit: (text: string) => void;
+  submitLabel?: string;
   initial?: string;
   /** Why the last attempt failed, in words to show as they are. */
   error?: string | null;
@@ -121,7 +123,7 @@ export function TailorPaste({
             <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> to tailor
           </p>
           <Button size="lg" disabled={!ready} onClick={() => onSubmit(text)}>
-            Tailor my CV
+            {submitLabel}
           </Button>
         </CardFooter>
       </Card>
