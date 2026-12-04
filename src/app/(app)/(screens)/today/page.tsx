@@ -6,6 +6,7 @@ import type { RunControl } from "@/components/jobs/run-search";
 import { getFeed } from "@/lib/jobs/feed";
 import { dispatchConfig, latestRun } from "@/lib/pipeline/manual-run";
 import { getPreferencesOrDraft, profileDb } from "@/lib/profile/service";
+import { isOwnerEmail } from "@/lib/auth/allowlist";
 import { currentProfileStatus } from "@/lib/profile/status";
 
 export const metadata: Metadata = { title: "Today" };
@@ -32,7 +33,7 @@ export default async function Page() {
     const { data: prefs } = await getPreferencesOrDraft(user.id);
     timeZone = prefs.timezone || timeZone;
     feed = await getFeed(profileDb(), user.id, prefs, now);
-    runControl = { enabled: !!dispatchConfig(), run: await latestRun(profileDb(), user.id, now) };
+    runControl = { enabled: !!dispatchConfig() && isOwnerEmail(user.email), run: await latestRun(profileDb(), user.id, now) };
   } catch (e) {
     console.error("[today] the feed did not load:", e instanceof Error ? e.message : "unknown");
     return <TodayLoadError />;

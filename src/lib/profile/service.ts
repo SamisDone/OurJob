@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db/client";
-import { dbCacheStore, getLLMProvider } from "@/lib/llm";
+import { getUserLLMProvider, userCacheStore } from "@/lib/llm";
+import { getKeyStatus } from "@/lib/keys/store";
 import { buildProfile, draftSearchPreferences, suggestSearchPreferences } from "./build";
 import { applyEdits, type EditOp } from "./edit";
 import { searchPreferencesSchema, type SearchPreferences } from "./schema";
@@ -40,7 +41,7 @@ export async function rebuildProfile(userId: string) {
   const sources = (await store.latestSources(d(), userId)).filter((s) => s.text);
   const { profile } = await buildProfile(
     sources.map((s) => ({ kind: s.kind, text: s.text! })),
-    { provider: getLLMProvider(), cache: dbCacheStore },
+    { provider: await getUserLLMProvider(userId), cache: userCacheStore(userId) },
   );
   const order = ["CV", "LinkedIn", "GitHub", "portfolio", "notes"];
   const labels = [...new Set(sources.map((s) => SOURCE_LABEL[s.kind]))].sort(
@@ -79,7 +80,12 @@ export async function suggestPreferences(userId: string): Promise<PreferencesRes
   if (await store.getPreferences(d(), userId)) return null;
   const current = await store.getCurrentProfile(d(), userId);
   if (!current) return null;
-  const s = await suggestSearchPreferences(current.data, { provider: getLLMProvider(), cache: dbCacheStore });
+  // Without his key the form keeps the draft built in code; nothing to wait for.
+  if (process.env.LLM_PROVIDER !== "mock" && !(await getKeyStatus(d(), userId)).saved) return null;
+  const s = await suggestSearchPreferences(current.data, {
+    provider: await getUserLLMProvider(userId),
+    cache: userCacheStore(userId),
+  });
   const draft = draftSearchPreferences(current.data);
   return {
     data: searchPreferencesSchema.parse({

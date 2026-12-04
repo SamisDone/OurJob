@@ -46,8 +46,16 @@ export type RunDeps = {
   /** null only for a dry run without a database. */
   db: Db | null;
   http: PoliteClient;
+  /** One provider for everyone: tests and local runs. */
   provider: LLMProvider | null;
   cache: CacheStore;
+  /**
+   * Each person's own provider (their Gemini key), or null when they have
+   * none: their matches keep prefilter scores. Used instead of `provider`.
+   */
+  providerFor?: (userId: string) => Promise<LLMProvider | null>;
+  /** Cache rows tied to the person, so deleting an account deletes them. */
+  cacheFor?: (userId: string) => CacheStore;
   now?: () => Date;
   log?: (line: string) => void;
 };
@@ -65,6 +73,13 @@ export type RunOptions = {
   maxCompanies?: number;
   /** A row "Run search now" made (src/lib/pipeline/manual-run.ts): this run fills it in instead of adding one. */
   runId?: string;
+  /**
+   * Boards left out. Remotive's terms forbid using its jobs to attract
+   * signups, so it is left out when sign-in is open, and its stored jobs close.
+   */
+  skipFeeds?: FeedId[];
+  /** Scoring starts no new person after this many ms from the start (the workflow has a time limit). */
+  scoreUntilMs?: number;
 };
 
 export type RunSummary = PipelineStats & {
@@ -109,7 +124,15 @@ export async function runDailyPipeline(
     const seekers = deps.db ? await loadSeekers(deps.db) : [];
     let companies = dryRunCompanies ?? (deps.db ? await loadCompanies(deps.db) : []);
     if (opts.source) companies = companies.filter((c) => c.ats === opts.source);
-    const feedIds = (Object.keys(FEEDS) as FeedId[]).filter((id) => !opts.source || opts.source === id);
+    const feedIds = (Object.keys(FEEDS) as FeedId[]).filter(
+      (id) => (!opts.source || opts.source === id) && !opts.skipFeeds?.includes(id),
+    );
+    if (db && opts.skipFeeds?.length) {
+      await db
+        .update(schema.jobs)
+        .set({ closedAt: started })
+        .where(and(inArray(schema.jobs.source, opts.skipFeeds), isNull(schema.jobs.closedAt)));
+    }
     companies = companies.slice(0, opts.limitCompanies ?? opts.maxCompanies ?? 400);
     log(`${companies.length} companies, ${seekers.length} people with a confirmed profile`);
     stats.companiesPlanned = companies.length;
@@ -279,7 +302,36 @@ export async function runDailyPipeline(
     }
 
     /* 8. P4 on the best unscored fresh matches, within the call budget. */
-    if (deps.provider) {
+    if (deps.providerFor) {
+      // Each person's own key and quota: everyone gets the full budget, four people at a time.
+      await progress("scoring");
+      const queue = [...seekers];
+      const deadline = started.getTime() + (opts.scoreUntilMs ?? Infinity);
+      const worker = async () => {
+        for (let s = queue.shift(); s; s = queue.shift()) {
+          if (now().getTime() > deadline) {
+            errors.push({ source: "p4", message: "Scoring stopped at the time limit; the rest are scored next run." });
+            return;
+          }
+          const provider = await deps.providerFor!(s.userId);
+          if (!provider) continue;
+          const r = await scoreMatches(db, provider, deps.cacheFor?.(s.userId) ?? deps.cache, s, {
+            budget: opts.llmBudget,
+            maxScore: opts.maxScore ?? 60,
+            since: new Date(started.getTime() - FRESH_DAYS * DAY),
+            now: started,
+          });
+          stats.llmCalls += r.calls;
+          stats.jobsScored += r.scored;
+          if (r.error) errors.push({ source: "p4", message: r.error });
+          await progress("scoring");
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      // One time-limit note is enough.
+      const limitNotes = errors.filter((e) => e.message.startsWith("Scoring stopped at the time limit"));
+      for (const extra of limitNotes.slice(1)) errors.splice(errors.indexOf(extra), 1);
+    } else if (deps.provider) {
       await progress("scoring");
       let budget = opts.llmBudget;
       for (const s of seekers) {

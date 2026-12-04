@@ -89,6 +89,15 @@ export const users = pgTable("users", {
   country: varchar("country", { length: 2 }),
   /** Model used for tailoring: "standard" (LLM_MODEL) or "thorough" (LLM_THOROUGH_MODEL), chosen in Settings. */
   tailorModel: text("tailor_model").notNull().default("standard"),
+  /**
+   * His own Gemini API key, AES-256-GCM encrypted with KEYS_SECRET
+   * (src/lib/keys/crypto.ts). Every model call for him uses it; the
+   * deployment's key only serves the public demo. Never sent to the browser.
+   */
+  geminiKeyEnc: text("gemini_key_enc"),
+  /** Last 4 characters, to show which key is saved. */
+  geminiKeyHint: varchar("gemini_key_hint", { length: 8 }),
+  geminiKeyAddedAt: tz("gemini_key_added_at"),
 });
 
 export const profileSources = pgTable(
@@ -271,4 +280,20 @@ export const llmCache = pgTable("llm_cache", {
   /** Hash of prompt id + prompt version + model + input. */
   key: text("key").notNull().unique(),
   output: jsonb("output").notNull(),
+  /** Whose call wrote it, so deleting an account deletes the model answers about them. Null for the demo. */
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
 });
+
+/**
+ * One row per live demo tailoring, for the per-visitor and per-day limits.
+ * The visitor is a salted hash of the IP address that changes every day, so
+ * rows cannot be tied to a person or across days.
+ */
+export const demoRuns = pgTable(
+  "demo_runs",
+  {
+    ...base,
+    visitor: text("visitor").notNull(),
+  },
+  (t) => [index("demo_runs_created_idx").on(t.createdAt)],
+);

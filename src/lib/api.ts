@@ -2,7 +2,8 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { auth } from "@/auth";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
+import { mayUseApp } from "@/lib/auth/allowlist";
+import { userExists } from "@/lib/auth/users";
 import { IngestError } from "@/lib/ingest/errors";
 import { LLMError } from "@/lib/llm/types";
 import { EditError } from "@/lib/profile/edit";
@@ -29,7 +30,7 @@ export function withUser<C = Record<string, string>>(handler: Handler<C>) {
   return async (req: Request, routeCtx: { params: Promise<C> }) => {
     const session = await auth();
     const email = session?.user?.email;
-    if (!session?.user?.id || !email || !isAllowedEmail(email)) {
+    if (!session?.user?.id || !email || !mayUseApp(email) || !(await userExists(session.user.id))) {
       return NextResponse.json({ error: "Sign in again to continue." }, { status: 401 });
     }
     try {
@@ -51,7 +52,8 @@ export function errorResponse(e: unknown): Response {
   if (e instanceof ZodError)
     return NextResponse.json({ error: "Some of that is not in the expected form." }, { status: 400 });
   if (e instanceof LLMError) {
-    const status = e.code === "rate_limited" ? 429 : e.code === "auth" ? 500 : 502;
+    // "auth": Google refused the key; the message says what to do (add a new key, or the owner sets one).
+    const status = e.code === "rate_limited" ? 429 : e.code === "auth" ? 422 : 502;
     return NextResponse.json({ error: e.message, code: e.code }, { status });
   }
   console.error("[api] unexpected error:", e instanceof Error ? `${e.name}: ${e.message}` : "unknown");

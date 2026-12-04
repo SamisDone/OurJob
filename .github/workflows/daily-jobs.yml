@@ -26,7 +26,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -38,7 +38,9 @@ jobs:
       - name: Run the pipeline
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Decrypts each person's own Gemini key; the deployment's key is not used here.
+          KEYS_SECRET: ${{ secrets.KEYS_SECRET }}
+          OPEN_SIGN_IN: ${{ vars.OPEN_SIGN_IN }}
           LLM_MODEL: gemini-3.5-flash-lite
           LLM_DAILY_CALL_BUDGET: "40"
           PIPELINE_RUN_ID: ${{ inputs.run_id }}

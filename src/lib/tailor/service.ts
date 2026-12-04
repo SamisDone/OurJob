@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api";
 import { buildCvDocument } from "@/lib/cv/build";
 import { db, schema } from "@/lib/db/client";
 import { renderLatex } from "@/lib/latex/render";
-import { dbCacheStore, getLLMProvider } from "@/lib/llm";
+import { getUserLLMProvider, userCacheStore } from "@/lib/llm";
 import { DEFAULT_TAILOR_OPTIONS } from "@/lib/llm/prompts/p3-tailor";
 import { masterProfileSchema } from "@/lib/profile/schema";
 import { getCurrentProfile } from "@/lib/profile/store";
@@ -28,9 +28,10 @@ export async function runTailoring(
   const profile = current.data;
   const tier = (await getTailorModel(db, userId)) === "thorough" ? "thorough" : "standard";
   const res = await tailorCv(pasted, profile, {
-    provider: getLLMProvider(tier),
-    jobProvider: getLLMProvider("standard"),
-    cache: dbCacheStore,
+    // His own key for both: the job post he pastes and his profile go to Google under his agreement.
+    provider: await getUserLLMProvider(userId, tier),
+    jobProvider: await getUserLLMProvider(userId, "standard"),
+    cache: userCacheStore(userId),
     onStage,
     signal,
   });

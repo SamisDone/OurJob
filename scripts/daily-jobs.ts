@@ -1,7 +1,7 @@
 /**
  * The daily job pipeline (docs/ARCHITECTURE.md section 8).
  *
- *   pnpm jobs:daily                                  full run: DATABASE_URL and GEMINI_API_KEY from env or .env.local
+ *   pnpm jobs:daily                                  full run: DATABASE_URL and KEYS_SECRET from env or .env.local
  *   pnpm jobs:daily --dry-run --limit-companies=5    fetch and filter, print the best matches, write nothing
  *   pnpm jobs:daily --source=greenhouse --no-llm     one ATS, no scoring
  *
@@ -14,7 +14,9 @@ import postgres from "postgres";
 import * as schema from "../src/lib/db/schema";
 import { createPoliteClient } from "../src/lib/http/polite";
 import type { CacheStore } from "../src/lib/llm/cache";
+import { getUserKey } from "../src/lib/keys/store";
 import { createGeminiProvider } from "../src/lib/llm/gemini";
+import type { LLMProvider } from "../src/lib/llm/types";
 import { runDailyPipeline, type Company } from "../src/lib/pipeline/run";
 import { loadSeed, loadWellKnown, upsertSeed } from "../src/lib/pipeline/seed";
 import type { Db } from "../src/lib/profile/store";
@@ -47,22 +49,26 @@ if (!url && !dryRun) {
 const sql = url ? postgres(url, { max: 3, prepare: false }) : null;
 const db = sql ? (drizzle(sql, { schema }) as unknown as Db) : null;
 
-// The same defaults as src/lib/llm/index.ts (lite for everything; its free quota is large).
-const apiKey = process.env.GEMINI_API_KEY;
-const provider =
-  noLlm || !apiKey
-    ? null
-    : createGeminiProvider({
-        apiKey,
-        model: process.env.LLM_MODEL || "gemini-3.5-flash-lite",
-        // Lite only, one request per batch: no Flash fallback (its 20 free requests a day are the tailoring
-        // backup) and no second request when an answer is slow. A batch that fails waits for the next run.
-        fallbackModel: undefined,
-        slowMs: 10 * 60_000,
-        rpm: Number(process.env.LLM_RPM) || undefined,
-        log: () => {},
-      });
-if (!noLlm && !apiKey) console.warn("GEMINI_API_KEY is not set: jobs are stored with prefilter scores only.");
+// Each person's matches are scored on their own Gemini key (saved encrypted in Settings), never the
+// deployment's: the free tier must not receive personal data, and a profile is personal data.
+// Lite only, one request per batch: no Flash fallback (its 20 free requests a day are the tailoring
+// backup) and no second request when an answer is slow. A batch that fails waits for the next run.
+const keysSecret = process.env.KEYS_SECRET;
+const llmOff = noLlm || (process.env.LLM_PROVIDER || "gemini") !== "gemini";
+if (!llmOff && !keysSecret) console.warn("KEYS_SECRET is not set: jobs are stored with prefilter scores only.");
+const providerFor = async (userId: string): Promise<LLMProvider | null> => {
+  if (llmOff || !keysSecret || !db) return null;
+  const apiKey = await getUserKey(db, userId, keysSecret);
+  if (!apiKey) return null;
+  return createGeminiProvider({
+    apiKey,
+    model: process.env.LLM_MODEL || "gemini-3.5-flash-lite",
+    fallbackModel: undefined,
+    slowMs: 10 * 60_000,
+    rpm: Number(process.env.LLM_RPM) || undefined,
+    log: () => {},
+  });
+};
 
 const cache: CacheStore = db
   ? {
@@ -99,8 +105,19 @@ async function main() {
         db,
         // Remotive blocks more than 2 requests a minute; the run makes one.
         http: createPoliteClient({ hostIntervalMs: { "remotive.com": 30_000 } }),
-        provider,
+        provider: null,
+        providerFor,
         cache,
+        cacheFor: (userId) => ({
+          get: cache.get,
+          async set(key, output) {
+            if (!db) return;
+            await db
+              .insert(schema.llmCache)
+              .values({ key, output, userId })
+              .onConflictDoUpdate({ target: schema.llmCache.key, set: { output, userId } });
+          },
+        }),
         log: (l) => console.log(l),
       },
       {
@@ -111,6 +128,10 @@ async function main() {
         llmBudget: Number(process.env.LLM_DAILY_CALL_BUDGET) || 40,
         maxCompanies: Number(process.env.PIPELINE_MAX_COMPANIES) || 400,
         runId,
+        // Remotive's terms forbid using its jobs to attract signups (docs/JOB_SOURCES.md section 4).
+        skipFeeds: /^(1|true|yes|on)$/i.test(process.env.OPEN_SIGN_IN?.trim() ?? "") ? ["remotive"] : undefined,
+        // The workflow stops at 30 minutes; fetching takes 2 to 3.
+        scoreUntilMs: 20 * 60_000,
       },
       seedCompanies,
     );

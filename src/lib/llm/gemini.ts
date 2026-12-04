@@ -45,6 +45,8 @@ export type GeminiOptions = {
    * cancelled). Default 10 s.
    */
   slowMs?: number;
+  /** Shown when Google refuses the key; a person's own key points them to Settings. */
+  authMessage?: string;
   models?: Models;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -134,10 +136,12 @@ export function createGeminiProvider(opts: GeminiOptions): LLMProvider {
         // Not retried: another 35 s on the same model would not help; the caller asks another model.
         if (timeout.aborted) throw new LLMError("unavailable", `Gemini did not answer in ${callTimeoutMs / 1000} s.`);
         const status = statusOf(e);
-        if (status === 401 || status === 403) {
+        // A revoked or mistyped key answers 400 API_KEY_INVALID (tests/fixtures/llm/gemini/models-get-invalid-key-400.json).
+        const badKey = status === 400 && /API_KEY_INVALID|API key not valid/i.test(e instanceof Error ? e.message : "");
+        if (status === 401 || status === 403 || badKey) {
           throw new LLMError(
             "auth",
-            "Gemini did not accept the API key. Check GEMINI_API_KEY in the deployment's settings.",
+            opts.authMessage ?? "Gemini did not accept the API key. Check GEMINI_API_KEY in the deployment's settings.",
           );
         }
         const daily = status === 429 ? dailyQuotaWait(e) : 0;

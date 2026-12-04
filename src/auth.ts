@@ -1,12 +1,13 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
+import { isAllowedEmail, mayUseApp, openSignIn } from "@/lib/auth/allowlist";
 
 /**
- * Google sign-in with an email allowlist. Sessions are JWTs, so the proxy can
- * check them without a database call. The allowlist is checked at sign-in and
- * again on every request, so removing an email from ALLOWED_EMAILS signs that
- * person out.
+ * Google sign-in. Sessions are JWTs, so the proxy can check them without a
+ * database call. Without OPEN_SIGN_IN only ALLOWED_EMAILS may sign in, checked
+ * at sign-in and again on every request, so removing an email signs that
+ * person out. With OPEN_SIGN_IN any verified Google account may, up to
+ * MAX_USERS accounts (lib/auth/allowlist.ts).
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
@@ -16,8 +17,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider !== "google") return false;
-      if (profile?.email_verified !== true) return false;
-      return isAllowedEmail(profile.email);
+      if (profile?.email_verified !== true || !profile.email) return false;
+      if (isAllowedEmail(profile.email)) return true;
+      if (!openSignIn()) return false;
+      const { accountState } = await import("@/lib/auth/users");
+      const { signInDecision } = await import("@/lib/auth/allowlist");
+      const decision = signInDecision(profile.email, await accountState(profile.email));
+      return decision === "allow" ? true : "/sign-in?error=Full";
     },
     async jwt({ token, user }) {
       // Runs with `user` only at sign-in. Create or update the users row then.
@@ -32,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
     authorized({ auth }) {
-      return Boolean(auth?.user?.email && isAllowedEmail(auth.user.email));
+      return mayUseApp(auth?.user?.email);
     },
   },
 });

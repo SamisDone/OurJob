@@ -1,17 +1,20 @@
 import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { auth, signIn } from "@/auth";
+import { signIn } from "@/auth";
 import { LogoMark } from "@/components/shell/wordmark";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
+import Link from "next/link";
+import { openSignIn } from "@/lib/auth/allowlist";
+import { currentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 const errorCopy: Record<string, string> = {
   AccessDenied: "This account is not on the allowlist for this deployment. Ask the owner to add your email.",
+  Full: "This deployment has reached its account limit. Try the demo, or host your own copy: the code is open source.",
   Configuration:
     "Google sign-in is not set up on this deployment yet. The owner needs to add AUTH_SECRET, AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET.",
 };
@@ -28,8 +31,7 @@ export default async function SignInPage({
   const { error, callbackUrl, signedOut } = await searchParams;
 
   if (googleConfigured()) {
-    const session = await auth();
-    if (session?.user?.email && isAllowedEmail(session.user.email)) redirect("/today");
+    if (await currentUser()) redirect("/today");
   }
 
   const message = error
@@ -66,6 +68,15 @@ export default async function SignInPage({
             </Button>
           </form>
 
+          {openSignIn() && (
+            <p className="text-center text-sm text-muted-foreground">
+              Free. For people 18 and older. You add your own free Gemini key after signing in.{" "}
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                Privacy
+              </Link>
+            </p>
+          )}
+
           {signedOut && !message && (
             <p role="status" className="text-center text-sm text-muted-foreground">
               Signed out.
@@ -80,6 +91,9 @@ export default async function SignInPage({
           )}
         </CardContent>
       </Card>
+      <Link href="/demo" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+        Try the demo without signing in
+      </Link>
     </main>
   );
 }

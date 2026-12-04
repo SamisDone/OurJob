@@ -1,6 +1,6 @@
 import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
+import { mayUseApp } from "@/lib/auth/allowlist";
 
 /**
  * Optimistic auth check before every page and API route: the session token
@@ -30,7 +30,7 @@ export default async function proxy(req: NextRequest) {
   } catch {
     email = null;
   }
-  if (email && isAllowedEmail(email)) return NextResponse.next();
+  if (email && mayUseApp(email)) return NextResponse.next();
 
   if (req.nextUrl.pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Sign in again to continue." }, { status: 401 });
