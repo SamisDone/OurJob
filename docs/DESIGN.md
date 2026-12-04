@@ -111,7 +111,7 @@ Centered on a muted background: the OurJob mark, then a Card with "Sign in", one
 2. **Add more sources (optional).** LinkedIn PDF (with a short how-to: on your LinkedIn profile, More, then Save to PDF), GitHub username, portfolio URL. Each shows what was found ("12 public repos, 6 with READMEs").
 3. **Review your profile.** The profile editor (5.8) in a guided mode. Conflicts first, as a short list to resolve.
 4. **Set what you are looking for.** Pre-filled preferences from P5. Plain-language controls: "Where can you work from?" with country and timezone, "What kind of remote?" as a RadioGroup (Worldwide / My region / Also on-site in...).
-5. **First search.** (Needs the job pipeline. Until it exists, the last screen says the daily search is not switched on yet.) Live progress ("Checking 214 companies... 38 jobs found, scoring the best ones") and jobs appearing as they are scored. Then go to Today.
+5. **First search.** (Until "Run search now" exists, the last screen says the search runs once a day and links to Today.) Live progress ("Checking 214 companies... 38 jobs found, scoring the best ones") and jobs appearing as they are scored. Then go to Today.
 
 A simple step indicator at the top: step names, the current one in the foreground color, done ones with a check. Done steps are links back to that step; future steps are muted text. Steps 2 onward have a Back button. On phones it is one line: "Step 4 of 5: What you want". Forms use the shadcn Field components with react-hook-form and zod.
 

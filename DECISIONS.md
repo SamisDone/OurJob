@@ -513,3 +513,7 @@ Sam's run left out Gemini API, Bun and Chrome APIs although project tech lines n
 
 - Upgraded `next` and `eslint-config-next` from 16.4.3 to 16.4.6 for two moderate advisories (information disclosure and a cache leak across root params, fixed in 16.4.5). Stayed on 16.4 rather than 16.5.0 to keep the change to a patch. `pnpm audit --prod` shows no Next advisories after it. Lint, typecheck, 373 unit tests and the e2e suite pass.
 - Still open, all through tooling rather than the served app: `cross-spawn` (critical and high, Windows only) and `minimatch` (moderate) under the shadcn CLI, and `ws` (high) under `@google/genai`.
+
+## 2026-12-05: Onboarding step 5 copy
+
+- The last onboarding screen still said the daily search was not switched on, which stopped being true when the feed went live. It now says the search runs once a day and links to Today. No time is promised: GitHub starts scheduled runs hours late at busy times. The live first search in DESIGN.md 5.2 needs "Run search now" (a GitHub dispatch token), which is not built.

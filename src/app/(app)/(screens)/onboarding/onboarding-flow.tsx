@@ -118,7 +118,7 @@ function StepTitle({ title, children }: { title: string; children?: ReactNode })
   );
 }
 
-/** Onboarding steps 1 to 4 (DESIGN.md 5.2). Step 5, the live first search, arrives with the job feed. */
+/** Onboarding (DESIGN.md 5.2). Step 5 points to Today; a live first search needs "Run search now". */
 export function OnboardingFlow() {
   const { step, go, href } = useStep();
   return (
@@ -612,19 +612,18 @@ function DoneStep({ back }: { back: () => void }) {
           <EmptyMedia variant="icon">
             <Clock />
           </EmptyMedia>
-          <EmptyTitle>The daily job search is not switched on yet.</EmptyTitle>
+          <EmptyTitle>Your job search runs once a day.</EmptyTitle>
           <EmptyDescription>
-            Your first search runs here once job sources are added to this deployment. Your profile and preferences are
-            saved.
+            Your profile and preferences are saved. Jobs that fit them show on Today after the next daily search.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <div className="flex flex-wrap justify-center gap-2">
             <Button asChild>
-              <Link href="/profile">Go to your profile</Link>
+              <Link href="/today">Go to Today</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/settings">Settings</Link>
+              <Link href="/profile">Go to your profile</Link>
             </Button>
             <Button variant="ghost" onClick={back}>
               Back
