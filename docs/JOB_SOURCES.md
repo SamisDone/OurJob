@@ -58,6 +58,8 @@ Given a URL, detect the ATS and slug:
 3. Optionally probe slugs derived from the domain (`acme.com` to `acme`) against the ATS APIs, max 6 probes per company, 1 request/second. A 200 with jobs is a candidate.
 4. Confirm the match: the board's company name or links should match the website domain. Unconfirmed matches are stored with `verified = false` and shown in the Companies screen for one-click confirmation.
 
+Built (2026-12-05): step 1 as `detectAtsFromUrl` (`src/lib/sources/detect.ts`). The daily run applies it to every job-board and Hacker News apply link (`src/lib/pipeline/discover.ts`) and adds up to `PIPELINE_NEW_COMPANIES_PER_RUN` (50) new boards a run, unconfirmed; the next run fetches them. Steps 2 to 4 come with the Companies screen.
+
 ## 4. Tier 2: job boards and community posts
 
 Use only official APIs or feeds. Store the attribution fields each one requires and show them on the card.

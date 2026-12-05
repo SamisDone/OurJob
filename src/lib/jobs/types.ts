@@ -51,6 +51,8 @@ export type PipelineStats = {
   /** Jobs kept after the role, date and location rules (the rest are not stored). */
   jobsStored?: number;
   jobsClosed?: number;
+  /** Company boards found in job-board apply links and added to tracking. */
+  companiesDiscovered?: number;
   /** Housekeeping at the end of the run: closed jobs and old model answers deleted. */
   jobsDeleted?: number;
   cacheRowsDeleted?: number;

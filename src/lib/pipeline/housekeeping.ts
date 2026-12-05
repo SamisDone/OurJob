@@ -69,7 +69,9 @@ export async function housekeep(db: Db, now: Date): Promise<{ jobsDeleted: numbe
 
 /** The database's size in bytes as Postgres counts it: close to, not exactly, the data size Neon bills and caps. */
 export async function databaseSize(db: Db): Promise<number> {
-  const result = await db.execute<{ bytes: string | number }>(sql`select pg_database_size(current_database()) as bytes`);
+  const result = await db.execute<{ bytes: string | number }>(
+    sql`select pg_database_size(current_database()) as bytes`,
+  );
   const rows = Array.isArray(result) ? result : (result as { rows: { bytes: string | number }[] }).rows;
   return Number(rows[0]?.bytes ?? 0);
 }

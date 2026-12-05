@@ -132,6 +132,7 @@ async function main() {
         source,
         llmBudget: Number(process.env.LLM_DAILY_CALL_BUDGET) || 40,
         maxCompanies: Number(process.env.PIPELINE_MAX_COMPANIES) || 400,
+        newCompaniesPerRun: Number(process.env.PIPELINE_NEW_COMPANIES_PER_RUN) || 50,
         runId,
         // Remotive's terms forbid using its jobs to attract signups (docs/JOB_SOURCES.md section 4).
         skipFeeds: /^(1|true|yes|on)$/i.test(process.env.OPEN_SIGN_IN?.trim() ?? "") ? ["remotive"] : undefined,
@@ -145,6 +146,8 @@ async function main() {
         `${summary.jobsClosed} closed, ${summary.jobsScored} scored in ${summary.llmCalls} model calls, ` +
         `${Math.round((Date.now() - started) / 1000)} s`,
     );
+    if (summary.companiesDiscovered)
+      console.log(`  ${summary.companiesDiscovered} company boards found in apply links, checked from the next run`);
     for (const [s, n] of Object.entries(summary.sources))
       console.log(`  ${s}: ${n.fetched} fetched, ${n.new} new, ${n.errors} errors`);
     for (const e of summary.errors) console.log(`  error${e.company ? ` (${e.company})` : ""}: ${e.message}`);

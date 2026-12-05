@@ -6,6 +6,7 @@ import type { PipelineStats, RemoteScope } from "@/lib/jobs/types";
 import type { Eligibility } from "@/lib/jobs/view";
 import { fetchUsdRates, withAnnualUsd, type UsdRates } from "@/lib/pipeline/fx";
 import { housekeep } from "@/lib/pipeline/housekeeping";
+import { boardsInApplyLinks, trackDiscoveredBoards } from "@/lib/pipeline/discover";
 import { cachedGenerate, type CacheStore } from "@/lib/llm/cache";
 import {
   checkAssessments,
@@ -73,6 +74,8 @@ export type RunOptions = {
   /** New jobs scored per user per run. */
   maxScore?: number;
   maxCompanies?: number;
+  /** New company boards from apply links to add in one run (PIPELINE_NEW_COMPANIES_PER_RUN, default 50). */
+  newCompaniesPerRun?: number;
   /** A row "Run search now" made (src/lib/pipeline/manual-run.ts): this run fills it in instead of adding one. */
   runId?: string;
   /**
@@ -234,6 +237,12 @@ export async function runDailyPipeline(
     );
     for (const j of feedJobs)
       companyOf.set(`${j.source}:${j.sourceJobId}`, ids.get(normalizeCompanyName(j.companyName))!);
+    // Apply links on a company's own ATS board add that board to tracking; the next run fetches it.
+    stats.companiesDiscovered = await trackDiscoveredBoards(
+      db,
+      boardsInApplyLinks([...relevant, ...all.filter((j) => !relevant.includes(j))]),
+      opts.newCompaniesPerRun ?? 50,
+    );
     const seenFeeds = new Set(
       (
         await db

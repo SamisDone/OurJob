@@ -42,6 +42,11 @@ describe("parseHnPost", () => {
     });
   });
 
+  it("drops a YC batch from the name", () => {
+    expect(parseHnPost("Mastra YC'25 | Founding Engineer | REMOTE")?.company).toBe("Mastra");
+    expect(parseHnPost("Acme (YC W24) | Engineer | REMOTE")?.company).toBe("Acme");
+  });
+
   it("is null for a comment that is not a job post", () => {
     expect(parseHnPost("Is this role still open?<p>Thanks")).toBeNull();
   });

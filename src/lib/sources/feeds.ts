@@ -499,7 +499,11 @@ export function parseHnPost(html: string): HnPost | null {
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length < 2) return null;
-  const company = parts[0].replace(/\s*\([^)]*\)\s*$/, "").trim();
+  // "Shepherd (Series B)", "Mastra YC'25", "Acme (YC W24)" to the name alone.
+  const company = parts[0]
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .replace(/\s+\(?YC\s*'?[A-Z]?\d{2}\)?$/i, "")
+    .trim();
   if (!company || company.length > 80) return null;
   const rest = parts.slice(1);
   const remoteText = rest.filter((p) => /\bremote\b/i.test(p) && !HN_ONSITE.test(p));
