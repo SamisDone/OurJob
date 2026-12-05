@@ -5,19 +5,21 @@ import { canonicalUrl } from "@/lib/pipeline/dedupe";
 import { locate } from "@/lib/pipeline/location";
 import { parseSalaryText } from "@/lib/pipeline/salary";
 import { employmentType } from "./boards";
+import { DOMParser } from "linkedom";
 import { decodeEntities, htmlToText, sanitizeHtml } from "./html";
 import type { NormalizedJob } from "./types";
 
 /**
- * Tier 2: remote job boards through their official APIs, coded against real
- * responses in tests/fixtures/sources/{himalayas,remotive,jobicy}/. Their
- * terms (DECISIONS.md, 2026-11-03): name the board and link to its page for
- * the job; Apply goes to the link they give, unchanged; never pass the jobs on
- * to other boards or Google Jobs; call rarely (Remotive at most 4 times a day,
- * Jobicy at most once an hour, Himalayas refreshes daily).
+ * Tier 2: remote job boards through their official APIs and feeds, coded
+ * against real responses in tests/fixtures/sources/<board>/. Their terms
+ * (DECISIONS.md, 2026-11-03 and 2026-12-05): name the board and link to its
+ * page for the job; Apply goes to the link they give, unchanged; never pass the
+ * jobs on to other boards or Google Jobs; call rarely (Remotive at most 4 times
+ * a day, Jobicy at most once an hour, Himalayas refreshes daily, the others once
+ * a run).
  */
 
-export type FeedId = "himalayas" | "remotive" | "jobicy";
+export type FeedId = "himalayas" | "remotive" | "jobicy" | "remoteok" | "arbeitnow" | "weworkremotely";
 
 export type FeedContext = {
   http: PoliteClient;
@@ -271,4 +273,197 @@ export const jobicy: FeedAdapter = {
   },
 };
 
-export const FEEDS: Record<FeedId, FeedAdapter> = { himalayas, remotive, jobicy };
+/* Remote OK: the latest 100 jobs in one array whose first element is their legal notice.
+   Terms (in that notice): link back to the job's Remote OK page without nofollow and name
+   Remote OK; do not use their logo. `date` is the post date; pay of 0 means not listed. */
+const remoteokJob = z.object({
+  id: z.union([z.string(), z.number()]),
+  date: z.string(),
+  company: z.string(),
+  position: z.string(),
+  location: z.string().nullish(),
+  salary_min: z.union([z.number(), z.string()]).nullish(),
+  salary_max: z.union([z.number(), z.string()]).nullish(),
+  description: z.string().nullish(),
+  url: z.string(),
+  apply_url: z.string().nullish(),
+});
+const positive = (v: number | string | null | undefined) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+};
+
+export const remoteok: FeedAdapter = {
+  id: "remoteok",
+  tier: 2,
+  label: "Remote OK",
+  async fetch({ http, now }) {
+    const res = await http.getJson<unknown[]>("https://remoteok.com/api");
+    const out: NormalizedJob[] = [];
+    for (const raw of Array.isArray(res) ? res.slice(1) : []) {
+      const p = remoteokJob.safeParse(raw);
+      if (!p.success) continue;
+      const j = p.data;
+      const posted = new Date(j.date);
+      if (Number.isNaN(posted.getTime()) || now.getTime() - posted.getTime() > FRESH_DAYS * DAY) continue;
+      const place = (j.location ?? "").trim();
+      const { workplace, remoteScope } = locate([place ? `Remote, ${place}` : "Remote"], { workplace: "remote" });
+      const url = j.url.replace(/^https:\/\/remoteOK\.com/i, "https://remoteok.com");
+      out.push({
+        source: "remoteok",
+        tier: 2,
+        sourceJobId: String(j.id),
+        companyName: decodeEntities(j.company).trim(),
+        title: decodeEntities(j.position).trim(),
+        ...text(j.description ?? ""),
+        applyUrl: url,
+        canonicalUrl: canonicalUrl(url),
+        locationRaw: place ? `Remote (${place})` : "Remote",
+        workplace,
+        remoteScope,
+        salary: structuredSalary(positive(j.salary_min), positive(j.salary_max), "USD", "year"),
+        postedAt: posted,
+        postedAtSource: "source_field",
+        attribution: { label: "Remote OK", url },
+      });
+    }
+    return out;
+  },
+};
+
+/* Arbeitnow: 300 jobs a page, newest first, mostly in Germany. Only `remote` jobs are kept.
+   `created_at` is seconds since epoch. Terms (in `meta.terms`): free, do not abuse, link back. */
+const arbeitnowJob = z.object({
+  slug: z.string(),
+  company_name: z.string(),
+  title: z.string(),
+  description: z.string().nullish(),
+  remote: z.boolean(),
+  url: z.string(),
+  job_types: z.array(z.string()).nullish(),
+  location: z.string().nullish(),
+  created_at: z.number(),
+});
+const ARBEITNOW_MAX_PAGES = 3;
+
+export const arbeitnow: FeedAdapter = {
+  id: "arbeitnow",
+  tier: 2,
+  label: "Arbeitnow",
+  async fetch({ http, now }) {
+    const out: NormalizedJob[] = [];
+    const cutoff = now.getTime() - FRESH_DAYS * DAY;
+    for (let page = 1; page <= ARBEITNOW_MAX_PAGES; page++) {
+      const res = await http.getJson<{ data?: unknown[]; links?: { next?: string | null } }>(
+        `https://www.arbeitnow.com/api/job-board-api?page=${page}`,
+      );
+      let older = false;
+      for (const raw of res.data ?? []) {
+        const p = arbeitnowJob.safeParse(raw);
+        if (!p.success) continue;
+        const j = p.data;
+        const posted = new Date(j.created_at * 1000);
+        if (posted.getTime() < cutoff) {
+          older = true;
+          continue;
+        }
+        if (!j.remote) continue;
+        const place = (j.location ?? "").trim();
+        const remotePlace = !place ? "Remote" : /remote/i.test(place) ? place : `Remote, ${place}`;
+        const { workplace, remoteScope } = locate([remotePlace], { workplace: "remote" });
+        out.push({
+          source: "arbeitnow",
+          tier: 2,
+          sourceJobId: j.slug,
+          companyName: decodeEntities(j.company_name).trim(),
+          title: decodeEntities(j.title).trim(),
+          ...text(j.description ?? ""),
+          applyUrl: j.url,
+          canonicalUrl: canonicalUrl(j.url),
+          locationRaw: remotePlace,
+          workplace,
+          remoteScope,
+          employmentType: employmentType(j.job_types?.[0]),
+          postedAt: posted,
+          postedAtSource: "source_field",
+          attribution: { label: "Arbeitnow", url: j.url },
+        });
+      }
+      if (older || !res.links?.next) break;
+    }
+    return out;
+  },
+};
+
+/* We Work Remotely: public RSS per category. Their RSS page: "Anyone can use the feed, all we
+   ask is that you attribute the links back to We Work Remotely." Titles read "Company: Title";
+   `region` says where the job is open; `expires_at` is when the listing ends. */
+const WWR_FEEDS = [
+  "remote-back-end-programming-jobs",
+  "remote-full-stack-programming-jobs",
+  "remote-front-end-programming-jobs",
+  "remote-devops-sysadmin-jobs",
+];
+
+export function parseWwrRss(xml: string, now: Date): NormalizedJob[] {
+  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  const out: NormalizedJob[] = [];
+  for (const item of [...doc.querySelectorAll("item")]) {
+    const field = (name: string) => item.querySelector(name)?.textContent?.trim() ?? "";
+    const guid = field("guid") || field("link").split("?")[0];
+    const posted = new Date(field("pubDate"));
+    if (!guid || Number.isNaN(posted.getTime()) || now.getTime() - posted.getTime() > FRESH_DAYS * DAY) continue;
+    const full = decodeEntities(field("title"));
+    const split = full.indexOf(": ");
+    if (split < 1) continue;
+    const region = field("region");
+    const country = field("country");
+    const where = [region, country].filter(Boolean).join(", ");
+    const { workplace, remoteScope } = locate([where ? `Remote, ${where}` : "Remote"], { workplace: "remote" });
+    const expires = new Date(field("expires_at"));
+    out.push({
+      source: "weworkremotely",
+      tier: 2,
+      sourceJobId: guid.replace(/^https:\/\/weworkremotely\.com\/remote-jobs\//, ""),
+      companyName: full.slice(0, split).trim(),
+      title: full.slice(split + 2).trim(),
+      ...text(field("description")),
+      applyUrl: guid,
+      canonicalUrl: canonicalUrl(guid),
+      locationRaw: where ? `Remote (${where})` : "Remote",
+      workplace,
+      remoteScope,
+      employmentType: employmentType(field("type")),
+      postedAt: posted,
+      postedAtSource: "source_field",
+      attribution: { label: "We Work Remotely", url: guid },
+      ...(Number.isNaN(expires.getTime()) ? {} : { closesAt: expires }),
+    });
+  }
+  return out;
+}
+
+export const weworkremotely: FeedAdapter = {
+  id: "weworkremotely",
+  tier: 2,
+  label: "We Work Remotely",
+  async fetch({ http, now }) {
+    const out = new Map<string, NormalizedJob>();
+    for (const feed of WWR_FEEDS) {
+      const res = await http.get(`https://weworkremotely.com/categories/${feed}.rss`, {
+        accept: "application/rss+xml",
+      });
+      for (const j of parseWwrRss(res.text, now)) out.set(j.sourceJobId, j);
+    }
+    return [...out.values()];
+  },
+};
+
+export const FEEDS: Record<FeedId, FeedAdapter> = {
+  himalayas,
+  remotive,
+  jobicy,
+  remoteok,
+  arbeitnow,
+  weworkremotely,
+};

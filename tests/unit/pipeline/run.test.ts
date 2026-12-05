@@ -44,17 +44,25 @@ const resetBoards = () => {
     "himalayas.app/jobs/api/search": { jobs: [] },
     "remotive.com/api/remote-jobs": { jobs: [] },
     "jobicy.com/api/jobs": { jobs: [] },
+    "remoteok.com/api": [{ legal: "API Terms of Service" }],
+    "www.arbeitnow.com/api/job-board-api": { data: [], links: { next: null } },
     // The day's exchange rates (a real Frankfurter answer); a missing one would show as an "fx" run error.
     "api.frankfurter.dev/v1/latest": read("tests/fixtures/fx/frankfurter-latest-usd.json"),
   };
 };
 
+const EMPTY_RSS = '<?xml version="1.0"?><rss version="2.0"><channel><title>Empty</title></channel></rss>';
 const http = {
   async getJson(url: string) {
     const u = new URL(url);
     const body = boards[`${u.host}${u.pathname}`];
     if (!body) throw new PoliteHttpError(404, url, "not found");
     return body;
+  },
+  // RSS feeds (We Work Remotely) answer with text; every category is empty.
+  async get(url: string) {
+    if (new URL(url).host !== "weworkremotely.com") throw new PoliteHttpError(404, url, "not found");
+    return { status: 200, headers: new Headers(), text: EMPTY_RSS };
   },
 } as unknown as PoliteClient;
 

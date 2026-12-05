@@ -623,3 +623,13 @@ The three remaining tier 1 adapters from JOB_SOURCES.md section 2, each coded ag
 - **Seed:** six boards checked with a real request on 2026-12-05 (Hugging Face, TJM Labs and WorkMotion on Workable; Jitterbit and SmartRecruiters on SmartRecruiters; bunq on Recruitee). Many Workable accounts that once hired there now answer with no jobs; guessing slugs is slow, so most new boards should come from apply-link resolution and the remoteintech import. Himalayas and Jobicy both send apply links to their own pages, so neither can feed that resolution.
 - **Dry run** (`pnpm jobs:daily --dry-run --source=<ats> --no-llm`): Workable 49 postings from 3 boards in 7 s, SmartRecruiters 14 from 2, Recruitee 16 from 1, no errors. `--source` now accepts any registered adapter or feed.
 
+## 2026-12-05: Remote OK, Arbeitnow and We Work Remotely feeds
+
+Three more tier 2 feeds from JOB_SOURCES.md section 4, coded against real responses in `tests/fixtures/sources/` (fields and terms are in that section). All are on for every deployment: none of their terms forbids showing jobs to signed-in users.
+
+- **Terms followed:** each job names its board and links to the job's page there; Apply goes to that page (all three give only their own page). Remote OK asks for a followed link "so we get traffic back", so attribution links use `rel="noopener"` rather than `noreferrer`. We Work Remotely is read only through its public RSS, which it offers to "anyone" with attribution; its keyed API, whose terms forbid storing, is not used.
+- **What is kept:** Remote OK and We Work Remotely jobs from the last 7 days; Arbeitnow only jobs marked remote, paging until a page reaches jobs older than 7 days (at most 3 pages). We Work Remotely's `expires_at` becomes the job's close date, like Himalayas'.
+- **Neither closes missing jobs:** these feeds return the latest jobs, not every open one, so a job missing from an answer is not marked closed (only Remotive and Jobicy are full lists).
+- **Apply-link resolution cannot use them:** like Himalayas and Jobicy, all three send Apply to their own page, so the company's ATS board is not known from the feed.
+- **Dry runs:** Remote OK, Arbeitnow and We Work Remotely all fetched and ranked real jobs with no errors.
+
