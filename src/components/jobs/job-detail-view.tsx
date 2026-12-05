@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ExternalLink, FileText, SquareKanban, TriangleAlert } from "lucide-react";
+import { Bookmark, EyeOff, ExternalLink, FileText, SquareKanban, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,23 +10,27 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { JobDetail } from "@/lib/jobs/detail";
+import type { BeforeDismiss } from "@/lib/jobs/dismiss";
 import { eligibilityLabel, formatPosted, payLine, stageLabel } from "@/lib/jobs/view";
 import { Fact } from "./job-sheet";
 import { MatchBadge } from "./match-badge";
-import { postSave } from "./today-view";
+import { postDismiss, postSave } from "./today-view";
 
 /** The job page: the full post on the left, the facts, fit and history beside it. */
 export function JobDetailView({
   detail,
   now,
   saveJob = postSave,
+  dismissJob = postDismiss,
 }: {
   detail: JobDetail;
   now: Date;
   saveJob?: (id: string, saved: boolean) => Promise<void>;
+  dismissJob?: (id: string, undo?: BeforeDismiss) => Promise<BeforeDismiss | void>;
 }) {
   const { job } = detail;
   const [saved, setSaved] = useState(job.saved);
+  const [dismissed, setDismissed] = useState(detail.dismissed);
   const e = eligibilityLabel[job.eligibility];
 
   const toggleSave = () => {
@@ -39,7 +43,34 @@ export function JobDetailView({
       });
     };
     store(next);
+    // Saving a dismissed job puts it back on Today.
+    if (next) setDismissed(false);
     toast(next ? "Saved." : "Removed from saved.", { action: { label: "Undo", onClick: () => store(!next) } });
+  };
+
+  /** Puts it back on Today as it was, or as seen when he comes back to it later. */
+  const restore = (previous: BeforeDismiss, done: string) => {
+    setDismissed(false);
+    dismissJob(job.id, previous)
+      .then(() => done && toast(done))
+      .catch(() => {
+        setDismissed(true);
+        toast.error("That did not undo. Try again.");
+      });
+  };
+
+  const dismiss = () => {
+    setDismissed(true);
+    dismissJob(job.id)
+      .then((previous) =>
+        toast("Dismissed.", {
+          action: { label: "Undo", onClick: () => previous && restore(previous, "") },
+        }),
+      )
+      .catch(() => {
+        setDismissed(false);
+        toast.error("That did not dismiss. Try again.");
+      });
   };
 
   return (
@@ -92,17 +123,39 @@ export function JobDetailView({
               <TooltipContent>{saved ? "Remove from saved" : "Save job"}</TooltipContent>
             </Tooltip>
           )}
+          {!job.stage && !dismissed && !detail.closed && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button size="icon-lg" variant="ghost" aria-label="Dismiss job" onClick={dismiss}>
+                  <EyeOff />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Dismiss, hide it from Today</TooltipContent>
+            </Tooltip>
+          )}
         </div>
       </div>
 
-      {(detail.closed || detail.dismissed) && (
+      {(detail.closed || dismissed) && (
         <Alert className="mb-8">
           <TriangleAlert />
           <AlertTitle>{detail.closed ? "This posting has closed." : "You dismissed this job."}</AlertTitle>
           <AlertDescription>
-            {detail.closed
-              ? "The company no longer lists it, so applying may not work. It stays here for your records."
-              : "It no longer shows on Today. Saving it brings it back."}
+            {detail.closed ? (
+              "The company no longer lists it, so applying may not work. It stays here for your records."
+            ) : (
+              <>
+                <p>It no longer shows on Today.</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-foreground"
+                  onClick={() => restore({ status: "seen", at: null }, "Back on Today.")}
+                >
+                  Show on Today
+                </Button>
+              </>
+            )}
           </AlertDescription>
         </Alert>
       )}
@@ -137,7 +190,7 @@ export function JobDetailView({
             {job.sourceUrl && !job.direct ? (
               <>
                 Found on{" "}
-                <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                <a href={job.sourceUrl} target="_blank" rel="noopener" className="underline underline-offset-4">
                   {job.source}
                 </a>
               </>
@@ -151,7 +204,7 @@ export function JobDetailView({
                 {detail.alsoSeenIn.map((s, i) => (
                   <span key={s.url}>
                     {i > 0 && ", "}
-                    <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                    <a href={s.url} target="_blank" rel="noopener" className="underline underline-offset-4">
                       {s.label}
                     </a>
                   </span>

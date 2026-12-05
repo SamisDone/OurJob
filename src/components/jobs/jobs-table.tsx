@@ -54,6 +54,7 @@ export function JobsTable({
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <button
                     type="button"
+                    data-job-id={j.id}
                     onClick={(e) => {
                       e.stopPropagation();
                       onOpen(j);

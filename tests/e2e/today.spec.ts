@@ -12,6 +12,8 @@ const url = process.env.DATABASE_URL ?? "postgres://ourjob:ourjob@localhost:5433
 const COMPANY = "00000000-0000-4000-8000-0000000000c1";
 const JOB = "00000000-0000-4000-8000-0000000000a1";
 const RUN = "00000000-0000-4000-8000-0000000000b1";
+// Dismissed and put back by the job page test only, so the other tests' row never hides.
+const JOB2 = "00000000-0000-4000-8000-0000000000a2";
 
 test.beforeAll(async () => {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
@@ -28,9 +30,17 @@ test.beforeAll(async () => {
                 ${sql.json({ min: 95000, max: 130000, currency: "USD", period: "year", annualUsdMin: 95000, annualUsdMax: 130000, source: "parsed_text" })},
                 now() - interval '1 day', 'source_field', 'e2e')
               on conflict do nothing`;
+    await sql`insert into jobs (id, company_id, source, tier, source_job_id, title, normalized_title, description_text,
+                apply_url, canonical_url, location_raw, workplace, remote_scope, posted_at, posted_at_source, content_hash)
+              values (${JOB2}, ${COMPANY}, 'ashby', 1, 'e2e-2', 'Platform Engineer', 'platform engineer',
+                'Lumen Labs runs its booking platform on Kubernetes. Work from anywhere.',
+                'https://jobs.ashbyhq.com/e2e-lumen/e2e-2', 'https://jobs.ashbyhq.com/e2e-lumen/e2e-2', 'Remote (Worldwide)', 'remote',
+                ${sql.json({ kind: "worldwide", confidence: "structured" })}, now() - interval '2 days', 'source_field', 'e2e-2')
+              on conflict do nothing`;
     await sql`insert into job_matches (user_id, job_id, prefilter_score, fit_score, fit_reasons, gaps, eligibility, scored_at)
               values (${SHELL_USERS.confirmed.id}, ${JOB}, 0.9, 88,
-                ${sql.json(["Go and PostgreSQL services match your Ledgerly work."])}, ${sql.json(["Terraform"])}, 'eligible', now())
+                ${sql.json(["Go and PostgreSQL services match your Ledgerly work."])}, ${sql.json(["Terraform"])}, 'eligible', now()),
+                     (${SHELL_USERS.confirmed.id}, ${JOB2}, 0.7, 61, ${sql.json([])}, ${sql.json([])}, 'eligible', now())
               on conflict do nothing`;
     await sql`insert into pipeline_runs (id, started_at, finished_at, trigger, status, stats)
               values (${RUN}, now() - interval '2 hours', now() - interval '2 hours', 'manual', 'succeeded',
@@ -91,6 +101,32 @@ test("The sheet opens the full job page with the post, the fit and the history",
   await expect(main.getByText("Found by the daily search")).toBeVisible();
   await expect(main.getByRole("link", { name: "Tailor my CV" })).toHaveAttribute("href", `/tailor?job=${JOB}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("The job page dismisses a job and puts it back on Today", async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== "desktop", "One project changes the stored row.");
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto(`/jobs/${JOB2}`);
+  const main = page.getByRole("main");
+  const notice = main.getByText("You dismissed this job.");
+
+  const dismissed = page.waitForResponse((r) => r.url().endsWith("/dismiss") && r.ok());
+  await main.getByRole("button", { name: "Dismiss job" }).click();
+  await expect(notice).toBeVisible();
+  await dismissed;
+  await page.goto("/today");
+  await expect(page.getByRole("button", { name: "Senior Backend Engineer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Platform Engineer" })).toHaveCount(0);
+
+  await page.goto(`/jobs/${JOB2}`);
+  await expect(notice).toBeVisible();
+  const restored = page.waitForResponse((r) => r.url().endsWith("/dismiss") && r.ok());
+  await main.getByRole("button", { name: "Show on Today" }).click();
+  await expect(notice).toHaveCount(0);
+  await restored;
+  await page.goto("/today");
+  await expect(page.getByRole("button", { name: "Platform Engineer" })).toBeVisible();
 });
 
 const dir = process.env.SHOTS_DIR;

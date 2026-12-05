@@ -36,6 +36,7 @@ export function TodayPreview({ state }: { state?: string }) {
       timeZone={sampleTimeZone}
       tailorHref={() => "/preview/tailor"}
       saveJob={async () => {}}
+      dismissJob={async () => ({ status: "new", at: null })}
       runControl={{ enabled: true, run: null }}
     />
   );

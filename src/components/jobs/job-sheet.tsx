@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ExternalLink, FileText, SquareKanban } from "lucide-react";
+import { Bookmark, EyeOff, ExternalLink, FileText, SquareKanban } from "lucide-react";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -20,18 +20,20 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-/** One job in a sheet on the right: labeled facts, then "Tailor my CV" and "Open posting". */
+/** One job in a sheet on the right: labeled facts, then "Tailor my CV", "Open posting", save and dismiss. */
 export function JobSheet({
   job,
   now,
   onOpenChange,
   onToggleSave,
+  onDismiss,
   tailorHref,
 }: {
   job: FeedJob | null;
   now: Date;
   onOpenChange: (open: boolean) => void;
   onToggleSave: (job: FeedJob) => void;
+  onDismiss: (job: FeedJob) => void;
   tailorHref: (job: FeedJob) => string;
 }) {
   const e = job ? eligibilityLabel[job.eligibility] : null;
@@ -84,7 +86,7 @@ export function JobSheet({
                   {job.sourceUrl && !job.direct ? (
                     <>
                       Found on{" "}
-                      <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                      <a href={job.sourceUrl} target="_blank" rel="noopener" className="underline underline-offset-4">
                         {job.source}
                       </a>
                     </>
@@ -153,21 +155,37 @@ export function JobSheet({
                   </Link>
                 </Button>
               ) : (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="icon-lg"
-                      variant="ghost"
-                      className="ml-auto"
-                      aria-pressed={job.saved}
-                      aria-label={job.saved ? "Saved. Remove from saved" : "Save job"}
-                      onClick={() => onToggleSave(job)}
-                    >
-                      <Bookmark className={job.saved ? "fill-current" : undefined} />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>{job.saved ? "Remove from saved" : "Save job"}</TooltipContent>
-                </Tooltip>
+                <div className="ml-auto flex gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon-lg"
+                        variant="ghost"
+                        aria-pressed={job.saved}
+                        aria-label={job.saved ? "Saved. Remove from saved" : "Save job"}
+                        aria-keyshortcuts="s"
+                        onClick={() => onToggleSave(job)}
+                      >
+                        <Bookmark className={job.saved ? "fill-current" : undefined} />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{job.saved ? "Remove from saved" : "Save job"}</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon-lg"
+                        variant="ghost"
+                        aria-label="Dismiss job"
+                        aria-keyshortcuts="d"
+                        onClick={() => onDismiss(job)}
+                      >
+                        <EyeOff />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Dismiss, hide it from Today</TooltipContent>
+                  </Tooltip>
+                </div>
               )}
             </SheetFooter>
           </>

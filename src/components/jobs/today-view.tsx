@@ -2,7 +2,7 @@
 
 import { CircleAlert, Inbox, RotateCw, Search, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Page, PageHeader } from "@/components/shell/page-states";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,13 +11,15 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { feedFilters, formatClock, isSearchLate, type FeedFilter, type FeedJob } from "@/lib/jobs/view";
+import type { BeforeDismiss } from "@/lib/jobs/dismiss";
+import { feedFilters, formatClock, isSearchLate, stageLabel, type FeedFilter, type FeedJob } from "@/lib/jobs/view";
 import type { RunView } from "@/lib/pipeline/manual-run";
 import { runProgressText } from "@/lib/pipeline/run-progress";
 import { cn } from "@/lib/utils";
 import { JobSheet } from "./job-sheet";
 import { JobsTable } from "./jobs-table";
 import { RunSearchButton, useRunSearch, type RunControl } from "./run-search";
+import { useTodayKeys } from "./today-keys";
 
 export type TodayRun = { finishedAt: string; companies: number };
 
@@ -35,6 +37,7 @@ export function TodayView({
   timeZone,
   tailorHref = (j) => `/tailor?job=${encodeURIComponent(j.id)}`,
   saveJob = postSave,
+  dismissJob = postDismiss,
   runControl,
 }: {
   jobs: FeedJob[];
@@ -44,6 +47,8 @@ export function TodayView({
   tailorHref?: (job: FeedJob) => string;
   /** Stores the star; the default calls the API. */
   saveJob?: (id: string, saved: boolean) => Promise<void>;
+  /** Hides a job (key d), or with `undo` puts it back; the default calls the API. */
+  dismissJob?: (id: string, undo?: BeforeDismiss) => Promise<BeforeDismiss | void>;
   /** "Run search now": the button shows only when it is set up on this deployment. */
   runControl?: RunControl;
 }) {
@@ -52,6 +57,8 @@ export function TodayView({
   const [filter, setFilter] = useState<FeedFilter>("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const router = useRouter();
+  const filterRef = useRef<HTMLInputElement>(null);
 
   const counts = useMemo(
     () =>
@@ -79,6 +86,47 @@ export function TodayView({
     store(saved);
     toast(saved ? "Saved." : "Removed from saved.", { action: { label: "Undo", onClick: () => store(!saved) } });
   };
+
+  const onTracker = (job: FeedJob) => toast(`It is on your tracker as ${stageLabel[job.stage!]}.`);
+  const dismiss = (job: FeedJob) => {
+    if (job.stage) return onTracker(job);
+    const at = jobs.findIndex((j) => j.id === job.id);
+    const putBack = () =>
+      setJobs((all) => (all.some((j) => j.id === job.id) ? all : [...all.slice(0, at), job, ...all.slice(at)]));
+    setJobs((all) => all.filter((j) => j.id !== job.id));
+    if (openId === job.id) setOpenId(null);
+    dismissJob(job.id)
+      .then((previous) =>
+        toast("Dismissed.", {
+          action: {
+            label: "Undo",
+            onClick: () => {
+              putBack();
+              if (previous)
+                dismissJob(job.id, previous).catch(() => {
+                  setJobs((all) => all.filter((j) => j.id !== job.id));
+                  toast.error("That did not undo. Try again.");
+                });
+            },
+          },
+        }),
+      )
+      .catch(() => {
+        putBack();
+        toast.error("That did not dismiss. Try again.");
+      });
+  };
+
+  useTodayKeys({
+    openId,
+    jobs: visible,
+    open: onOpen,
+    tailor: (j) => router.push(tailorHref(j)),
+    openPosting: (j) => window.open(j.url, "_blank", "noopener,noreferrer"),
+    toggleSave: (j) => (j.stage ? onTracker(j) : toggleSave(j)),
+    dismiss,
+    focusFilter: () => filterRef.current?.focus(),
+  });
 
   const late = isSearchLate(run.finishedAt, now);
 
@@ -129,6 +177,8 @@ export function TodayView({
             <Search />
           </InputGroupAddon>
           <InputGroupInput
+            ref={filterRef}
+            aria-keyshortcuts="/"
             aria-label="Filter by role or company"
             placeholder="Filter by role or company"
             value={query}
@@ -159,10 +209,22 @@ export function TodayView({
         now={now}
         onOpenChange={(o) => !o && setOpenId(null)}
         onToggleSave={toggleSave}
+        onDismiss={dismiss}
         tailorHref={tailorHref}
       />
     </Page>
   );
+}
+
+/** Hides a job from Today and answers what it was, or with undo puts it back. */
+export async function postDismiss(id: string, undo?: BeforeDismiss): Promise<BeforeDismiss | void> {
+  const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/dismiss`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(undo ? { undo } : {}),
+  });
+  if (!res.ok) throw new Error(`Dismiss answered ${res.status}`);
+  if (!undo) return ((await res.json()) as { previous: BeforeDismiss }).previous;
 }
 
 /** Stars a job or takes the star off, through the API. */

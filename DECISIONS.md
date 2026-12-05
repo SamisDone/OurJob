@@ -606,3 +606,9 @@ PRD F5 asks for the original currency and an approximate annual USD figure. `for
 ## 2026-12-05: Self-host and contributor guides
 
 The README's deploy notes became a full self-host guide (fork, Neon, two secrets, Google sign-in, Vercel, GitHub Actions secrets and enabling workflows in a fork, the optional Run search now token, first sign-in, updating), and `CONTRIBUTING.md` explains how to add a company to `data/companies.seed.json` and how to add a board or feed adapter against a saved fixture. A new test (`tests/unit/pipeline/seed-file.test.ts`) keeps the seed file parsing, alphabetical and free of duplicates, as the guide promises. The run time in the guide is the workflow's 30 minute limit, not a measured figure, until a real run is timed.
+
+## 2026-12-05: Today keyboard shortcuts and dismiss
+
+Today's keys (DESIGN.md 5.3) live in `useTodayKeys` (`src/components/jobs/today-keys.ts`), one document listener that reads the table's title buttons (`button[data-job-id]`) in their sorted order, so it follows whatever sort is on. `j`/`k` move real DOM focus instead of a separate highlight, so screen readers and `Enter` work without extra code. The keys stand down while typing, in menus and listboxes, and when a dialog other than the job sheet is open (the command palette).
+
+Dismiss is new server-side: `POST /api/jobs/[id]/dismiss` sets the match to `dismissed` and answers what it was (`new`, `seen` or `saved`, and its old status date) so Undo can restore exactly that; `{ undo }` puts it back only if it is still dismissed. A job past Saved (applied and later) is not dismissed, since it lives on the tracker; the UI says "It is on your tracker as Applied." The sheet and the job page got a Dismiss button too, so dismissing is not keyboard-only, and the job page's "You dismissed this job" notice has "Show on Today", which restores it as seen. Nothing is deleted, so this is not a data-dropping change.
