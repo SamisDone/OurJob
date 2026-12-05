@@ -20,8 +20,8 @@ const ROUTES: Route[] = [
   { path: "/tailor", heading: "Tailor", nav: "Tailor" },
   // Not a tailoring id: the signed-in 404, still under Tailor.
   { path: "/tailor/example-id", heading: "Tailored CV", confirmedHeading: "Page not found", nav: "Tailor" },
-  // Job details are not built yet: the signed-in 404, still under Today.
-  { path: "/jobs/example-id", heading: "Page not found", nav: "Today" },
+  // Not one of his jobs: the signed-in 404, still under Today.
+  { path: "/jobs/example-id", heading: "Job", confirmedHeading: "Page not found", nav: "Today" },
   { path: "/tracker", heading: "Tracker", nav: "Tracker" },
   { path: "/profile", heading: "Profile", nav: "Profile" },
   { path: "/settings", heading: "Settings", nav: "Settings" },
@@ -29,7 +29,7 @@ const ROUTES: Route[] = [
 ];
 
 /** Pages that need a confirmed profile. */
-const GATED = new Set(["/today", "/tailor", "/tailor/example-id", "/tracker"]);
+const GATED = new Set(["/today", "/tailor", "/tailor/example-id", "/jobs/example-id", "/tracker"]);
 /** What a gated page shows once the profile is confirmed. */
 const CONFIRMED: Record<string, (main: Locator) => Promise<void>> = {
   // The feed, or its state before the first search (today.spec.ts may have seeded a job meanwhile).
@@ -39,6 +39,7 @@ const CONFIRMED: Record<string, (main: Locator) => Promise<void>> = {
     ).toBeVisible(),
   "/tailor": (main) => expect(main.getByLabel("Job post")).toBeVisible(),
   "/tailor/example-id": (main) => expect(main.getByText("This page does not exist.")).toBeVisible(),
+  "/jobs/example-id": (main) => expect(main.getByText("This page does not exist.")).toBeVisible(),
   // The board, or its empty state when nothing is saved (today.spec.ts may have saved a job meanwhile).
   "/tracker": (main) => expect(main.getByText(/Nothing tracked yet\.|Saved/).first()).toBeVisible(),
 };

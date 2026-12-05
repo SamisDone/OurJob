@@ -77,6 +77,22 @@ test("Today lists the stored job; its sheet saves it and opens the tailor page w
   await expect(page.getByLabel("Job post")).toHaveValue(/Senior Backend Engineer\nLumen Labs/);
 });
 
+test("The sheet opens the full job page with the post, the fit and the history", async ({ page, context, baseURL }) => {
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto("/today");
+  await page.getByText("Senior Backend Engineer").first().click();
+  await page.getByRole("dialog").getByRole("link", { name: "Read the full post" }).click();
+  await expect(page).toHaveURL(new RegExp(`/jobs/${JOB}$`));
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Senior Backend Engineer" })).toBeVisible();
+  await expect(main.getByText(/Lumen Labs builds booking software/)).toBeVisible();
+  await expect(main.getByText("Go and PostgreSQL services match your Ledgerly work.")).toBeVisible();
+  await expect(main.getByText("Found by the daily search")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Tailor my CV" })).toHaveAttribute("href", `/tailor?job=${JOB}`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 const dir = process.env.SHOTS_DIR;
 for (const theme of ["light", "dark"] as const) {
   test(`Today screenshot in ${theme}`, async ({ browser, baseURL }, info) => {
