@@ -92,7 +92,11 @@ async function ownerFlow(page: Page) {
   await expect(fernway.getByText("None found")).toBeVisible();
   await fernway.getByRole("button", { name: "Actions for Fernway E2E" }).click();
   await page.getByRole("menuitem", { name: "Remove" }).click();
+  const removed = page.waitForResponse(
+    (r) => r.request().method() === "DELETE" && r.url().includes(`/api/companies/${DROP}`),
+  );
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+  expect((await removed).status()).toBe(200);
   await expect(fernway).toHaveCount(0);
   await page.reload();
   await page.getByRole("radio", { name: /^All/ }).click();

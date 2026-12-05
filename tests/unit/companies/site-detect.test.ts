@@ -225,3 +225,38 @@ describe("detectBoardForSite", () => {
     expect(await detectBoardForSite({ name: "Acme", website: "https://acme.com" }, fakeDeps({}))).toBeNull();
   });
 });
+
+describe("detectBoardForSite, careers pages with JobPosting data", () => {
+  const careers = '<a href="/careers/backend">Backend engineer</a><a href="/careers/design">Designer</a>';
+
+  it("reads the careers page as the board when no ATS board is found, before an unconfirmed probe", async () => {
+    const deps = fakeDeps(
+      { "https://quill.example/careers": careers },
+      { "greenhouse:quill": [posting({ url: "https://boards.greenhouse.io/quill/1" })] },
+    );
+    const checked: string[] = [];
+    deps.checkCareersPage = async (page, name) => {
+      checked.push(`${page.url} ${name}`);
+      return page.body.includes("/careers/") ? { openRoles: 2 } : null;
+    };
+    expect(await detectBoardForSite({ name: "Quill", careersUrl: "https://quill.example/careers" }, deps)).toEqual({
+      board: { ats: "careers-jsonld", slug: "https://quill.example/careers" },
+      via: "page",
+      verified: true,
+      evidence: "https://quill.example/careers",
+      openRoles: 2,
+    });
+    expect(checked).toEqual(["https://quill.example/careers Quill"]);
+  });
+
+  it("keeps a probed board the company's domain confirms", async () => {
+    const deps = fakeDeps(
+      { "https://quill.example/careers": careers },
+      { "greenhouse:quill": [posting({ html: "Apply at quill.example" })] },
+    );
+    deps.checkCareersPage = async () => ({ openRoles: 2 });
+    expect(
+      await detectBoardForSite({ name: "Quill", careersUrl: "https://quill.example/careers" }, deps),
+    ).toMatchObject({ board: { ats: "greenhouse", slug: "quill" }, verified: true });
+  });
+});

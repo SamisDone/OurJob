@@ -63,7 +63,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 ## Phase 4: company discovery and quality
 
 - Companies screen with add, detect, confirm, mute, pause. Built 2026-12-05 (DECISIONS.md).
-- `careers-jsonld` adapter.
+- `careers-jsonld` adapter. Built 2026-12-05 (DECISIONS.md).
 - Weekly remoteintech re-sync.
 - Well-known list and lesser-known boost; "New company" chip.
 - Pipeline stats view in Settings (per source counts and errors for the last 14 runs).

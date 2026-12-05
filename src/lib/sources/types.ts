@@ -2,7 +2,9 @@ import type { PoliteClient } from "@/lib/http/polite";
 import type { Attribution, EmploymentType, PostedAtSource, RemoteScope, Salary, Workplace } from "@/lib/jobs/types";
 
 /** The ATS boards with an adapter (docs/JOB_SOURCES.md section 2). */
-export type AtsType = "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "recruitee";
+/** "careers-jsonld" is a careers site that publishes JobPosting JSON-LD; its slug is the careers page URL. */
+export type AtsType =
+  "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "recruitee" | "careers-jsonld";
 
 /** One company's board on one ATS. */
 export type Board = { ats: AtsType; slug: string; companyName: string };
@@ -24,6 +26,10 @@ export type Posting = {
   /** Only a real publish or create date, never an edit date. */
   postedAt?: Date;
   salary?: Salary;
+  /** Where the post date came from, when not a source field ("jsonld"). */
+  postedAtSource?: PostedAtSource;
+  /** When the posting says it ends (JSON-LD `validThrough`). */
+  closesAt?: Date;
 };
 
 /** docs/JOB_SOURCES.md section 7. */
@@ -65,5 +71,5 @@ export type BoardAdapter = {
    * second request per posting for its description). Without it, the run
    * fetches `url` and calls `parse`.
    */
-  fetchPostings?(http: PoliteClient, slug: string, now: Date): Promise<Posting[]>;
+  fetchPostings?(http: PoliteClient, slug: string, now: Date, companyName?: string): Promise<Posting[]>;
 };

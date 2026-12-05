@@ -131,6 +131,7 @@ export function AddCompanyDialog({
   }
 
   const found = result?.found;
+  const careersPage = found?.board.ats === "careers-jsonld";
   return (
     <Dialog
       open={open}
@@ -145,7 +146,7 @@ export function AddCompanyDialog({
           <DialogTitle>Add a company</DialogTitle>
           <DialogDescription>
             Paste its careers page or website. OurJob reads job boards on Greenhouse, Lever, Ashby, Workable,
-            SmartRecruiters and Recruitee.
+            SmartRecruiters and Recruitee, and careers pages that publish their jobs for search engines.
           </DialogDescription>
         </DialogHeader>
 
@@ -200,19 +201,24 @@ export function AddCompanyDialog({
             <>
               <div className="space-y-1.5">
                 <p className="font-medium">
-                  Found a {found.ats} board with {roles(found.openRoles)}.
+                  {careersPage
+                    ? `Found ${roles(found.openRoles)} on its careers page.`
+                    : `Found a ${found.ats} board with ${roles(found.openRoles)}.`}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {found.confirmed
-                    ? "The company's own site links to it."
-                    : `It is named “${found.board.slug}” but not linked from the company's site. Check it is theirs before you track it.`}{" "}
+                  {careersPage
+                    ? "The page publishes its jobs for search engines, so OurJob can read them each day."
+                    : found.confirmed
+                      ? "The company's own site links to it."
+                      : `It is named “${found.board.slug}” but not linked from the company's site. Check it is theirs before you track it.`}{" "}
                   <a
                     href={found.boardUrl}
                     target="_blank"
                     rel="noopener"
                     className="text-foreground underline underline-offset-4"
                   >
-                    Open the board<span className="sr-only"> (opens in a new tab)</span>
+                    {careersPage ? "Open the page" : "Open the board"}
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </p>
               </div>

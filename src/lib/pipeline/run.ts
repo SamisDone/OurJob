@@ -492,27 +492,37 @@ async function fetchAll(companies: Company[], http: PoliteClient, at: Date): Pro
   await Promise.all(
     [...byAts].map(async ([ats, list]) => {
       const adapter = ADAPTERS[ats];
-      for (const company of list) {
-        try {
-          const postings = adapter.fetchPostings
-            ? await adapter.fetchPostings(http, company.slug, at)
-            : adapter.parse(await http.getJson<unknown>(adapter.url(company.slug)));
-          const board = { ats, slug: company.slug, companyName: company.name };
-          out.push({ company, jobs: postings.map((p) => normalizePosting(p, adapter, board)) });
-        } catch (e) {
-          const error =
-            e instanceof PoliteHttpError && e.status === 404
-              ? `The ${adapter.label} board "${company.slug}" was not found.`
-              : e instanceof Error
-                ? e.message
-                : String(e);
-          out.push({ company, error });
-        }
-      }
+      // Careers sites are each on their own host, so several are read at once; an ATS host takes one at a time.
+      const queue = [...list];
+      const workers = ats === "careers-jsonld" ? CAREERS_SITES_AT_ONCE : 1;
+      await Promise.all(
+        Array.from({ length: workers }, async () => {
+          for (let company; (company = queue.shift());) {
+            try {
+              const postings = adapter.fetchPostings
+                ? await adapter.fetchPostings(http, company.slug, at, company.name)
+                : adapter.parse(await http.getJson<unknown>(adapter.url(company.slug)));
+              const board = { ats, slug: company.slug, companyName: company.name };
+              out.push({ company, jobs: postings.map((p) => normalizePosting(p, adapter, board)) });
+            } catch (e) {
+              const error =
+                e instanceof PoliteHttpError && e.status === 404
+                  ? `The ${adapter.label} board "${company.slug}" was not found.`
+                  : e instanceof Error
+                    ? e.message
+                    : String(e);
+              out.push({ company, error });
+            }
+          }
+        }),
+      );
     }),
   );
   return out;
 }
+
+/** Careers sites read at the same time; each is still one request per second. */
+const CAREERS_SITES_AT_ONCE = 8;
 
 /** Job boards that return every open job each time, so a job missing from the answer has closed. */
 const FULL_LIST_FEEDS = new Set<FeedId>(["remotive", "jobicy"]);

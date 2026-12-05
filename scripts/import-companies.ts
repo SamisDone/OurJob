@@ -53,7 +53,7 @@ async function main() {
     const found = stats.boards.url + stats.boards.page + stats.boards.probe;
     console.log(
       `\n${stats.checked} checked, ${stats.skipped} already known, ${stats.added} added; ` +
-        `${found} boards (${stats.boards.url} from the URL, ${stats.boards.page} from the site, ${stats.boards.probe} by probe), ` +
+        `${found} boards (${stats.boards.url} from the URL, ${stats.boards.page} from the site (${stats.careersPages} of them careers pages), ${stats.boards.probe} by probe), ` +
         `${stats.unconfirmed} not confirmed, ${stats.taken} already taken; ` +
         `${Math.round((Date.now() - started) / 1000)} s${dryRun ? " (dry run, nothing written)" : ""}`,
     );

@@ -9,7 +9,11 @@ const body = z.object({
   name: z.string().trim().min(1).max(120),
   website: z.string().url().max(500).nullable(),
   careersUrl: z.string().url().max(500).nullable(),
-  board: z.object({ ats: z.enum(ATS), slug: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/) }),
+  board: z.union([
+    z.object({ ats: z.enum(ATS), slug: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/) }),
+    // A careers page with JobPosting data: the page's address is its slug.
+    z.object({ ats: z.literal("careers-jsonld"), slug: z.string().url().max(500).startsWith("http") }),
+  ]),
 });
 
 /** POST: tracks a company on the board the dialog found, after checking the board still answers. */

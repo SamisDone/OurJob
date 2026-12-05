@@ -24,6 +24,8 @@ export type ImportStats = {
   checked: number;
   added: number;
   boards: { url: number; page: number; probe: number };
+  /** Of the boards from the site, careers pages read through their JobPosting data. */
+  careersPages: number;
   /** Boards found that the name or the postings did not confirm: not kept. */
   unconfirmed: number;
   /** A board another company already has. */
@@ -54,6 +56,7 @@ export async function importDirectory(
     checked: 0,
     added: 0,
     boards: { url: 0, page: 0, probe: 0 },
+    careersPages: 0,
     unconfirmed: 0,
     taken: 0,
   };
@@ -127,6 +130,7 @@ export async function importDirectory(
     if (found) {
       boardsTaken.add(keyOf(found.board.ats, found.board.slug));
       stats.boards[found.via]++;
+      if (found.board.ats === "careers-jsonld") stats.careersPages++;
       log(`  ${c.name}: ${found.board.ats}/${found.board.slug} (${found.via})`);
     }
     if (!db || opts.dryRun) return;

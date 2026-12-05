@@ -7,7 +7,7 @@ import { parseSalaryText } from "@/lib/pipeline/salary";
 import { employmentType, remotePhraseInTitle } from "./boards";
 import { DOMParser } from "linkedom";
 import { detectAtsFromUrl } from "./detect";
-import { decodeEntities, htmlToText, sanitizeHtml } from "./html";
+import { decodeEntities, htmlToText, plainToHtml, sanitizeHtml } from "./html";
 import type { NormalizedJob } from "./types";
 
 /**
@@ -609,16 +609,6 @@ export function jsearchQueries(searches: FeedSearch[], now: Date, budget = JSEAR
   const start = (Math.floor(now.getTime() / DAY) * budget) % all.length;
   return Array.from({ length: budget }, (_, i) => all[(start + i) % all.length]);
 }
-
-const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-/** JSearch descriptions are plain text with line breaks. */
-const plainToHtml = (t: string) =>
-  t
-    .split(/\n{2,}/)
-    .map((para) => para.trim())
-    .filter(Boolean)
-    .map((para) => `<p>${escapeHtml(para).replace(/\n/g, "<br>")}</p>`)
-    .join("");
 
 export const jsearch: FeedAdapter = {
   id: "jsearch",

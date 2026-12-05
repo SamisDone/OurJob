@@ -1,3 +1,4 @@
+import { siteDomain } from "@/lib/http/domain";
 import { robotsAllows } from "@/lib/http/robots";
 import { slugMatchesCompany } from "@/lib/pipeline/discover";
 import { boardsInHtml, detectAtsFromUrl, type DetectedBoard } from "@/lib/sources/detect";
@@ -12,7 +13,9 @@ import type { AtsType, Posting } from "@/lib/sources/types";
  * 3. else up to 6 probes: slugs from the domain and the name on Greenhouse,
  *    Lever and Ashby, where a board with postings is a candidate;
  * 4. a board the company's own site names is confirmed; a probed one only when
- *    its postings link to or mention the company's domain.
+ *    its postings link to or mention the company's domain;
+ * 5. else a page from step 2 that publishes the company's JobPosting JSON-LD,
+ *    itself or on the job pages it links to, is read as a careers-jsonld board.
  */
 
 export type SiteInput = { name: string; website?: string | null; careersUrl?: string | null };
@@ -35,6 +38,8 @@ export type SiteDeps = {
   probeBoard(board: DetectedBoard): Promise<Posting[] | null>;
   /** At most this many board probes (6). */
   maxProbes?: number;
+  /** Step 5: whether a fetched page publishes the company's postings, and how many roles it has. */
+  checkCareersPage?(page: { url: string; body: string }, companyName: string): Promise<{ openRoles: number } | null>;
 };
 
 const PROBE_ATS: AtsType[] = ["greenhouse", "lever", "ashby"];
@@ -49,15 +54,7 @@ const httpUrl = (raw: string | null | undefined): URL | null => {
   }
 };
 
-/** "www.acme.co.uk" to "acme.co.uk", "careers.acme.com" to "acme.com": the part a posting would mention. */
-export function siteDomain(host: string): string {
-  const labels = host
-    .toLowerCase()
-    .replace(/^www\./, "")
-    .split(".");
-  const twoPartSuffix = labels.length >= 3 && /^(co|com|org|net|ac|gov)$/.test(labels[labels.length - 2]);
-  return labels.slice(twoPartSuffix ? -3 : -2).join(".");
-}
+export { siteDomain };
 
 /** Slugs a company plausibly uses on an ATS, most likely first: "acmelabs" from acmelabs.io, then "acmelabs" and "acme-labs" from Acme Labs. */
 export function probeSlugs(name: string, domain: string | null): string[] {
@@ -122,12 +119,14 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
     addPage(new URL("/jobs", website.origin));
   }
   const robots = new Map<string, string>();
+  const read: { url: string; body: string }[] = [];
   for (const page of pages) {
     if (!robots.has(page.origin))
       robots.set(page.origin, (await deps.fetchPage(new URL("/robots.txt", page.origin).toString()))?.body ?? "");
     if (!robotsAllows(robots.get(page.origin)!, page.pathname + page.search)) continue;
     const res = await deps.fetchPage(page.toString());
     if (!res) continue;
+    read.push(res);
     const redirected = detectAtsFromUrl(res.url);
     const redirectedRoles = redirected ? await roles(redirected) : null;
     if (redirected && redirectedRoles !== null)
@@ -149,9 +148,9 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
   const maxProbes = deps.maxProbes ?? 6;
   let probes = 0;
   let candidate: SiteBoard | null = null;
-  for (const slug of probeSlugs(input.name, domain).slice(0, 2))
+  probing: for (const slug of probeSlugs(input.name, domain).slice(0, 2))
     for (const ats of PROBE_ATS) {
-      if (probes++ >= maxProbes) return candidate;
+      if (probes++ >= maxProbes) break probing;
       const board = { ats, slug };
       const postings = await deps.probeBoard(board);
       if (!postings?.length) continue;
@@ -166,6 +165,20 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
       };
       if (confirmed) return hit;
       candidate ??= hit;
+    }
+
+  // 5. The company's own careers page with JobPosting data beats a board only named like it.
+  if (deps.checkCareersPage)
+    for (const res of read) {
+      const found = await deps.checkCareersPage(res, input.name);
+      if (found)
+        return {
+          board: { ats: "careers-jsonld", slug: res.url },
+          via: "page",
+          verified: true,
+          evidence: res.url,
+          openRoles: found.openRoles,
+        };
     }
   return candidate;
 }

@@ -106,6 +106,7 @@ export const ATS_NAME: Record<AtsType, string> = {
   workable: "Workable",
   smartrecruiters: "SmartRecruiters",
   recruitee: "Recruitee",
+  "careers-jsonld": "Careers page",
 };
 
 /** The board's public page, for a person to check it is the company's. */
@@ -124,5 +125,7 @@ export function boardPageUrl({ ats, slug }: DetectedBoard): string {
       return `https://jobs.smartrecruiters.com/${s}`;
     case "recruitee":
       return `https://${s}.recruitee.com`;
+    case "careers-jsonld":
+      return slug;
   }
 }

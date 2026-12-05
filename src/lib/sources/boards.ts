@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { EmploymentType, Salary, Workplace } from "@/lib/jobs/types";
 import { PER_YEAR } from "@/lib/pipeline/salary";
+import { careersJsonld } from "./careers-jsonld";
 import type { AtsType, BoardAdapter, Posting } from "./types";
 
 /**
@@ -418,6 +419,7 @@ export const ADAPTERS: Record<AtsType, BoardAdapter> = {
   workable,
   smartrecruiters,
   recruitee,
+  "careers-jsonld": careersJsonld,
 };
 
 /** "Remote, Canada; Remote, United States" to its two locations; "Remote (United States | Canada)" stays one. */

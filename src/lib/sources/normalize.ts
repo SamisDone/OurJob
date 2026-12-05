@@ -27,6 +27,7 @@ export function normalizePosting(p: Posting, adapter: BoardAdapter, board: Board
     employmentType: p.employmentType,
     salary: p.salary ?? parseSalaryText(descriptionText),
     postedAt: p.postedAt,
-    postedAtSource: p.postedAt ? "source_field" : "unknown",
+    postedAtSource: p.postedAt ? (p.postedAtSource ?? "source_field") : "unknown",
+    closesAt: p.closesAt,
   };
 }
