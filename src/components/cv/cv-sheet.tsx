@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { CvBullet, CvDocument, CvProjectEntry, CvRoleEntry, Segment } from "@/lib/cv/document";
+import { pageLayout } from "@/lib/cv/pages";
 import { cn } from "@/lib/utils";
 import "./cv-sheet.css";
 
@@ -94,12 +95,10 @@ export function CvSheet({
     // Measure the content, not the sheet: the sheet's min-height depends on
     // the page count, so measuring it would never shrink back to 1 page.
     const measure = () => {
-      const width = sheet.clientWidth;
-      const pageH = (width * 11) / 8.5;
-      const verticalMargins = (width / 612) * 21.6 * 2;
-      const used = content.offsetHeight + verticalMargins;
-      setPageHeight(pageH);
-      setPages(Math.max(1, Math.ceil(used / pageH - 0.002)));
+      const layout = pageLayout(sheet.clientWidth, content.offsetHeight);
+      if (!layout) return;
+      setPageHeight(layout.pageHeight);
+      setPages(layout.pages);
     };
     measure();
     const ro = new ResizeObserver(measure);
