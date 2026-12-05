@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader, Schibsted_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 
 // Geist Sans for everything in the app.
@@ -8,11 +8,28 @@ export const geistSans = Geist({
   variable: "--font-geist-sans",
 });
 
-// Geist Mono only for numbers (scores, pay, dates, times) and the LaTeX source.
+// Geist Mono only for the LaTeX source and keyboard keys.
 export const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-geist-mono",
+});
+
+// Proposed look (style tile only until approved): Schibsted Grotesk for UI text,
+// Newsreader for headings and the score. Not preloaded while only /design uses them.
+export const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-schibsted",
+  preload: false,
+});
+
+export const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  axes: ["opsz"],
+  variable: "--font-newsreader",
+  preload: false,
 });
 
 // Latin Modern Roman, the same design as the Computer Modern his LaTeX CV
@@ -36,4 +53,11 @@ export const lmCaps = localFont({
   preload: false,
 });
 
-export const fontVariables = [geistSans.variable, geistMono.variable, lmRoman.variable, lmCaps.variable].join(" ");
+export const fontVariables = [
+  geistSans.variable,
+  geistMono.variable,
+  schibsted.variable,
+  newsreader.variable,
+  lmRoman.variable,
+  lmCaps.variable,
+].join(" ");

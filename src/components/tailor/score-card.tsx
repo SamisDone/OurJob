@@ -32,7 +32,7 @@ export function ScoreCard({
       <div className="space-y-6">
         <div className="space-y-2">
           <div className="flex items-end gap-3">
-            <span className="text-5xl leading-none font-semibold tracking-tight">{score}</span>
+            <span className="font-heading text-5xl leading-none font-semibold tracking-tight">{score}</span>
             <span className="pb-1 text-muted-foreground">out of 100</span>
             {score > master && (
               <Badge variant="success" className="mb-1.5">

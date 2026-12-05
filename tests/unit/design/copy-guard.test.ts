@@ -47,6 +47,6 @@ describe("copy and look guard (DESIGN.md 9 and 10)", () => {
 
   it("loads Geist Sans and Geist Mono through next/font", () => {
     const fonts = readFileSync("src/app/fonts.ts", "utf8");
-    expect(fonts).toMatch(/import\s*\{\s*Geist,\s*Geist_Mono\s*\}\s*from\s*["']next\/font\/google["']/);
+    expect(fonts).toMatch(/import\s*\{\s*Geist,\s*Geist_Mono[^}]*\}\s*from\s*["']next\/font\/google["']/);
   });
 });
