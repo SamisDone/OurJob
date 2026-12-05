@@ -68,7 +68,13 @@ export function JobSheet({
               </Link>
             </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            {/* Focusable, so keys can scroll it when nothing inside takes focus (WCAG 2.1.1). */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Job details"
+              className="flex-1 overflow-y-auto p-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
               <dl className="grid gap-5 text-base">
                 <Fact label="Match">
                   <MatchBadge fit={job.fit} />
