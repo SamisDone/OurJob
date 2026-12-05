@@ -114,6 +114,7 @@ The search runs every day at 00:30 UTC as the workflow `.github/workflows/daily-
 
 1. Open the _Actions_ tab and enable workflows: GitHub turns off scheduled workflows in new forks.
 2. In _Settings > Secrets and variables > Actions_, add the secrets `DATABASE_URL` (the Neon pooled string) and `KEYS_SECRET` (the same value as in Vercel). If you set `OPEN_SIGN_IN`, add it as a repository **variable** too.
+   Optional: for Google for Jobs listings through JSearch, subscribe to the free Basic plan of [JSearch on RapidAPI](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) and add the secrets `JSEARCH_API_KEY` (your RapidAPI key) and `JSEARCH_HOST` (`jsearch.p.rapidapi.com`). The search uses 5 of its 200 monthly requests a day.
 3. Run it once by hand: _Actions > Daily jobs > Run workflow_. A run takes several minutes; the workflow stops one at 30. Jobs appear on Today for every person with a confirmed profile, and are scored by the model for those who have added a Gemini key.
 
 To change the time, edit the `cron` line in the workflow (it is in UTC).

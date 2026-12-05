@@ -22,7 +22,7 @@ import { draftSearchPreferences } from "@/lib/profile/build";
 import { searchPreferencesSchema, type MasterProfile, type SearchPreferences } from "@/lib/profile/schema";
 import type { Db } from "@/lib/profile/store";
 import { ADAPTERS } from "@/lib/sources/boards";
-import { FEEDS, type FeedContext, type FeedId } from "@/lib/sources/feeds";
+import { FEEDS, type FeedContext, type FeedId, type FeedSearch } from "@/lib/sources/feeds";
 import { normalizePosting } from "@/lib/sources/normalize";
 import type { AtsType, NormalizedJob } from "@/lib/sources/types";
 import { dedupeJobs, normalizeCompanyName, normalizeTitle } from "./dedupe";
@@ -83,6 +83,8 @@ export type RunOptions = {
    * signups, so it is left out when sign-in is open, and its stored jobs close.
    */
   skipFeeds?: FeedId[];
+  /** Keys for tier 3 sources (JSEARCH_API_KEY and JSEARCH_HOST); without one the source is skipped. */
+  feedKeys?: FeedContext["keys"];
   /** Scoring starts no new person after this many ms from the start (the workflow has a time limit). */
   scoreUntilMs?: number;
 };
@@ -146,9 +148,17 @@ export async function runDailyPipeline(
     /* 2. Fetch: one queue per ATS host, hosts in parallel; the polite client spaces requests 1 s apart per host. */
     // Tier 2 boards run alongside: their hosts are different, and each is called once or a few times.
     const countries = [...new Set(seekers.map((s) => s.prefs.country).filter((c): c is string => !!c))];
+    // Searched sources (tier 3) look for each person's first three titles where they live.
+    const searches: FeedSearch[] = seekers.flatMap((s) =>
+      s.prefs.targetTitles.slice(0, 3).map((title) => ({ title, country: s.prefs.country })),
+    );
+    const feedCtx: FeedContext = { http: deps.http, countries, now: started, searches, keys: opts.feedKeys };
     const [fetched, feeds, rates] = await Promise.all([
       fetchAll(companies, deps.http, started),
-      fetchFeeds(feedIds, { http: deps.http, countries, now: started }),
+      fetchFeeds(
+        feedIds.filter((id) => FEEDS[id].enabled?.(feedCtx) ?? true),
+        feedCtx,
+      ),
       // The day's exchange rates for pay in other currencies; without them that pay stays unknown in dollars.
       fetchUsdRates(deps.http).catch((e: unknown) => {
         errors.push({ source: "fx", message: e instanceof Error ? e.message : String(e) });

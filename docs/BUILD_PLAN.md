@@ -47,7 +47,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 - Polite HTTP client (rate limit per host, retries, UA, cache).
 - Tier 1 adapters: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, each with a saved real fixture and tests.
 - Tier 2 adapters: Remotive, Himalayas, RemoteOK, Jobicy, Arbeitnow, We Work Remotely RSS, HN "Who is hiring?" (P6). Read and follow each one's terms; record them in `DECISIONS.md`.
-- Tier 3 adapters: Adzuna, JSearch (only active with keys).
+- Tier 3 adapters: Adzuna, JSearch (only active with keys). JSearch built; Adzuna left out (DECISIONS.md, 2026-12-05).
 - ATS detection and apply-link resolution to tier 1.
 - Normalization, sanitizing, dedupe with tier preference, dates and the 7-day rule, eligibility rules, salary parse and FX, staffing agency flag.
 - Prefilter, P4 batch scoring with budget, feed ranking.

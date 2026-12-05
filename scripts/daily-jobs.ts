@@ -136,6 +136,10 @@ async function main() {
         runId,
         // Remotive's terms forbid using its jobs to attract signups (docs/JOB_SOURCES.md section 4).
         skipFeeds: /^(1|true|yes|on)$/i.test(process.env.OPEN_SIGN_IN?.trim() ?? "") ? ["remotive"] : undefined,
+        feedKeys:
+          process.env.JSEARCH_API_KEY && process.env.JSEARCH_HOST
+            ? { jsearch: { apiKey: process.env.JSEARCH_API_KEY.trim(), host: process.env.JSEARCH_HOST.trim() } }
+            : undefined,
         // The workflow stops at 30 minutes; fetching takes 2 to 3.
         scoreUntilMs: 20 * 60_000,
       },

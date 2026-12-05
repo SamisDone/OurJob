@@ -41,6 +41,9 @@ jobs:
           # Decrypts each person's own Gemini key; the deployment's key is not used here.
           KEYS_SECRET: ${{ secrets.KEYS_SECRET }}
           OPEN_SIGN_IN: ${{ vars.OPEN_SIGN_IN }}
+          # Google for Jobs through RapidAPI (tier 3); skipped when the secrets are not set.
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+          JSEARCH_HOST: ${{ secrets.JSEARCH_HOST }}
           LLM_MODEL: gemini-3.5-flash-lite
           LLM_DAILY_CALL_BUDGET: "40"
           PIPELINE_RUN_ID: ${{ inputs.run_id }}

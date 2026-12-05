@@ -267,10 +267,10 @@ LLM_THOROUGH_MODEL=gemini-3.8-flash
 LLM_DAILY_CALL_BUDGET=40
 
 # Sources (tier 3 optional)
-ADZUNA_APP_ID=
+ADZUNA_APP_ID=                  # not used yet (DECISIONS.md, 2026-12-05)
 ADZUNA_APP_KEY=
-JSEARCH_API_KEY=
-JSEARCH_HOST=                   # rapidapi host or openwebninja base url
+JSEARCH_API_KEY=                # RapidAPI key, JSearch Basic plan (free, 200 requests a month)
+JSEARCH_HOST=                   # jsearch.p.rapidapi.com
 GITHUB_TOKEN=                   # optional, raises GitHub API limits for ingestion
 
 # Pipeline
@@ -298,7 +298,7 @@ Gemini's free tier must not receive personal information, and apps used in the E
 | LLM calls, tailoring | 2 per tailoring, about 10 to 20 a day | same quota |
 | Tier 1 requests | up to about 450 | No key; be polite |
 | Remotive | 1 run | Max 4 a day per their terms |
-| Adzuna | 20 calls | About 1,000 a month |
+| Adzuna | Not used | Free tier is for evaluation; no Bangladesh |
 | JSearch | 5 calls | 200 a month, hard limit |
 | GitHub Actions | 1 run, a few minutes | Free for public repos (verify) |
 

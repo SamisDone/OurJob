@@ -1,0 +1,103 @@
+{
+  "status": "OK",
+  "request_id": "aa5cecfc-1ad9-40cc-ab14-d0de138e4a7e",
+  "parameters": {
+    "query": "software engineer remote",
+    "num_pages": 1,
+    "date_posted": "week",
+    "work_from_home": true,
+    "country": "us",
+    "language": "en"
+  },
+  "data": {
+    "jobs": [
+      {
+        "job_id": "Z2JlendRZGxoRnV6ZGNSREFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVUpFY0ZnMFVEaHZTemhzWVRGZmFXNVdMVGd4VFdodGRXRnlVVWhRZDFWbVFteEhNMUZXU2tGNlduSlVWM3BWU0hnM1dqTTFjVlUyTURsTk1XY3pNWGxOTnpSMGMyZHVZMEZJU3pCUVNYTnJTRmsyTkRsMlMzWllWSEZIYmxWSFlsUmFlWHBKYVZCMFJWUkpjVmhVYmtGQlNYRnFXV3hmTW1KZlR6WnNXVUUzVGprNFFtSVNGelpEYTFWaE9VZzBRbU4yVFdoaVNWQXRVREpSY1VGekdpSkJTRTR3UlRkSVV6bExZV0o0YW1odmFqUXdkRlowTm1zdE1rbDJPRTFpY0ZCUjowNDk4OWM1NQ",
+        "job_title": "[Remote] Remote Software Engineer",
+        "employer_name": "Turing",
+        "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKT96sNKyv_W1QhIbwo1ZltdloxS_JggybGlDg&s=0",
+        "employer_website": null,
+        "job_publisher": "Jobright",
+        "job_employment_type": null,
+        "job_employment_types": [],
+        "job_apply_link": "https://jobright.ai/jobs/info/6b0fd8802359c0f0a54e7614",
+        "job_apply_is_direct": false,
+        "apply_options": [
+          {
+            "apply_link": "https://jobright.ai/jobs/info/6b0fd8802359c0f0a54e7614",
+            "is_direct": false,
+            "publisher": "Jobright"
+          }
+        ],
+        "job_description": "Note: The job is a remote job and is open to candidates in USA. Turing is hiring a Software Engineering evaluator to create datasets for training, benchmarking, and advancing large language models. The role involves curating and correcting code, evaluating AI-generated code, and collaborating with researchers and cross-functional teams to improve AI-driven coding solutions.\n\nResponsibilities\n• As a Software Engineering evaluator, you will create cutting-edge datasets for training, benchmarking, and advancing large language models, collaborating closely with researchers\n• This includes curating code examples, providing precise solutions, and making corrections in Python, JavaScript (including ReactJS), C/C++, Java, Rust, and Go; evaluating and refining AI-generated code for efficiency, scalability, and reliability; and working with cross-functional teams to enhance enterprise-level AI-driven coding solutions\n• Working on AI model training initiatives by curating code examples, building solutions, and correcting code in Python, JavaScript (including ReactJS), C/C++, Java, Rust, and Go\n• Evaluate and refine AI-generated code to ensure that it is efficient, scalable, and reliable\n• Collaborate with cross-functional teams to enhance AI-driven coding solutions against industry performance benchmarks\n• Build agents that can verify the quality of the code and identify error patterns\n• Hypothesize on steps in the software engineering cycle (prototyping, architecture design, API design, production implementation, launch, experiments, monitoring, operational maintenance) and evaluate model capabilities on them\n• Design verification mechanisms that can automatically verify a solution to a software engineering task\n\nSkills\n• 3+ years of software engineering experience\n• Strong expertise in building full-stack applications and deploying scalable, production-grade software using modern languages and tools\n• Deep understanding of software architecture, design, development, debugging, and code quality/review assessment\n• Excellent oral and written communication skills for clear, structured evaluation rationales\n\nBenefits\n• Flexible engagement, minimum 10 hrs/week, up to 40 hrs/week (partial PST overlap required).\n\nCompany Overview\n• Turing advances frontier AI and builds real-world systems for Fortune 500 companies, governments, and the world’s leading AI labs. It was founded in 2018, and is headquartered in San Francisco, California, USA, with a workforce of 1001-5000 employees. Its website is https://www.turing.com.\n\nCompany H1B Sponsorship\n• Turing has a track record of offering H1B sponsorships, with 22 in 2026, 13 in 2025, 7 in 2024, 7 in 2023, 16 in 2022, 6 in 2021. Please note that this does not guarantee sponsorship for this specific role.",
+        "job_is_remote": false,
+        "job_posted_at": null,
+        "job_posted_at_timestamp": null,
+        "job_posted_at_datetime_utc": null,
+        "job_location": "Anywhere",
+        "job_city": null,
+        "job_state": null,
+        "job_country": null,
+        "job_latitude": null,
+        "job_longitude": null,
+        "job_benefits": null,
+        "job_benefits_strings": null,
+        "job_google_link": "https://www.google.com/search?q=jobs&gl=us&hl=en&udm=8#vhid=vt%3D20/docid%3DgbezwQdlhFuzdcRDAAAAAA%3D%3D&vssid=jobs-detail-viewer",
+        "job_salary": null,
+        "job_salary_string": null,
+        "job_min_salary": null,
+        "job_max_salary": null,
+        "job_salary_period": null,
+        "job_highlights": {},
+        "job_onet_soc": null,
+        "job_onet_job_zone": null,
+        "employer_reviews": null,
+        "job_uid": "gbezwQdlhFuzdcRDAAAAAA=="
+      },
+      {
+        "job_id": "eExsTmpKbFcwSUpWY2tBQ0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZak5FVVZvelZEQjVaelJ4Yld0dmVEaHBVR1pKTVhOVlpsWjBUMlpyTUd0RE56Rk1jR1ptVEhacFZqWjVOa2xqV0haWlRHbEhaaTB3VFdkSE0yRklhMlJHTjBzM2JsRmlRVFZZYjBsTE5XVm1aakZGVlZWeGRWaGZTbTVvTjI1VWJWWXljRzk0YlRKTlJGSXpkREJtVTBzek9VeGxRak5wWVhBemRsbGFUVkJ2Y0U5NFRGTVNGelpEYTFWaE9VZzBRbU4yVFdoaVNWQXRVREpSY1VGekdpSkJTRTR3UlRkSU5XMXdjSGx5WVZoYU9XcDNUMHRQWXpCRWFVSmtOVlZtUkRabjo2MDU3OTdhOQ",
+        "job_title": "Software Engineer 5 - TV (Ads)",
+        "employer_name": "Netflix",
+        "employer_logo": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://explore.jobs.netflix.net&size=128",
+        "employer_website": null,
+        "job_publisher": "Netflix Careers",
+        "job_employment_type": null,
+        "job_employment_types": [],
+        "job_apply_link": "https://explore.jobs.netflix.net/careers/job/790319354933-software-engineer-5-tv-ads--remote-united-states?domain=netflix.com&microsite=netflix.com",
+        "job_apply_is_direct": false,
+        "apply_options": [
+          {
+            "apply_link": "https://explore.jobs.netflix.net/careers/job/790319354933-software-engineer-5-tv-ads--remote-united-states?domain=netflix.com&microsite=netflix.com",
+            "is_direct": false,
+            "publisher": "Netflix Careers"
+          }
+        ],
+        "job_description": "Netflix is one of the world’s leading entertainment services offering TV series, films, games and live programming across a wide variety of genres and languages. Members can play, pause and resume watching as much as they want, anytime, anywhere, and can change their plans at any time.\n\nOur TV teams span product innovation and the architecture and capabilities powering product features. Within this team, we are looking to hire an experienced engineer to support our Ads work.\n\nAds engineers are responsible for developing and delivering the platform for innovative ad experiences to unlock significant revenue growth. A key initiative is a flexible framework that enables customizable, engaging creative formats, which involves evolving our underlying architecture. We also support server-side ad delivery in streaming content, which today inserts targeted messages into video and will expand to support additional interactive and video formats.\n\nWho You Are:\n\n* Experience designing, building, and shipping consumer-facing software.\n* Experience leading projects and communicating with multiple cross-functional partners.\n* Strong project management skills.\n* Able to design, architect, debug, test, and create well-documented code.\n* Able to identify and componentize common abstractions with an eye for performance and stability of large-scale systems.\n* Proficient in JavaScript/TypeScript.\n* You strive to elevate the knowledge and skills of yourself and others in a way that fosters an inclusive, collaborative environment.\n\nWhat Sets You Apart:\n\n* You’re passionate about writing elegantly designed, maintainable, performant software.\n* You enjoy pushing the boundaries of what technology can do and exploring uncharted waters.\n* You love to empower other engineers and strive to find ways to accelerate innovation (Core).\n* You are curious about how members use our application and eager to build product features that entertain the world (Product).\n* Colleagues appreciate the unique perspectives and balanced views you bring to collaborations.\n* You value the perspective of others when identifying solutions.\n* You know there is rarely one ‘right’ solution, and you make thoughtful trade-offs.\n* You understand that our goal is to solve problems, and a language, framework, or library is a means to an end.\n* You have a strong sense of independence, bias towards action, and inclination for collaboration.\n\nGenerally, our compensation structure consists solely of an annual salary; we do not have bonuses. You choose each year how much of your compensation you want in salary versus stock options. To determine your personal top of market compensation, we rely on market indicators and consider your specific job family, background, skills, and experience to determine your compensation in the market range. The range for this role is $388,000.00 - $558,000.00. This compensation range will vary based on location.\n\nAt Netflix, we believe inclusion unlocks our ability to innovate and be creative. We strive to provide an inclusive, meaningful interview experience for all candidates. To request an accommodation or adjustment for a disability or any other reason during the hiring process, please contact your recruiting partner.\n\nWe are an equal opportunity employer and celebrate diversity, recognizing that it builds stronger teams. We approach diversity and inclusion seriously and thoughtfully. We do not discriminate on the basis of race, religion, color, ancestry, national origin, caste, sex, sexual orientation, gender, gender identity or expression, age, disability, medical condition, pregnancy, genetic makeup, marital status, or military service.\n\nJob is open for no less than 7 days and will be removed when the position is filled.",
+        "job_is_remote": false,
+        "job_posted_at": null,
+        "job_posted_at_timestamp": null,
+        "job_posted_at_datetime_utc": null,
+        "job_location": "Anywhere",
+        "job_city": null,
+        "job_state": null,
+        "job_country": null,
+        "job_latitude": null,
+        "job_longitude": null,
+        "job_benefits": null,
+        "job_benefits_strings": null,
+        "job_google_link": "https://www.google.com/search?q=jobs&gl=us&hl=en&udm=8#vhid=vt%3D20/docid%3DxLlNjJlW0IJVckACAAAAAA%3D%3D&vssid=jobs-detail-viewer",
+        "job_salary": null,
+        "job_salary_string": null,
+        "job_min_salary": null,
+        "job_max_salary": null,
+        "job_salary_period": null,
+        "job_highlights": {},
+        "job_onet_soc": null,
+        "job_onet_job_zone": null,
+        "employer_reviews": null,
+        "job_uid": "xLlNjJlW0IJVckACAAAAAA=="
+      }
+    ],
+    "cursor": "CURSOR"
+  }
+}

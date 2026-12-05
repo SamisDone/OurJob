@@ -4,8 +4,9 @@ import type { Salary } from "@/lib/jobs/types";
 import { canonicalUrl } from "@/lib/pipeline/dedupe";
 import { locate } from "@/lib/pipeline/location";
 import { parseSalaryText } from "@/lib/pipeline/salary";
-import { employmentType } from "./boards";
+import { employmentType, remotePhraseInTitle } from "./boards";
 import { DOMParser } from "linkedom";
+import { detectAtsFromUrl } from "./detect";
 import { decodeEntities, htmlToText, sanitizeHtml } from "./html";
 import type { NormalizedJob } from "./types";
 
@@ -19,18 +20,28 @@ import type { NormalizedJob } from "./types";
  * a run).
  */
 
-export type FeedId = "himalayas" | "remotive" | "jobicy" | "remoteok" | "arbeitnow" | "weworkremotely" | "hackernews";
+export type FeedId =
+  "himalayas" | "remotive" | "jobicy" | "remoteok" | "arbeitnow" | "weworkremotely" | "hackernews" | "jsearch";
+
+/** One search for a tier 3 aggregator: a title people want, in a country one of them lives in. */
+export type FeedSearch = { title: string; country?: string };
 
 export type FeedContext = {
   http: PoliteClient;
   /** ISO countries of the people the run is for; Himalayas searches jobs open in each. */
   countries: string[];
   now: Date;
+  /** Titles and countries of the people the run is for, for sources searched by query (tier 3). */
+  searches?: FeedSearch[];
+  /** Keys for tier 3 sources; a source without its key is skipped. */
+  keys?: { jsearch?: { apiKey: string; host: string } };
 };
 
 export type FeedAdapter = {
   id: FeedId;
-  tier: 2;
+  tier: 2 | 3;
+  /** False when the source cannot run (no key). */
+  enabled?(ctx: FeedContext): boolean;
   /** Board name for the source line and attribution. */
   label: string;
   fetch(ctx: FeedContext): Promise<NormalizedJob[]>;
@@ -562,6 +573,128 @@ export const hackernews: FeedAdapter = {
   },
 };
 
+/* JSearch (tier 3, docs/JOB_SOURCES.md section 5): Google for Jobs through RapidAPI, 200 requests a month
+   on the free plan, so at most 5 a run. `/search` was retired; `/search-v2` (checked 2026-12-05) answers 10
+   jobs a request with no post date, pay or country fields, and `job_is_remote` false even on remote jobs.
+   `date_posted=week` keeps it to the last 7 days; `country` is where the person lives, which turns up jobs
+   open to Asia that the default (us) never shows. The post date is when we first saw the job. */
+const jsearchJob = z.object({
+  job_id: z.string(),
+  job_uid: z.string().nullish(),
+  job_title: z.string(),
+  employer_name: z.string(),
+  job_publisher: z.string().nullish(),
+  job_employment_type: z.string().nullish(),
+  job_apply_link: z.string(),
+  apply_options: z
+    .array(z.object({ apply_link: z.string(), publisher: z.string().nullish(), is_direct: z.boolean().nullish() }))
+    .nullish(),
+  job_description: z.string().nullish(),
+  job_location: z.string().nullish(),
+  job_posted_at_datetime_utc: z.string().nullish(),
+  job_salary_string: z.string().nullish(),
+});
+export const JSEARCH_CALLS_PER_RUN = 5;
+
+/** The searches for today: every (title, country) pair in turn, a different slice each day when there are more than fit. */
+export function jsearchQueries(searches: FeedSearch[], now: Date, budget = JSEARCH_CALLS_PER_RUN): FeedSearch[] {
+  const seen = new Set<string>();
+  const all = searches.filter((q) => {
+    const key = `${q.title.toLowerCase().trim()}|${q.country?.toLowerCase() ?? ""}`;
+    if (!q.title.trim() || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (all.length <= budget) return all;
+  const start = (Math.floor(now.getTime() / DAY) * budget) % all.length;
+  return Array.from({ length: budget }, (_, i) => all[(start + i) % all.length]);
+}
+
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** JSearch descriptions are plain text with line breaks. */
+const plainToHtml = (t: string) =>
+  t
+    .split(/\n{2,}/)
+    .map((para) => para.trim())
+    .filter(Boolean)
+    .map((para) => `<p>${escapeHtml(para).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
+export const jsearch: FeedAdapter = {
+  id: "jsearch",
+  tier: 3,
+  label: "Google for Jobs (JSearch)",
+  enabled: (ctx) => !!ctx.keys?.jsearch?.apiKey && !!ctx.keys.jsearch.host,
+  async fetch(ctx) {
+    const key = ctx.keys?.jsearch;
+    if (!key) return [];
+    const out: NormalizedJob[] = [];
+    const seen = new Set<string>();
+    for (const q of jsearchQueries(ctx.searches ?? [], ctx.now)) {
+      const url = new URL(`https://${key.host}/search-v2`);
+      url.searchParams.set("query", `${q.title} remote`);
+      url.searchParams.set("date_posted", "week");
+      url.searchParams.set("work_from_home", "true");
+      if (q.country) url.searchParams.set("country", q.country.toLowerCase());
+      const res = await ctx.http.getJson<{ data?: { jobs?: unknown[] } }>(url.toString(), {
+        "x-rapidapi-key": key.apiKey,
+        "x-rapidapi-host": key.host,
+      });
+      for (const raw of res?.data?.jobs ?? []) {
+        const p = jsearchJob.safeParse(raw);
+        if (!p.success) continue;
+        const j = p.data;
+        const id = j.job_uid || j.job_id;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        // The company's own board when one of the apply options is on it, so apply-link resolution finds the board.
+        const options = j.apply_options ?? [];
+        const apply =
+          options.find((o) => detectAtsFromUrl(o.apply_link))?.apply_link ??
+          options.find((o) => o.is_direct)?.apply_link ??
+          j.job_apply_link;
+        // "Bangladesh (+128 others)" names one country of many: the scope is left to the description.
+        const place = (j.job_location ?? "").trim();
+        const many = /\(\+\d+ others?\)/i.test(place);
+        // "Anywhere" is Google's word for anywhere in the searched country, usually the US: unknown, not worldwide.
+        const anywhere = /^anywhere$/i.test(place);
+        const named = place && !many && !anywhere ? place : "";
+        // A title such as "Engineer - Mobile iOS (Remote Eligible in Bulgaria)" names the scope itself.
+        const inTitle = remotePhraseInTitle(j.job_title);
+        const { workplace, remoteScope } = locate([inTitle ?? (named ? `Remote, ${named}` : "Remote")], {
+          workplace: "remote",
+        });
+        const posted = j.job_posted_at_datetime_utc ? new Date(j.job_posted_at_datetime_utc) : undefined;
+        const descriptionHtml = sanitizeHtml(plainToHtml(j.job_description ?? ""));
+        out.push({
+          source: "jsearch",
+          tier: 3,
+          sourceJobId: id,
+          companyName: j.employer_name.trim(),
+          title: j.job_title.trim(),
+          descriptionHtml,
+          descriptionText: htmlToText(descriptionHtml),
+          applyUrl: apply,
+          canonicalUrl: canonicalUrl(apply),
+          locationRaw: inTitle
+            ? inTitle
+            : place && !anywhere
+              ? `Remote (${place.replace(/\s+/g, " ").replace(/\s*\(\+(\d+) others?\)/i, " and $1 other places")})`
+              : "Remote",
+          workplace,
+          remoteScope,
+          employmentType: employmentType(j.job_employment_type),
+          salary: j.job_salary_string ? parseSalaryText(j.job_salary_string) : undefined,
+          postedAt: posted && !Number.isNaN(posted.getTime()) ? posted : undefined,
+          postedAtSource: "source_field",
+          attribution: { label: j.job_publisher ? `${j.job_publisher} via JSearch` : "JSearch", url: j.job_apply_link },
+        });
+      }
+    }
+    return out;
+  },
+};
+
 export const FEEDS: Record<FeedId, FeedAdapter> = {
   himalayas,
   remotive,
@@ -570,4 +703,5 @@ export const FEEDS: Record<FeedId, FeedAdapter> = {
   arbeitnow,
   weworkremotely,
   hackernews,
+  jsearch,
 };

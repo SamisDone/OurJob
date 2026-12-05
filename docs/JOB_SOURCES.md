@@ -80,10 +80,10 @@ Off unless the env key is set. Use small daily query budgets so the free quota l
 
 | Source | Endpoint | Free tier (as reported Oct 2026, verify) | Budget per daily run |
 |---|---|---|---|
-| Adzuna | `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}?app_id=&app_key=&what=&max_days_old=7` | About 1,000 calls a month. Covers a fixed set of countries; check whether his country is included. | 20 calls |
-| JSearch (OpenWeb Ninja or RapidAPI) | `GET /search?query=...&date_posted=week&remote_jobs_only=true` (verify params) | 200 requests a month, hard limit, no card. Pulls from Google for Jobs (includes LinkedIn, Indeed and company sites). | 5 calls |
+| Adzuna | `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}?app_id=&app_key=&what=&max_days_old=7` | No numbers published; "the free tier is intended for evaluating the API". No Bangladesh. | Not used (DECISIONS.md, 2026-12-05) |
+| JSearch (RapidAPI) | `GET https://jsearch.p.rapidapi.com/search-v2?query=&date_posted=week&work_from_home=true&country=` with headers `x-rapidapi-key` and `x-rapidapi-host` | 200 requests a month on the Basic plan, no card (the response headers count down). Google for Jobs (LinkedIn, job boards, company sites). | 5 calls |
 
-Queries are built from the search profile: each target title combined with "remote", plus the top 3 skills.
+JSearch queries come from the search profile: each person's first three target titles plus "remote", in the country they live in, five a run, a different slice each day when there are more (`jsearchQueries`). `/search` was retired; `/search-v2` has no post date, pay or country fields, so jobs are dated by first sight. Built in `src/lib/sources/feeds.ts` (`jsearch`), on when `JSEARCH_API_KEY` and `JSEARCH_HOST` are set.
 
 ## 6. Company discovery (finding lesser-known companies)
 
