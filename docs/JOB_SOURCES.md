@@ -167,7 +167,8 @@ Agencies often repost the same role many times. Flag a company as a staffing age
 
 - Prefer structured fields (Ashby compensation, JSON-LD `baseSalary`, board salary fields).
 - Otherwise parse from description text with a tested parser (ranges like "$120k to $150k", "USD 6,000/month", "€70.000"). Never let the LLM invent salary; it may only extract numbers that appear in the text, and the parser checks that the numbers exist in the source text.
-- Convert to approximate annual USD with daily exchange rates from a free ECB-based rates API (for example frankfurter.app, verify it is still free) cached for 24 hours. Label the converted figure "approx." in the UI.
+- Convert to approximate annual USD with daily exchange rates from a free ECB-based rates API, fetched once per daily run (so at most once a day). Label the converted figure "approx." in the UI. Verified 2026-12-05: `GET https://api.frankfurter.dev/v1/latest?base=USD`, free, no key; `rates` are units of each currency per 1 USD, dated the last ECB working day (fixture `tests/fixtures/fx/frankfurter-latest-usd.json`); `api.frankfurter.app` now redirects there. A currency the rates do not list, or a day the rates cannot be fetched, leaves that pay unknown in dollars.
+- Text parser currencies (written before the number): USD (`$`, `US$`, `USD`), EUR (`€`, `EUR`), GBP (`£`, `GBP`), CAD (`CA$`, `C$`), AUD (`A$`, `AU$`), NZD, HKD, SGD (`S$`), CHF, SEK, NOK, DKK, PLN. Thousands with a comma or a dot ("€70.000"). Indian lakh grouping ("₹12,00,000") and amounts with the currency only after them stay unknown for now.
 
 ## 13. Etiquette and failure handling
 

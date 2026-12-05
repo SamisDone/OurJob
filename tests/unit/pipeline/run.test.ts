@@ -44,6 +44,8 @@ const resetBoards = () => {
     "himalayas.app/jobs/api/search": { jobs: [] },
     "remotive.com/api/remote-jobs": { jobs: [] },
     "jobicy.com/api/jobs": { jobs: [] },
+    // The day's exchange rates (a real Frankfurter answer); a missing one would show as an "fx" run error.
+    "api.frankfurter.dev/v1/latest": read("tests/fixtures/fx/frankfurter-latest-usd.json"),
   };
 };
 
@@ -222,13 +224,18 @@ describe("daily run (PGlite, real migrations, real board fixtures, fake model)",
     });
     // The Remotive copy of Linear's own posting is the same job: the company's version is kept.
     boards["remotive.com/api/remote-jobs"] = {
-      jobs: [remotiveJob(1, "Backend Engineer", "Linear"), remotiveJob(2, "Senior Backend Developer", "Acme Remote")],
+      jobs: [
+        remotiveJob(1, "Backend Engineer", "Linear"),
+        { ...remotiveJob(2, "Senior Backend Developer", "Acme Remote"), salary: "€70.000 - €90.000" },
+      ],
     };
     boards["himalayas.app/jobs/api/search"] = { jobs: [himJob("platform-engineer", "Platform Engineer", t1)] };
     await run(t1);
 
     const remotiveRows = await db.select().from(schema.jobs).where(eq(schema.jobs.source, "remotive"));
     expect(remotiveRows.map((j) => j.title)).toEqual(["Senior Backend Developer"]);
+    // Pay in euros is stored with its yearly dollar figure at the day's rate (0.92584 EUR to the dollar).
+    expect(remotiveRows[0].salary).toMatchObject({ currency: "EUR", min: 70000, annualUsdMin: 75607 });
     expect(remotiveRows[0].attribution).toEqual({
       label: "Remotive",
       url: "https://remotive.com/remote-jobs/software-development/x-2",

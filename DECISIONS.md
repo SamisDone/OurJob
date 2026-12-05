@@ -573,3 +573,12 @@ Neon's free plan allows 1 GB per project, and past it every write fails, deletes
 - **Demo rows** already delete themselves after 2 days.
 - **Settings, owners only** (`ALLOWED_EMAILS`): "About 12 MB of the 1 GB that Neon's free plan allows", and from 800 MB a warning that says what to do (lower MAX_USERS, delete accounts, or move to a paid plan) while deleting still works. If the size cannot be read, the section says so and the rest of Settings works.
 - A housekeeping failure is recorded as a run error ("partial") and does not fail the run. A dry run deletes nothing.
+
+## 2026-12-05: Pay in other currencies, converted to approximate dollars
+
+Settings promised "Pay in other currencies is converted approximately", but only US dollar ranges were read: "€70.000 - €90.000" showed as not listed (and the dot thousands would have been misread as 70 to 90 an hour), and euro pay from Himalayas or Jobicy had no dollar figure, so ranking by pay and the minimum-pay filter ignored it.
+
+- **Rates:** Frankfurter (`api.frankfurter.dev/v1/latest?base=USD`, ECB reference rates, free, no key; one real request saved as `tests/fixtures/fx/frankfurter-latest-usd.json`). The daily run fetches them once, alongside the job sources, through the polite client, which covers JOB_SOURCES' "cached for 24 hours". If the request fails the run logs an `fx` error and that day's non-dollar pay stays unknown in dollars; it is never guessed.
+- **Where:** `withAnnualUsd` (`src/lib/pipeline/fx.ts`) fills `annualUsdMin`/`annualUsdMax` on every kept job's salary before it is stored (structured board pay and parsed text) and on pay the model quotes from a post (P4, parsed by code). The table already marks any non-dollar or non-yearly figure "approx.".
+- **Parser:** ranges in the currencies listed in JOB_SOURCES section 12, with comma or dot thousands. "CA$120,000 - CA$150,000" is now Canadian dollars instead of unknown (a test changed accordingly).
+- **Not yet:** showing the original currency next to the dollar figure (PRD F5, "Each job shows"). The job sheet and the job detail page share the pay formatter with the other session's job detail work, so this waits until that lands. The staffing-agency switch was checked too: it works (P4 marks the company, Today hides it).

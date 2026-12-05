@@ -106,8 +106,7 @@ describe("salary text", () => {
     expect(parseSalaryText("$45 - $60 an hour")).toMatchObject({ period: "hour", annualUsdMin: 93600 });
   });
 
-  it("leaves other dollars, single numbers and nonsense unknown", () => {
-    expect(parseSalaryText("CA$120,000 - CA$150,000")).toBeUndefined();
+  it("leaves single numbers and nonsense unknown", () => {
     expect(parseSalaryText("We raised $20 million")).toBeUndefined();
     expect(parseSalaryText("Up to $150,000")).toBeUndefined();
     expect(parseSalaryText("between $5 and $10 billion")).toBeUndefined();

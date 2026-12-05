@@ -4,6 +4,7 @@ import * as schema from "@/lib/db/schema";
 import { PoliteHttpError, type PoliteClient } from "@/lib/http/polite";
 import type { PipelineStats, RemoteScope } from "@/lib/jobs/types";
 import type { Eligibility } from "@/lib/jobs/view";
+import { fetchUsdRates, withAnnualUsd, type UsdRates } from "@/lib/pipeline/fx";
 import { housekeep } from "@/lib/pipeline/housekeeping";
 import { cachedGenerate, type CacheStore } from "@/lib/llm/cache";
 import {
@@ -142,9 +143,14 @@ export async function runDailyPipeline(
     /* 2. Fetch: one queue per ATS host, hosts in parallel; the polite client spaces requests 1 s apart per host. */
     // Tier 2 boards run alongside: their hosts are different, and each is called once or a few times.
     const countries = [...new Set(seekers.map((s) => s.prefs.country).filter((c): c is string => !!c))];
-    const [fetched, feeds] = await Promise.all([
+    const [fetched, feeds, rates] = await Promise.all([
       fetchAll(companies, deps.http),
       fetchFeeds(feedIds, { http: deps.http, countries, now: started }),
+      // The day's exchange rates for pay in other currencies; without them that pay stays unknown in dollars.
+      fetchUsdRates(deps.http).catch((e: unknown) => {
+        errors.push({ source: "fx", message: e instanceof Error ? e.message : String(e) });
+        return null;
+      }),
     ]);
     const ok = fetched.filter((f): f is Extract<Fetched, { jobs: NormalizedJob[] }> => "jobs" in f);
     stats.companiesCrawled = ok.length;
@@ -177,6 +183,7 @@ export async function runDailyPipeline(
     stats.jobsFetched = fetched.reduce((n, f) => n + ("jobs" in f ? f.jobs.length : 0), 0) +
       okFeeds.reduce((n, f) => n + f.jobs.length, 0);
     stats.jobsStored = relevant.length;
+    for (const j of relevant) j.salary = withAnnualUsd(j.salary, rates);
     await progress("storing");
     log(`${all.length} jobs after dedupe, ${relevant.length} kept (role, place, last ${FRESH_DAYS} days)`);
 
@@ -321,6 +328,7 @@ export async function runDailyPipeline(
             maxScore: opts.maxScore ?? 60,
             since: new Date(started.getTime() - FRESH_DAYS * DAY),
             now: started,
+            rates,
           });
           stats.llmCalls += r.calls;
           stats.jobsScored += r.scored;
@@ -342,6 +350,7 @@ export async function runDailyPipeline(
           maxScore: opts.maxScore ?? 60,
           since: new Date(started.getTime() - FRESH_DAYS * DAY),
           now: started,
+          rates,
         });
         budget -= r.calls;
         stats.llmCalls += r.calls;
@@ -684,7 +693,7 @@ async function scoreMatches(
   provider: LLMProvider,
   cache: CacheStore,
   s: Seeker,
-  o: { budget: number; maxScore: number; since: Date; now: Date },
+  o: { budget: number; maxScore: number; since: Date; now: Date; rates: UsdRates | null },
 ): Promise<{ calls: number; scored: number; error?: string }> {
   const rows = await db
     .select({
@@ -750,7 +759,7 @@ async function scoreMatches(
           s.prefs,
         );
       }
-      const salary = !r.salary && a.salaryQuote ? parseSalaryText(a.salaryQuote) : undefined;
+      const salary = !r.salary && a.salaryQuote ? withAnnualUsd(parseSalaryText(a.salaryQuote), o.rates) : undefined;
       if (salary) await db.update(schema.jobs).set({ salary }).where(eq(schema.jobs.id, r.jobId));
       if (a.isStaffingAgency)
         await db.update(schema.companies).set({ isStaffingAgency: true }).where(eq(schema.companies.id, r.companyId));
