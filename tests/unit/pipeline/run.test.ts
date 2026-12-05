@@ -123,6 +123,8 @@ describe("daily run (PGlite, real migrations, real board fixtures, fake model)",
       expect.objectContaining({ company: "Gone Co", message: expect.stringMatching(/not found/) }),
     ]);
     expect(r.companiesCrawled).toBe(3);
+    // Housekeeping ran at the end; nothing here is old enough to delete.
+    expect(r).toMatchObject({ jobsDeleted: 0, cacheRowsDeleted: 0 });
 
     const jobs = await db.select().from(schema.jobs);
     // GitLab's backend role is Canada and US only, Spotify's is in a Stockholm office, Linear's are years old.
@@ -188,6 +190,7 @@ describe("daily run (PGlite, real migrations, real board fixtures, fake model)",
       { trigger: "manual", llmBudget: 40, dryRun: true },
     );
     expect(r.runId).toBeNull();
+    expect(r.jobsDeleted).toBeUndefined(); // a dry run deletes nothing
     expect(r.preview.map((p) => p.title)).toEqual(["Backend Engineer"]);
     expect((await db.select().from(schema.pipelineRuns)).length).toBe(runs);
   });

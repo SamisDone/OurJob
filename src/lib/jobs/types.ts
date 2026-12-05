@@ -51,6 +51,9 @@ export type PipelineStats = {
   /** Jobs kept after the role, date and location rules (the rest are not stored). */
   jobsStored?: number;
   jobsClosed?: number;
+  /** Housekeeping at the end of the run: closed jobs and old model answers deleted. */
+  jobsDeleted?: number;
+  cacheRowsDeleted?: number;
   durationMs?: number;
   /** Where the run is, for the progress line while it runs. */
   stage?: RunStage;

@@ -194,14 +194,16 @@ GitHub caveats to verify and handle: scheduled runs can start late at busy times
 1. Open a `pipeline_runs` row.
 2. Load the current profile, search preferences, and company list.
 3. Fetch tier 1 (company boards in the crawl budget), tier 2 (boards and HN), tier 3 (if keys set) concurrently with per-host limits.
-4. Normalize, sanitize, store raw page cache.
+4. Normalize and sanitize. Only normalized columns are stored; raw responses stay in the run's in-memory HTTP cache.
 5. Resolve tier 2/3 apply links to ATS boards; add new companies; fetch their boards in the same run (cap 50 new companies per run).
 6. Dedupe and upsert jobs; mark missing ones closed.
 7. Date filter (7 days, rules in JOB_SOURCES section 8).
 8. Eligibility rules (structured + string rules).
 9. Prefilter score (cheap, deterministic): title similarity to target titles, skill overlap with profile, seniority words, exclusions. Keep the top 60 new jobs.
 10. LLM scoring P4 in batches of 5 jobs per call; cache by job content hash. Stop when the daily LLM budget is used (`LLM_DAILY_CALL_BUDGET`, default 40).
-11. Write `job_matches`, finish the run row with stats.
+11. Write `job_matches`.
+12. Housekeeping (`src/lib/pipeline/housekeeping.ts`): delete closed jobs first seen over 90 days ago unless someone tracks the job or tailored from it, and `llm_cache` rows older than 60 days. Skipped on a dry run; a failure is logged as an error and the run still finishes.
+13. Finish the run row with stats (`jobsDeleted`, `cacheRowsDeleted` included).
 
 The script must support `--dry-run`, `--limit-companies=N`, `--source=greenhouse`, and log a clear summary.
 

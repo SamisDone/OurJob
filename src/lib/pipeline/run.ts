@@ -4,6 +4,7 @@ import * as schema from "@/lib/db/schema";
 import { PoliteHttpError, type PoliteClient } from "@/lib/http/polite";
 import type { PipelineStats, RemoteScope } from "@/lib/jobs/types";
 import type { Eligibility } from "@/lib/jobs/view";
+import { housekeep } from "@/lib/pipeline/housekeeping";
 import { cachedGenerate, type CacheStore } from "@/lib/llm/cache";
 import {
   checkAssessments,
@@ -347,6 +348,15 @@ export async function runDailyPipeline(
         stats.jobsScored += r.scored;
         if (r.error) errors.push({ source: "p4", message: r.error });
         await progress("scoring");
+      }
+    }
+
+    /* 9. Housekeeping for Neon's 1 GB free limit. A failure is logged and the run still finishes. */
+    if (db) {
+      try {
+        Object.assign(stats, await housekeep(db, now()));
+      } catch (e) {
+        errors.push({ source: "housekeeping", message: e instanceof Error ? e.message : String(e) });
       }
     }
 

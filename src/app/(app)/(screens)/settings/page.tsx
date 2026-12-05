@@ -4,10 +4,12 @@ import { SignOutButton } from "@/components/shell/sign-out";
 import { ThemeControl } from "@/components/shell/theme-control";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { GeminiKeyForm } from "@/components/settings/gemini-key-form";
+import { isOwnerEmail } from "@/lib/auth/allowlist";
 import { requireUser } from "@/lib/auth/session";
 import { getKeyStatus } from "@/lib/keys/store";
 import { profileDb } from "@/lib/profile/service";
 import { AiSection } from "./ai-section";
+import { StorageSection } from "./storage-section";
 import { PreferencesSection } from "./preferences-section";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -49,6 +51,16 @@ export default async function SettingsPage() {
         <PageSection id="theme" title="Theme" description="System follows your device.">
           <ThemeControl />
         </PageSection>
+
+        {isOwnerEmail(user.email) && (
+          <PageSection
+            id="storage"
+            title="Storage"
+            description="How full the database is. Only the owners of this deployment see this."
+          >
+            <StorageSection />
+          </PageSection>
+        )}
 
         <PageSection
           id="delete-account"

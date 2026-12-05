@@ -562,3 +562,14 @@ With the unslop fixes in, the app read as "careful stock shadcn": correct, but a
 - Unchanged: the CV preview, layouts, spacing, status colors and every component's behavior. Not a metaphor this time: "index card" was dropped for being confusing and cramped, so the character comes from type and color only.
 
 DESIGN.md sections 1, 3, 8, 10.1 and 10.4 were rewritten to match. `tokens.test.ts` now also checks ink, muted text, the primary label and the sidebar in both themes.
+
+## 2026-12-05: Storage housekeeping
+
+Neon's free plan allows 1 GB per project, and past it every write fails, deletes included, so a full database cannot clean itself (neon.com/pricing and neon.com/docs/introduction/plans, checked 2026-12-05; neither says exactly how the cap is measured, so Settings says "about"). With open sign-in the database grows faster than with one person.
+
+- **What is deleted**, at the end of every daily run (`src/lib/pipeline/housekeeping.ts`): jobs whose close date has passed and that were first seen over 90 days ago, unless anyone has the job on their tracker (saved, applied, interviewing, offer, closed) or tailored a CV from it; their remaining matches go with them. Also `llm_cache` rows older than 60 days: a repeat of the same call is asked again, which costs only quota.
+- **Departure from BUILD_PLAN: open dismissed jobs are kept.** The plan said closed *or dismissed*. Deleting a dismissed job that is still open makes the next run store it again as a new job; for a job board dated by first sight (Himalayas) it would come back as fresh and the dismissal would be lost. A dismissed job is deleted once it closes. BUILD_PLAN updated.
+- **Nothing to trim for raw payloads:** jobs store only normalized columns, and the HTTP cache lives in memory for one run. `description_html` is kept: it is the sanitized post, which the job detail page will show.
+- **Demo rows** already delete themselves after 2 days.
+- **Settings, owners only** (`ALLOWED_EMAILS`): "About 12 MB of the 1 GB that Neon's free plan allows", and from 800 MB a warning that says what to do (lower MAX_USERS, delete accounts, or move to a paid plan) while deleting still works. If the size cannot be read, the section says so and the rest of Settings works.
+- A housekeeping failure is recorded as a run error ("partial") and does not fail the run. A dry run deletes nothing.
