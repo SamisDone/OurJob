@@ -34,6 +34,8 @@ export default defineConfig({
       AUTH_GOOGLE_ID: "e2e-google-id",
       AUTH_GOOGLE_SECRET: "e2e-google-secret",
       ALLOWED_EMAILS: "allowed@example.com,fresh@example.com,confirmed@example.com",
+      // Pinned off: `next start` also reads .env.local, where open sign-in may be on.
+      OPEN_SIGN_IN: "0",
       ENABLE_DESIGN_TILE: "1",
       // Fixture answers for P1 and P5; the real model is never called in e2e.
       LLM_PROVIDER: realLlm ? "gemini" : "mock",
