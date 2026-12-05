@@ -60,6 +60,7 @@ export function PageSection({
   description,
   action,
   className,
+  region = true,
   children,
 }: {
   id: string;
@@ -67,10 +68,12 @@ export function PageSection({
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** False when the heading already labels a field inside, so the name is not announced twice. */
+  region?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={className}>
+    <section aria-labelledby={region ? id : undefined} className={className}>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <h2 id={id} className="text-lg font-semibold tracking-tight">

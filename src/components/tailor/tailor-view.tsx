@@ -78,6 +78,7 @@ export function TailorPaste({
       <PageSection
         id="job-post-h"
         title={<label htmlFor="job-post">Job post</label>}
+        region={false}
         description="Paste the full job post. Messy text from a select-all is fine."
         className="max-w-3xl"
       >
