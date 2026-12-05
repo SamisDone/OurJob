@@ -15,7 +15,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Nums } from "@/components/nums";
 import { Page, PageHeader } from "@/components/shell/page-states";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -165,7 +164,7 @@ export function TrackerView({
               >
                 <h2 id={`col-${col.status}`} className="flex items-center gap-2 px-2 pt-1 pb-3 text-sm font-medium">
                   {col.label}
-                  <span className="num text-muted-foreground">{col.cards.length}</span>
+                  <span className="text-muted-foreground">{col.cards.length}</span>
                 </h2>
                 {col.cards.length > 0 ? (
                   <ul className="flex flex-col gap-2" aria-labelledby={`col-${col.status}`}>
@@ -312,7 +311,7 @@ function Card({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         <span className="text-muted-foreground">
-          <Nums>{formatMoved(card.movedAt, now, timeZone)}</Nums>
+          {formatMoved(card.movedAt, now, timeZone)}
         </span>
         {card.tailoringId ? (
           <Link

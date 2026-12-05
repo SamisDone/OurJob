@@ -48,7 +48,7 @@ Rules:
 ### Type
 
 - **UI:** Geist Sans for everything, loaded with `next/font` (`--font-geist-sans`).
-- **Numbers:** Geist Mono (`--font-geist-mono`) only for numbers: scores, pay, dates, times, counts. Use the `num` utility (Geist Mono with tabular figures). The LaTeX source view also uses Geist Mono.
+- **Numbers:** in the text's own font and figures. Geist Mono is only for the LaTeX source view and keyboard keys.
 - **CV preview:** Latin Modern Roman (the same design as the Computer Modern his template renders in Overleaf). The HTML preview mirrors `templates/resume-sample.tex`: small-caps name, section rules, one-line role headings with italic dates on the right, bold key phrases, italic `Tech:` lines.
 
 Sizes are Tailwind's defaults. Body text is 16 px (`text-base`). Table text is 14 px (`text-sm`) at the smallest; nothing a person reads to decide is smaller than 14 px. Page titles are `text-2xl` semibold. Body line length max 72 characters. Sentence case everywhere. No all-caps labels.
@@ -243,7 +243,7 @@ The goal is a clean, familiar app that looks like it was made with care. A scree
 
 ### 10.1 Use the system
 - shadcn/ui components and their stock look. Do not restyle primitives to a custom brand; do not hand-build what a shadcn component already does.
-- Geist Sans, Geist Mono for numbers, Lucide icons. No second icon set.
+- Geist Sans, Lucide icons. Geist Mono only for code. No second icon set.
 - Neutral everywhere; the four status colors only for their meanings.
 
 ### 10.2 Avoid

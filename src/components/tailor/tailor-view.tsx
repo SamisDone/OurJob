@@ -307,7 +307,7 @@ export function TailorResultView({
             <TabsTrigger value="preview">Preview</TabsTrigger>
             <TabsTrigger value="latex">LaTeX</TabsTrigger>
             <TabsTrigger value="changes">
-              Changes <span className="num text-muted-foreground">{r.changes.length}</span>
+              Changes <span className="text-muted-foreground">{r.changes.length}</span>
             </TabsTrigger>
           </TabsList>
           <TabsContent value="preview">

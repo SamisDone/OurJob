@@ -82,7 +82,7 @@ export function CvPreview({ doc, label = "CV preview" }: { doc: CvDocument; labe
         </div>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        <span className="num">{pages}</span> {pages === 1 ? "page" : "pages"}, US Letter
+        {pages} {pages === 1 ? "page" : "pages"}, US Letter
         {scrolls ? ". Scroll sideways to read the whole page." : ""}
       </p>
       <Dialog open={full} onOpenChange={setFull}>

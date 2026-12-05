@@ -11,7 +11,6 @@ import { SourceBadges } from "@/components/forms/source-badges";
 import { TokenInput } from "@/components/forms/token-input";
 import { MatchBadge } from "@/components/jobs/match-badge";
 import { LoadError } from "@/components/load-error";
-import { Nums } from "@/components/nums";
 import { ThemeControl } from "@/components/shell/theme-control";
 import { LogoMark } from "@/components/shell/wordmark";
 import { ScoreCard } from "@/components/tailor/score-card";
@@ -193,7 +192,7 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
           <p>Body text, 16 px. Short sentences, plain verbs, sentence case.</p>
           <p className="text-sm text-muted-foreground">Secondary text, 14 px muted. Company, source and date lines.</p>
           <p className="text-sm">
-            Numbers: <Nums>{"$95k to $130k a year, posted 2 days ago, 74 out of 100"}</Nums>
+            Numbers: $95k to $130k a year, posted 2 days ago, 74 out of 100
           </p>
         </div>
       </Section>
@@ -472,7 +471,7 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
                 <div key={c.id} className="space-y-1.5">
                   <div className="flex justify-between text-sm">
                     <span>{c.label}</span>
-                    <Nums>{`${c.points} of ${c.max}`}</Nums>
+                    {`${c.points} of ${c.max}`}
                   </div>
                   <Progress value={(c.points / c.max) * 100} aria-label={c.label} />
                 </div>

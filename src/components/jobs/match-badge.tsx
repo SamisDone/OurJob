@@ -14,7 +14,7 @@ export function MatchBadge({ fit, className }: { fit: number | null; className?:
   return (
     <Badge variant={m.tone} className={className}>
       <span>
-        <span className="num">{fit}</span>, {m.label}
+        {fit}, {m.label}
       </span>
     </Badge>
   );

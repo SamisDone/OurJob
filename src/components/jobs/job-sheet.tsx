@@ -3,7 +3,6 @@
 import { Bookmark, ExternalLink, FileText, SquareKanban } from "lucide-react";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
-import { Nums } from "@/components/nums";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -75,13 +74,13 @@ export function JobSheet({
                 </Fact>
                 <Fact label="Pay">
                   {job.pay ? (
-                    <Nums>{`${formatPay(job.pay)} a year`}</Nums>
+                    `${formatPay(job.pay)} a year`
                   ) : (
                     <span className="text-muted-foreground">Not listed</span>
                   )}
                 </Fact>
                 <Fact label="Posted">
-                  <Nums>{formatPosted(job.postedAt, now)}</Nums>
+                  {formatPosted(job.postedAt, now)}
                 </Fact>
                 <Fact label="Source">
                   {job.sourceUrl && !job.direct ? (

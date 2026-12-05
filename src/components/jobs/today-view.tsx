@@ -120,7 +120,7 @@ export function TodayView({
           {feedFilters.map((f) => (
             <ToggleGroupItem key={f.value} value={f.value} className="gap-2 px-3">
               {f.label}
-              <span className="num text-xs text-muted-foreground">{counts[f.value]}</span>
+              <span className="text-xs text-muted-foreground">{counts[f.value]}</span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

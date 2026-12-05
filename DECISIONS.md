@@ -543,3 +543,7 @@ Sam wants the OurJob link on their CV and the app open to anyone, at no cost. Ge
 - **Landing page** (`/`, signed-out only) and **privacy page** (`/privacy`). The public pages use a text wordmark, no logo tile, no cards per section and no icon tiles, as the 2026-12-05 design audit asks. The proxy lets `/`, `/demo`, `/privacy` and `/api/demo/*` through.
 - **Delete account** in Settings (AlertDialog; every per-person table cascades). Data export is still not built.
 - **For Sam to set up:** Vercel env `KEYS_SECRET`, `OPEN_SIGN_IN=1`, optionally `MAX_USERS`; GitHub secret `KEYS_SECRET` and variable `OPEN_SIGN_IN`; run `pnpm db:migrate:prod` (migration 0003 adds columns and a table, drops nothing); set the Google OAuth consent screen to _In production_; then Sam and Pratik each add their own key in Settings (until then their tailoring stops and their daily scores fall back to prefilter).
+
+## 2026-12-05: Plain numerals
+
+Monospace and tabular digits in regular text read as generated UI (unslop KR-19, TY-1), so numbers now use Geist Sans with its own figures. Geist Mono stays only for the LaTeX source view and keyboard keys. Replaces DESIGN.md 3 "Numbers: Geist Mono".

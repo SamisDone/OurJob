@@ -7,7 +7,6 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SourceBadges } from "@/components/forms/source-badges";
-import { Nums } from "@/components/nums";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -373,7 +372,7 @@ function ItemHeader({
       <div className="flex items-center gap-1">
         {right && (
           <span className="mr-2 text-sm text-muted-foreground">
-            <Nums>{right}</Nums>
+            {right}
           </span>
         )}
         <Button variant="ghost" size="icon-sm" aria-label={`Edit ${label}`} onClick={onEdit}>
@@ -637,7 +636,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
                 <div className="min-w-0 text-sm">
                   <p className="font-medium">{x.title}</p>
                   <p className="text-muted-foreground">
-                    <Nums>{[x.venue, formatCvDate(x.date)].filter(Boolean).join(", ")}</Nums>
+                    {[x.venue, formatCvDate(x.date)].filter(Boolean).join(", ")}
                   </p>
                   <SourceBadges sources={x.sources} className="mt-1" />
                 </div>

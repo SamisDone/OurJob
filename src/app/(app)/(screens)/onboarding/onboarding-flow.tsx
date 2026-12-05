@@ -9,7 +9,6 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { DropZone } from "@/components/forms/drop-zone";
 import { LoadError } from "@/components/load-error";
-import { Nums } from "@/components/nums";
 import { RunSearchButton, useRunSearch } from "@/components/jobs/run-search";
 import { PreferencesForm } from "@/components/profile/preferences-form";
 import { ProfileEditor } from "@/components/profile/profile-editor";
@@ -64,7 +63,7 @@ function ProgressSteps({ current, href }: { current: number; href: (step: number
   return (
     <nav aria-label="Onboarding progress" className="mb-8">
       <p className="text-sm text-muted-foreground md:hidden">
-        <Nums>{`Step ${current + 1} of ${STEPS.length}`}</Nums>:{" "}
+        {`Step ${current + 1} of ${STEPS.length}`}:{" "}
         <span className="font-medium text-foreground">{STEPS[current]}</span>
       </p>
       <ol className="hidden items-center text-sm md:flex">
@@ -73,7 +72,7 @@ function ProgressSteps({ current, href }: { current: number; href: (step: number
           const marker = (
             <span
               className={cn(
-                "inline-flex size-6 shrink-0 items-center justify-center rounded-full num text-xs",
+                "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs",
                 state === "done" && "bg-primary text-primary-foreground",
                 state === "current" && "border-2 border-foreground font-semibold",
                 state === "todo" && "border text-muted-foreground",
@@ -285,7 +284,7 @@ function CvPreview({ source, onReplace, next }: { source: SourceSummary; onRepla
           <h2>{source.filename ?? "Your CV"}</h2>
         </CardTitle>
         <CardDescription>
-          <Nums>{`${source.chars.toLocaleString()} characters read`}</Nums>
+          {`${source.chars.toLocaleString()} characters read`}
           {source.meta.structured ? ", sections recognized" : ""}. Check that this is your CV and the text came through.
           Formatting does not matter here.
         </CardDescription>
@@ -380,7 +379,7 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
           <SourceRow icon={<FileUser />} title="LinkedIn profile">
             {li ? (
               <Added onRemove={() => remove.mutate("linkedin_pdf")}>
-                <Nums>{`LinkedIn export added, ${li.chars.toLocaleString()} characters.`}</Nums>
+                {`LinkedIn export added, ${li.chars.toLocaleString()} characters.`}
               </Added>
             ) : (
               <Field>
@@ -414,9 +413,7 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
           <SourceRow icon={<FolderGit2 />} title="GitHub">
             {gh ? (
               <Added onRemove={() => remove.mutate("github")}>
-                <Nums>
-                  {`${String(gh.meta.login ?? "GitHub")}: ${Number(gh.meta.publicRepos ?? 0)} public repos, ${Number(gh.meta.withReadme ?? 0)} with READMEs.`}
-                </Nums>
+                {`${String(gh.meta.login ?? "GitHub")}: ${Number(gh.meta.publicRepos ?? 0)} public repos, ${Number(gh.meta.withReadme ?? 0)} with READMEs.`}
               </Added>
             ) : (
               <TextForm
@@ -437,9 +434,7 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
           <SourceRow icon={<Globe />} title="Portfolio site">
             {pf ? (
               <Added onRemove={() => remove.mutate("portfolio")}>
-                <Nums>
-                  {`${pf.meta.pasted ? "Pasted portfolio text" : `Read ${String(pf.meta.url ?? "your site")}`}, ${pf.chars.toLocaleString()} characters.`}
-                </Nums>
+                {`${pf.meta.pasted ? "Pasted portfolio text" : `Read ${String(pf.meta.url ?? "your site")}`}, ${pf.chars.toLocaleString()} characters.`}
               </Added>
             ) : portfolio.data?.thin ? (
               <TextForm
@@ -477,7 +472,7 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
           <SourceRow icon={<NotebookPen />} title="Things your CV leaves out">
             {nt ? (
               <Added onRemove={() => remove.mutate("notes")}>
-                <Nums>{`Notes added, ${nt.chars.toLocaleString()} characters.`}</Nums>
+                {`Notes added, ${nt.chars.toLocaleString()} characters.`}
               </Added>
             ) : (
               <TextForm

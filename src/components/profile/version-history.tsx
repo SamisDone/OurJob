@@ -3,7 +3,6 @@
 import { History } from "lucide-react";
 import { toast } from "sonner";
 import { LoadError } from "@/components/load-error";
-import { Nums } from "@/components/nums";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -70,11 +69,11 @@ function Versions() {
         <li key={v.version} className="flex items-center justify-between gap-3 py-3">
           <div className="min-w-0 text-sm">
             <p className="flex items-center gap-2 font-medium">
-              <Nums>{`Version ${v.version}`}</Nums>
+              {`Version ${v.version}`}
               {v.isCurrent && <Badge variant="secondary">Current</Badge>}
             </p>
             <p className="text-muted-foreground">
-              <Nums>{when(v.createdAt)}</Nums>
+              {when(v.createdAt)}
               {v.note ? `. ${v.note}` : ""}
             </p>
           </div>

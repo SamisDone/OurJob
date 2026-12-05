@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Nums } from "@/components/nums";
 import { NeedsProfile } from "@/components/shell/page-states";
 import { TailorWorkspace } from "@/components/tailor/tailor-workspace";
 import { KeyRound } from "lucide-react";
@@ -81,11 +80,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
                       </span>
                       {t.score !== null && (
                         <Badge variant="secondary">
-                          <Nums>{`${t.score} ATS`}</Nums>
+                          {`${t.score} ATS`}
                         </Badge>
                       )}
                       <time dateTime={t.createdAt} className="text-sm text-muted-foreground">
-                        <Nums>{day.format(new Date(t.createdAt))}</Nums>
+                        {day.format(new Date(t.createdAt))}
                       </time>
                     </Link>
                   </li>

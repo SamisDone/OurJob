@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
 import { cn } from "@/lib/utils";
-import { Nums } from "@/components/nums";
 import { MatchBadge } from "./match-badge";
 
 const features = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() });
@@ -79,7 +78,7 @@ export function JobsTable({
                 <div className="mt-1 flex flex-col items-start gap-1.5 text-sm text-muted-foreground md:hidden">
                   <MatchBadge fit={j.fit} />
                   <span>
-                    <Nums>{formatPay(j.pay)}</Nums>, <Nums>{formatPosted(j.postedAt, now).toLowerCase()}</Nums>
+                    {formatPay(j.pay)}, {formatPosted(j.postedAt, now).toLowerCase()}
                   </span>
                 </div>
               </div>
@@ -98,7 +97,7 @@ export function JobsTable({
           sortUndefined: "last",
           cell: ({ row }) => (
             <span className={cn(!row.original.pay && "text-muted-foreground")}>
-              <Nums>{formatPay(row.original.pay)}</Nums>
+              {formatPay(row.original.pay)}
             </span>
           ),
         }),
@@ -111,7 +110,7 @@ export function JobsTable({
               dateTime={row.original.postedAt ?? undefined}
               className={cn(!row.original.postedAt && "text-muted-foreground")}
             >
-              <Nums>{formatPosted(row.original.postedAt, now)}</Nums>
+              {formatPosted(row.original.postedAt, now)}
             </time>
           ),
         }),

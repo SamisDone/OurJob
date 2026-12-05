@@ -220,12 +220,6 @@
   }
 }
 
-/* Numbers (scores, pay, dates, times) are the one place Geist Mono is used. */
-@utility num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Matched and missing words in the job post: a soft wash in the status color, no circles or underlines. */
 @utility mark-matched {
   background-color: var(--success-soft);
