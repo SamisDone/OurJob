@@ -15,7 +15,12 @@ export type RankInput = {
   postedAt: Date | null;
   tier: number;
   wellKnown: boolean;
+  /** Open roles on the company's board when last checked; a company this big is not lesser-known. */
+  openRoles?: number | null;
 };
+
+/** JOB_SOURCES.md section 6: lesser-known means not on the well-known list and under this many open roles. */
+export const LESSER_KNOWN_MAX_ROLES = 500;
 
 export function payScore(annualUsdMax: number | null | undefined, minAnnualUsd: number | undefined): number {
   if (!annualUsdMax) return 50; // not listed: neutral
@@ -32,7 +37,8 @@ export function feedScore(
   const fit = job.fit ?? (job.prefilter ?? 0) * 100;
   const days = job.postedAt ? Math.max(0, Math.floor((now.getTime() - job.postedAt.getTime()) / DAY)) : 7;
   const freshness = Math.max(0, 100 - 14 * days);
-  const lesserKnown = prefs.preferLesserKnown && !job.wellKnown ? 100 : 0;
+  const lesserKnown =
+    prefs.preferLesserKnown && !job.wellKnown && (job.openRoles ?? 0) < LESSER_KNOWN_MAX_ROLES ? 100 : 0;
   const tier = job.tier === 1 ? 100 : job.tier === 2 ? 60 : 40;
   const w = FEED_WEIGHTS;
   return (

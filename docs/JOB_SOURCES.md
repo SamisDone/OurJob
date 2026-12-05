@@ -97,7 +97,7 @@ Companies table grows from these inputs, in order of value:
 4. **Seed file in this repo**: `data/companies.seed.json`, a list of `{ name, website, ats, slug }` that contributors can extend by pull request. Each board was checked with a real request and its postings name the company (DECISIONS.md, 2026-11-03).
 5. **Manual add** in the Companies screen.
 
-Each company row tracks `discovered_via`, `first_seen_at`, and `open_roles_count`. "Lesser-known" is approximated (no source labels this): a company is boosted when it is not in `data/well-known-companies.json` (a short list of large, famous employers, editable) and has under 500 open roles. Pratik can mute any company.
+Each company row tracks `discovered_via`, `first_seen_at`, and `open_roles_count`. "Lesser-known" is approximated (no source labels this): a company is boosted when it is not in `data/well-known-companies.json` (a short list of large, famous employers, editable) and has under 500 open roles. The daily run applies the list to every company before it fetches (`markWellKnown`), whichever way the company was found; the open roles are the count from its last crawl, and a company never crawled counts as small. Pratik can mute any company.
 
 **Crawl budget per run:** all companies with a matching role in the last 30 days, plus a rotating slice of the rest so every company is checked at least once every 3 days. Default cap 400 companies per run. With 1 request/second per host and different hosts in parallel (max 4 concurrent hosts), this fits in a few minutes.
 

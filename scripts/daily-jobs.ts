@@ -18,7 +18,7 @@ import { getUserKey } from "../src/lib/keys/store";
 import { createGeminiProvider } from "../src/lib/llm/gemini";
 import type { LLMProvider } from "../src/lib/llm/types";
 import { runDailyPipeline, type Company } from "../src/lib/pipeline/run";
-import { loadSeed, loadWellKnown, upsertSeed } from "../src/lib/pipeline/seed";
+import { loadSeed, loadWellKnown, markWellKnown, upsertSeed } from "../src/lib/pipeline/seed";
 import type { Db } from "../src/lib/profile/store";
 import { FEEDS, type FeedId } from "../src/lib/sources/feeds";
 import { ADAPTERS } from "../src/lib/sources/boards";
@@ -98,8 +98,11 @@ async function main() {
   const started = Date.now();
   try {
     if (db && !dryRun) {
-      const added = await upsertSeed(db, seed, loadWellKnown());
+      const wellKnown = loadWellKnown();
+      const added = await upsertSeed(db, seed, wellKnown);
       if (added) console.log(`Added ${added} companies from data/companies.seed.json`);
+      const flagged = await markWellKnown(db, wellKnown);
+      if (flagged) console.log(`Updated the well-known flag on ${flagged} companies`);
     }
     // A dry run reads the seed file, so it works without a database.
     const seedCompanies: Company[] | undefined = dryRun

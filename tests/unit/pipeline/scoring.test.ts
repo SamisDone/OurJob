@@ -180,4 +180,13 @@ describe("feed ranking", () => {
     expect(feedScore(base, p, now)).toBeGreaterThan(feedScore({ ...base, wellKnown: true }, p, now));
     expect(feedScore({ ...base, fit: null, prefilter: 0.8 }, p, now)).toBe(feedScore(base, p, now));
   });
+
+  it("does not boost a company with 500 or more open roles as lesser-known", () => {
+    const p = { preferLesserKnown: true };
+    expect(feedScore({ ...base, openRoles: 499 }, p, now)).toBeGreaterThan(
+      feedScore({ ...base, openRoles: 500 }, p, now),
+    );
+    expect(feedScore({ ...base, openRoles: 500 }, p, now)).toBe(feedScore({ ...base, wellKnown: true }, p, now));
+    expect(feedScore({ ...base, openRoles: null }, p, now)).toBe(feedScore(base, p, now));
+  });
 });

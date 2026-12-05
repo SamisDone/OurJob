@@ -64,8 +64,8 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 
 - Companies screen with add, detect, confirm, mute, pause. Built 2026-12-05 (DECISIONS.md).
 - `careers-jsonld` adapter. Built 2026-12-05 (DECISIONS.md).
-- Weekly remoteintech re-sync.
-- Well-known list and lesser-known boost; "New company" chip.
+- Weekly remoteintech re-sync. Built 2026-12-05 (`.github/workflows/companies-weekly.yml`).
+- Well-known list and lesser-known boost; "New company" chip. Built; since 2026-12-05 the list flags every company, not only seeded ones, and 500 or more open roles also ends the boost (DECISIONS.md).
 - Pipeline stats view in Settings (per source counts and errors for the last 14 runs). Built 2026-12-05 (DECISIONS.md).
 
 **Done when:** at least 50 companies are tracked that were discovered automatically (not seeded), with ATS matches confirmed or flagged; adding a careers URL by hand detects the ATS in under 10 seconds for the 6 tier 1 types.
@@ -73,7 +73,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 ## Phase 5: tracker and polish
 
 - Tracker board with drag and drop plus keyboard alternative, notes, links to tailored CVs.
-- Command palette complete. (Built 2026-12-05: Run search now and job search; company search comes with the Companies screen.)
+- Command palette complete. Built 2026-12-05: Run search now, job search and company search.
 - Data export and delete.
 - Onboarding step 5 (live first search).
 - README with screenshots, a self-host guide (accounts to create, env vars, GitHub secrets, deploy), and a contributor guide for adding companies and sources.

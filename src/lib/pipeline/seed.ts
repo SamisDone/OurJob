@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import * as schema from "@/lib/db/schema";
 import type { Db } from "@/lib/profile/store";
@@ -25,6 +25,27 @@ export function loadWellKnown(path = "data/well-known-companies.json"): Set<stri
       .parse(JSON.parse(readFileSync(path, "utf8")))
       .map(normalizeCompanyName),
   );
+}
+
+/**
+ * Flags every company on the well-known list, however it was found (the seed,
+ * the directory, a job board, by hand), and unflags one taken off the list.
+ * Returns the companies changed.
+ */
+export async function markWellKnown(db: Db, wellKnown: Set<string>): Promise<number> {
+  const names = [...wellKnown];
+  const listed = names.length
+    ? sql`${schema.companies.normalizedName} in (${sql.join(
+        names.map((n) => sql`${n}`),
+        sql`, `,
+      )})`
+    : sql`false`;
+  const rows = await db
+    .update(schema.companies)
+    .set({ isWellKnown: sql`${listed}` })
+    .where(sql`${schema.companies.isWellKnown} is distinct from (${listed})`)
+    .returning({ id: schema.companies.id });
+  return rows.length;
 }
 
 /** Adds seed companies that are missing and keeps their board and well-known flag current. Muted or paused stay so. */

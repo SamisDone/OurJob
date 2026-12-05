@@ -139,6 +139,7 @@ export async function getFeed(
           postedAt: j.postedAt,
           tier: j.tier,
           wellKnown: c.isWellKnown,
+          openRoles: c.openRolesCount,
         },
         prefs,
         now,
