@@ -173,7 +173,7 @@ function sourceBullet(p: MasterProfile, id: string) {
   return [...p.experience, ...p.projects].flatMap((x) => x.bullets).find((b) => b.id === id);
 }
 
-function bulletAt(r: TailoredResume, ref: string): TailoredBullet | undefined {
+export function bulletAt(r: TailoredResume, ref: string): TailoredBullet | undefined {
   const [section, id, n] = ref.split(":");
   const list =
     section === "experience"

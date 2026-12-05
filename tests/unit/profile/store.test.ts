@@ -195,6 +195,31 @@ describe("profile edits", () => {
     );
   });
 
+  it('"I have this": adds the skill, the tech and his own line to the role he picked', () => {
+    const op = {
+      op: "addUsedSkill" as const,
+      name: "graphql",
+      category: "framework" as const,
+      itemId: "exp_2",
+      text: "Built the GraphQL gateway for the merchant dashboard.",
+    };
+    const { profile, notes } = applyEdits(nadia(), [op]);
+    const skill = profile.skills.find((s) => s.name === "GraphQL")!;
+    expect(skill).toMatchObject({ category: "framework", sources: ["user_added"] });
+    const role = profile.experience.find((e) => e.id === "exp_2")!;
+    expect(role.tech.at(-1)).toBe("GraphQL");
+    const bullet = role.bullets.at(-1)!;
+    expect(bullet).toMatchObject({ text: op.text, sources: ["user_added"], skills: ["GraphQL"] });
+    expect(skill.evidence).toContain(bullet.id);
+    expect(notes).toEqual([expect.stringContaining("Added GraphQL, used at")]);
+    // A second time (another job asks for it too): no duplicate skill or tech, one more line.
+    const again = applyEdits(profile, [{ ...op, text: "Wrote GraphQL resolvers for settlement reports." }]).profile;
+    expect(again.skills.filter((s) => s.name === "GraphQL")).toHaveLength(1);
+    expect(again.experience.find((e) => e.id === "exp_2")!.tech.filter((t) => t === "GraphQL")).toHaveLength(1);
+    expect(() => applyEdits(nadia(), [{ ...op, itemId: "exp_404" }])).toThrow(EditError);
+    expect(editOpSchema.safeParse({ ...op, text: "short" }).success).toBe(false);
+  });
+
   it("validates operations coming from the browser", () => {
     expect(editOpSchema.safeParse({ op: "deleteEverything" }).success).toBe(false);
     expect(editOpSchema.safeParse({ op: "updateBullet", id: "b_1_1", text: "" }).success).toBe(false);

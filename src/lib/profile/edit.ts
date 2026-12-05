@@ -40,6 +40,17 @@ export const editOpSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("reorderBullets"), itemId: z.string(), order: z.array(z.string()) }),
   z.object({ op: z.literal("addSkill"), name: z.string().trim().min(1).max(80), category: skillCategory }),
   z.object({ op: z.literal("removeSkill"), id: z.string() }),
+  /**
+   * "I have this" on a missing keyword: the skill, the role or project where he
+   * used it, and his own line about it, which becomes a bullet there.
+   */
+  z.object({
+    op: z.literal("addUsedSkill"),
+    name: z.string().trim().min(1).max(80),
+    category: skillCategory,
+    itemId: z.string(),
+    text: z.string().trim().min(10).max(300),
+  }),
   z.object({ op: z.literal("resolveConflict"), field: z.string(), value: z.string() }),
   z.object({ op: z.literal("removePublication"), id: z.string() }),
   z.object({ op: z.literal("updateSectionItem"), id: z.string(), text }),
@@ -264,6 +275,36 @@ export function applyEdits(profile: MasterProfile, ops: EditOp[]): { profile: Ma
           sources: ["user_added"],
         });
         notes.push(`Added ${name} to skills`);
+        break;
+      }
+      case "addUsedSkill": {
+        const owner = bulletOwners(p).find((o) => o.item.id === op.itemId);
+        if (!owner) throw new EditError("That role or project no longer exists. Reload the page.");
+        const name = canonicalSkill(op.name);
+        const same = (x: string) => skillFold(canonicalSkill(x)) === skillFold(name);
+        if (!p.skills.some((s) => same(s.name) || s.aliases.some(same))) {
+          p.skills.push({
+            id: newId(`sk_${skillFold(name).replace(/[^a-z0-9]/g, "") || "skill"}`, allIds(p)),
+            name,
+            aliases: [],
+            category: op.category,
+            evidence: [],
+            sources: ["user_added"],
+          });
+        }
+        if (!owner.item.tech.some(same)) owner.item.tech.push(name);
+        const prefix = owner.item.id.startsWith("proj")
+          ? `b_${owner.item.id.replace("proj_", "p")}`
+          : `b_${owner.item.id.replace("exp_", "")}`;
+        owner.item.bullets.push({
+          id: newId(prefix, allIds(p)),
+          text: op.text,
+          boldPhrases: [],
+          skills: [name],
+          metrics: [],
+          sources: ["user_added"],
+        });
+        notes.push(`Added ${name}, used at ${owner.label}`);
         break;
       }
       case "removeSkill": {

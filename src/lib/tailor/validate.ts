@@ -37,6 +37,8 @@ export type Issue = {
   ref: string;
   message: string;
   action: "fixed" | "fix" | "report";
+  /** Fidelity (2c, 2d) only: what a bullet dropped from its sources, and what it added that they do not say. */
+  detail?: { dropped: string[]; added: string[] };
 };
 
 export type ValidateContext = {
@@ -692,6 +694,7 @@ export function validateTailored(
         ref,
         message: `This bullet ${what}. Keep every number, named tool, word in parentheses and word the job post uses from its sources, and add nothing they do not state.`,
         action: "fix",
+        detail: { dropped, added },
       });
     }
     let own = cited.length === 1 && b.text === sourceBullets.get(cited[0])!.text;
