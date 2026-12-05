@@ -88,15 +88,18 @@ export function CompaniesView({
   isOwner,
   now,
   api = companiesApi,
+  initialQuery = "",
 }: {
   companies: CompanyRow[];
   isOwner: boolean;
   now: Date;
   api?: CompaniesApi;
+  /** From ?q= (the command palette): the search box starts with it, over all companies. */
+  initialQuery?: string;
 }) {
   const [companies, setCompanies] = useState(initial);
-  const [filter, setFilter] = useState<Filter>("boards");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>(initialQuery ? "all" : "boards");
+  const [query, setQuery] = useState(initialQuery);
   const [shown, setShown] = useState(PAGE_SIZE);
   const [removing, setRemoving] = useState<CompanyRow | null>(null);
 

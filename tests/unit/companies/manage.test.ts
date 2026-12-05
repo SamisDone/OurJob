@@ -9,6 +9,7 @@ import {
   guessCompanyName,
   listCompanies,
   removeCompany,
+  searchCompanies,
   updateCompany,
   withHidden,
 } from "@/lib/companies/manage";
@@ -64,6 +65,19 @@ describe("companies data", () => {
     expect(rows.map((r) => r.name)).toEqual(["Bare", "Ledger Co", "Saved Co", "Seen Co"]);
     expect(rows[0]).toMatchObject({ ats: null, boardUrl: null, openRoles: null, hiddenForYou: false });
     expect(rows[1]).toMatchObject({ ats: "Lever", boardUrl: "https://jobs.lever.co/ledger", hiddenForYou: true });
+  });
+
+  it("finds companies by every word of a search, names that start with it first", async () => {
+    expect(await searchCompanies(db, "co")).toEqual([
+      { id: ids["Ledger Co"], name: "Ledger Co", ats: "Lever" },
+      { id: ids["Saved Co"], name: "Saved Co", ats: "Ashby" },
+      { id: ids["Seen Co"], name: "Seen Co", ats: "Ashby" },
+    ]);
+    expect((await searchCompanies(db, "co SEEN")).map((c) => c.name)).toEqual(["Seen Co"]);
+    expect((await searchCompanies(db, "bare.example")).map((c) => c.name)).toEqual(["Bare"]);
+    expect((await searchCompanies(db, "seen co", 5))[0].name).toBe("Seen Co");
+    expect(await searchCompanies(db, "100%")).toEqual([]);
+    expect(await searchCompanies(db, "  ")).toEqual([]);
   });
 
   it("refuses a board that is already tracked, whatever its case", async () => {

@@ -1,5 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
+import { matchesJob, queryWords } from "@/lib/jobs/search";
 import { TRACKER_STATUSES } from "@/lib/jobs/tracker-view";
 import { normalizeCompanyName } from "@/lib/pipeline/dedupe";
 import type { Db } from "@/lib/profile/store";
@@ -170,6 +171,41 @@ export async function removeCompany(db: Db, id: string): Promise<void> {
     .where(eq(schema.companies.id, id))
     .returning({ id: schema.companies.id });
   if (!rows.length) throw new CompanyError(404, "That company is no longer in the list.");
+}
+
+export type CompanyHit = { id: string; name: string; ats: string | null };
+
+/**
+ * Companies whose name or website has every word of the search, for the
+ * command palette: names that start with the search first, then A to Z.
+ */
+export async function searchCompanies(db: Db, q: string, limit = 5): Promise<CompanyHit[]> {
+  const words = queryWords(q);
+  if (!words.length) return [];
+  // The database narrows by the longest word; accents and the other words are matched here.
+  const longest = [...words].sort((a, b) => b.length - a.length)[0].replace(/[\\%_]/g, (c) => `\\${c}`);
+  const rows = await db
+    .select({
+      id: schema.companies.id,
+      name: schema.companies.name,
+      website: schema.companies.website,
+      atsType: schema.companies.atsType,
+    })
+    .from(schema.companies)
+    .where(sql`(${schema.companies.name} || ' ' || coalesce(${schema.companies.website}, '')) ilike ${`%${longest}%`}`)
+    .orderBy(asc(schema.companies.name))
+    .limit(200);
+  const typed = words.join(" ");
+  const startsWith = (name: string) => (queryWords(name).join(" ").startsWith(typed) ? 0 : 1);
+  return rows
+    .filter((r) => matchesJob({ title: r.name, company: r.website ?? "" }, words))
+    .sort((a, b) => startsWith(a.name) - startsWith(b.name))
+    .slice(0, limit)
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      ats: r.atsType && r.atsType in ATS_NAME ? ATS_NAME[r.atsType as AtsType] : null,
+    }));
 }
 
 /** The company's name for hiding it in a person's own feed. */

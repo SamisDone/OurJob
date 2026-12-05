@@ -7,8 +7,10 @@ import { getPreferencesOrDraft, profileDb } from "@/lib/profile/service";
 
 export const metadata: Metadata = { title: "Companies" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const user = await requireUser();
+  const raw = (await searchParams).q;
+  const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100) ?? "";
   const isOwner = isOwnerEmail(user.email);
   let companies: CompanyRow[];
   try {
@@ -19,5 +21,6 @@ export default async function Page() {
     return <CompaniesLoadError />;
   }
   if (!companies.length) return <CompaniesEmpty isOwner={isOwner} />;
-  return <CompaniesView companies={companies} isOwner={isOwner} now={new Date()} />;
+  // Keyed by the search, so the palette opening another company here starts the screen over.
+  return <CompaniesView key={q} companies={companies} isOwner={isOwner} now={new Date()} initialQuery={q} />;
 }

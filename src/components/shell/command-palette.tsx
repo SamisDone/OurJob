@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Briefcase, FileText, LogOut, Play, Search } from "lucide-react";
+import { Briefcase, Building2, FileText, LogOut, Play, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/command";
 import { Spinner } from "@/components/ui/spinner";
 import { api } from "@/lib/api-client";
+import type { CompanyHit } from "@/lib/companies/manage";
 import type { JobHit } from "@/lib/jobs/search";
 import { queryKeys } from "@/lib/query-keys";
 import { primaryNav, secondaryNav } from "./nav";
@@ -27,7 +28,8 @@ const DEBOUNCE_MS = 250;
 
 /**
  * Ctrl/Cmd + K. Jump to pages, run actions ("Tailor CV", "Run search now",
- * "Sign out") and find a job in his feed by role or company.
+ * "Sign out"), find a job in his feed by role or company, and find a company
+ * on the Companies screen.
  */
 export function CommandPalette({
   open,
@@ -38,7 +40,7 @@ export function CommandPalette({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSignOut?: () => void;
-  /** Job search and "Run search now" need his session; the previews have none. */
+  /** Job and company search and "Run search now" need his session; the previews have none. */
   signedIn?: boolean;
 }) {
   const router = useRouter();
@@ -64,13 +66,15 @@ export function CommandPalette({
   const searching = signedIn && open && q.length >= 2;
   const jobs = useQuery({
     queryKey: queryKeys.job.search(q),
-    queryFn: ({ signal }) => api<{ jobs: JobHit[] }>(`/api/search?q=${encodeURIComponent(q)}`, { signal }),
+    queryFn: ({ signal }) =>
+      api<{ jobs: JobHit[]; companies: CompanyHit[] }>(`/api/search?q=${encodeURIComponent(q)}`, { signal }),
     enabled: searching,
     staleTime: 30_000,
   });
   const typed = text.trim();
   // Results of the last search while the next one waits, never with an empty box.
   const hits = searching && typed.length >= 2 ? (jobs.data?.jobs ?? []) : [];
+  const companyHits = searching && typed.length >= 2 ? (jobs.data?.companies ?? []) : [];
   const waiting = signedIn && typed.length >= 2 && (typed !== q || jobs.isFetching);
 
   // Asks whether "Run search now" is set up only while the palette is open.
@@ -83,7 +87,8 @@ export function CommandPalette({
   // Said once the server has started it, not when he presses it (it may refuse: one run at a time).
   const wasStarting = useRef(false);
   useEffect(() => {
-    if (wasStarting.current && !run.starting && run.running) toast("Search started. Today shows the new jobs when it finishes.");
+    if (wasStarting.current && !run.starting && run.running)
+      toast("Search started. Today shows the new jobs when it finishes.");
     wasStarting.current = run.starting;
   }, [run.starting, run.running]);
 
@@ -105,24 +110,24 @@ export function CommandPalette({
         onOpenChange(o);
       }}
       title="Command palette"
-      description="Jump to a page, run an action or find a job"
+      description="Jump to a page, run an action, or find a job or a company"
     >
       <Command loop>
         <CommandInput
-          placeholder={signedIn ? "Jump to a page, or find a job by role or company" : "Jump to a page or run an action"}
+          placeholder={signedIn ? "Jump to a page, or find a job or a company" : "Jump to a page or run an action"}
           value={text}
           onValueChange={setText}
         />
         <CommandList>
           {!waiting && (
             <CommandEmpty>
-              {signedIn ? "No page, action or job in Today matches." : "Nothing matches. Try a page name."}
+              {signedIn ? "No page, action, job or company matches." : "Nothing matches. Try a page name."}
             </CommandEmpty>
           )}
-          {waiting && hits.length === 0 && (
+          {waiting && hits.length === 0 && companyHits.length === 0 && (
             <div role="status" className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
               <Spinner aria-hidden />
-              Searching your jobs
+              Searching your jobs and companies
             </div>
           )}
           {hits.length > 0 && (
@@ -156,16 +161,32 @@ export function CommandPalette({
               <CommandSeparator />
             </>
           )}
+          {companyHits.length > 0 && (
+            <>
+              <CommandGroup heading="Companies">
+                {companyHits.map((c) => (
+                  <CommandItem
+                    key={c.id}
+                    value={`company ${c.id} ${c.name}`}
+                    keywords={[text]}
+                    onSelect={() => go(() => router.push(`/companies?q=${encodeURIComponent(c.name)}`))}
+                  >
+                    <Building2 />
+                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                    <span className="text-xs text-muted-foreground">{c.ats ?? "No job board"}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              <CommandSeparator />
+            </>
+          )}
           <CommandGroup heading="Actions">
             <CommandItem onSelect={() => go(() => router.push("/tailor"))}>
               <FileText />
               Tailor CV
             </CommandItem>
             {run.enabled && (
-              <CommandItem
-                disabled={run.running || run.starting}
-                onSelect={() => go(run.start)}
-              >
+              <CommandItem disabled={run.running || run.starting} onSelect={() => go(run.start)}>
                 {run.running ? <Spinner aria-hidden /> : <Play />}
                 {run.running ? "Searching for jobs now" : "Run search now"}
               </CommandItem>
@@ -180,11 +201,7 @@ export function CommandPalette({
           <CommandSeparator />
           <CommandGroup heading="Go to">
             {[...primaryNav, ...secondaryNav].map((item) => (
-              <CommandItem
-                key={item.href}
-                value={`go ${item.label}`}
-                onSelect={() => go(() => router.push(item.href))}
-              >
+              <CommandItem key={item.href} value={`go ${item.label}`} onSelect={() => go(() => router.push(item.href))}>
                 <item.icon />
                 {item.label}
               </CommandItem>

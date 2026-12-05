@@ -102,6 +102,16 @@ async function ownerFlow(page: Page) {
   await page.getByRole("radio", { name: /^All/ }).click();
   await find.fill("Fernway E2E");
   await expect(page.getByRole("row", { name: /Fernway E2E/ })).toHaveCount(0);
+
+  // The command palette finds a company and opens it on this screen.
+  await page.goto("/today");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog");
+  await palette.getByRole("combobox").fill("quillstack e2e");
+  await palette.getByRole("option", { name: /Quillstack E2E/ }).click();
+  await expect(page).toHaveURL(/\/companies\?q=Quillstack/);
+  await expect(find).toHaveValue("Quillstack E2E");
+  await expect(row).toBeVisible();
 }
 
 test("the add dialog finds a board and tracks the company (preview)", async ({ page, context, baseURL }) => {

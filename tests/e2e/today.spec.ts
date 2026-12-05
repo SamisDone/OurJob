@@ -176,5 +176,5 @@ test("The command palette finds a job in Today and opens it, or shows all matche
   // Nothing in Today: the palette says so instead of spinning.
   await page.keyboard.press("Control+k");
   await palette.getByRole("combobox").fill("zzqx nothing");
-  await expect(palette.getByText("No page, action or job in Today matches.")).toBeVisible();
+  await expect(palette.getByText("No page, action, job or company matches.")).toBeVisible();
 });

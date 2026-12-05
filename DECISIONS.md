@@ -703,3 +703,7 @@ JOB_SOURCES.md section 2 ("Careers sites without a known ATS") and section 3, st
 - **Job id is the posting's URL,** not `identifier`: the listing has no identifier and the job page does, so the id would change whenever a job page fails to load.
 - **Fixtures** are the real pages trimmed to their JSON-LD scripts and links (760 KB down to 70 KB); nothing else on the page is read.
 - Companies already imported from remoteintech without a board are checked again only by `pnpm companies:import --redetect` (or the weekly workflow's `redetect` input). Production has not been imported yet, so its first import checks every company with step 5.
+
+## 2026-12-05: Companies in the command palette
+
+`/api/search` now also returns up to 5 companies (`searchCompanies`): the database narrows by the longest typed word (`ilike` on name and website), then every word is matched with the jobs' rule (`matchesJob`, accents folded), names that start with the search first. Companies are not limited to Today's: the whole shared list is on the Companies screen for everyone. Picking one opens `/companies?q=<name>` over "All" (a company without a board is a fair hit), and the screen is keyed by `q`, so picking another company from there starts it over.
