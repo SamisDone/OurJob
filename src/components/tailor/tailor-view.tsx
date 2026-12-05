@@ -5,19 +5,10 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CvPreview } from "@/components/cv/cv-preview";
-import { Page, PageHeader } from "@/components/shell/page-states";
+import { Page, PageHeader, PageSection } from "@/components/shell/page-states";
 import { TaskSteps } from "@/components/task-steps";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,14 +75,13 @@ export function TailorPaste({
     <Page>
       <PageHeader title={title} description={description} />
       {above}
-      <Card className="max-w-3xl">
-        <CardHeader>
-          <CardTitle>
-            <label htmlFor="job-post">Job post</label>
-          </CardTitle>
-          <CardDescription>Paste the full job post. Messy text from a select-all is fine.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <PageSection
+        id="job-post-h"
+        title={<label htmlFor="job-post">Job post</label>}
+        description="Paste the full job post. Messy text from a select-all is fine."
+        className="max-w-3xl"
+      >
+        <div className="space-y-4">
           {error && (
             <Alert variant="destructive" role="alert">
               <CircleAlert />
@@ -117,16 +107,16 @@ export function TailorPaste({
             placeholder="Senior Backend Engineer at Lumen Labs..."
             className="min-h-80 text-base md:text-base"
           />
-        </CardContent>
-        <CardFooter className="flex-wrap justify-between gap-3">
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> to tailor
           </p>
           <Button size="lg" disabled={!ready} onClick={() => onSubmit(text)}>
             {submitLabel}
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </PageSection>
       {below}
     </Page>
   );
@@ -153,17 +143,13 @@ export function TailorWorking({
           <Skeleton className="h-8 w-72" />
           <Skeleton className="aspect-[8.5/11] w-full max-w-[816px]" />
         </div>
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle>Tailoring your CV</CardTitle>
-            <CardDescription>
-              Usually under a minute. When Gemini is slow, a second model is asked as well and the first answer is used.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <TaskSteps steps={steps} current={step} />
-          </CardContent>
-        </Card>
+        <PageSection
+          id="working-h"
+          title="Tailoring your CV"
+          description="Usually under a minute. When Gemini is slow, a second model is asked as well and the first answer is used."
+        >
+          <TaskSteps steps={steps} current={step} />
+        </PageSection>
       </div>
     </Page>
   );
@@ -280,7 +266,7 @@ export function TailorResultView({
 
       {above}
       {/* Phones: score, CV, job post. Wide screens: CV on the left, score and job post on the right. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-12 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="xl:col-start-2 xl:row-start-1">
           <div className="space-y-6">
             <ScoreCard score={r.score} master={r.master} parts={r.parts} matched={r.matched} missing={r.missing} />
@@ -321,29 +307,29 @@ export function TailorResultView({
           </TabsContent>
         </Tabs>
         <div className="xl:col-start-2 xl:row-start-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Job post</CardTitle>
-              <CardDescription>
+          <PageSection
+            id="post-h"
+            title="Job post"
+            description={
+              <>
                 <span className="mark-matched">Matched</span> and <span className="mark-missing">missing</span> words
                 are highlighted.
-              </CardDescription>
-              <CardAction>
-                {newPost(
-                  <>
-                    <Pencil data-icon="inline-start" />
-                    New post
-                  </>,
-                  { variant: "ghost", size: "sm" },
-                )}
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-96 pr-3">
+              </>
+            }
+            action={newPost(
+              <>
+                <Pencil data-icon="inline-start" />
+                New post
+              </>,
+              { variant: "ghost", size: "sm" },
+            )}
+          >
+            <ScrollArea className="h-96 rounded-lg border">
+              <div className="p-4">
                 <MarkedPost text={r.job.text} marks={r.marks} />
-              </ScrollArea>
-            </CardContent>
-          </Card>
+              </div>
+            </ScrollArea>
+          </PageSection>
         </div>
       </div>
     </Page>

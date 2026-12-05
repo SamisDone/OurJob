@@ -87,13 +87,16 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
 
         {example && (
           <figure className="space-y-3 lg:sticky lg:top-8 lg:self-start">
-            <ScoreCard
-              score={example.result.score}
-              master={example.result.master}
-              parts={example.result.parts}
-              matched={example.result.matched}
-              missing={example.result.missing}
-            />
+            {/* A sample of the app beside the text, so it keeps a frame. */}
+            <div className="rounded-xl border p-6">
+              <ScoreCard
+                score={example.result.score}
+                master={example.result.master}
+                parts={example.result.parts}
+                matched={example.result.matched}
+                missing={example.result.missing}
+              />
+            </div>
             <figcaption className="text-sm text-muted-foreground">
               A real result for a fictional engineer and the {example.result.job.title} post at{" "}
               {example.result.job.company}.{" "}

@@ -1,6 +1,6 @@
 import { ArrowUp } from "lucide-react";
+import { PageSection } from "@/components/shell/page-states";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 
@@ -24,12 +24,12 @@ export function ScoreCard({
   missing: string[];
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Estimated ATS match</CardTitle>
-        <CardDescription>An estimate of how a resume screener would rate this CV for the job.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <PageSection
+      id="score-h"
+      title="Estimated ATS match"
+      description="An estimate of how a resume screener would rate this CV for the job."
+    >
+      <div className="space-y-6">
         <div className="space-y-2">
           <div className="flex items-end gap-3">
             <span className="text-5xl leading-none font-semibold tracking-tight">{score}</span>
@@ -99,8 +99,8 @@ export function ScoreCard({
             Missing words stay out of your CV unless your profile shows you have them.
           </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </PageSection>
   );
 }
 
