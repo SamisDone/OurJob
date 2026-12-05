@@ -50,7 +50,7 @@
 │   │   │   ├── layout.tsx        # requireUser, rail cookie, AppShell
 │   │   │   ├── not-found.tsx     # signed-in 404, inside the shell
 │   │   │   ├── [...missing]/     # unknown URLs -> notFound() -> the 404 above
-│   │   │   └── (screens)/        # loading.tsx lives here (see below)
+│   │   │   └── (screens)/        # the pages; no loading.tsx (see below)
 │   │   │       ├── today/
 │   │   │       ├── tailor/
 │   │   │       ├── tailor/[id]/
@@ -87,7 +87,7 @@ Signed-in routes:
 - Every signed-in page sits under `(app)`, whose one layout renders the app shell (rail, phone bottom bar, command palette, account menu with Sign out). The layout stays mounted across navigation, so the shell never re-mounts or flashes. Only `/sign-in` and the dev-only `/design` are outside it.
 - Onboarding is inside the shell too. Pages that need a confirmed profile (Today, Tailor, Tracker, Companies and their detail pages) never redirect: they render an empty state that says why and links back into onboarding (`NeedsProfile`, `src/components/shell/page-states.tsx`). Screens not built yet render `ComingSoon`.
 - The rail's collapsed state is a cookie (`ourjob-rail`) read by the layout, so the server renders the right width and nothing shifts on load.
-- `loading.tsx` sits in `(app)/(screens)`, not `(app)`: a loading boundary starts streaming the response with status 200 before the page runs, and the signed-in 404 (`[...missing]`, outside that boundary) must answer with a real 404.
+- No route has a `loading.tsx`. The layout already waits for the session check against the database, and the pages' own queries take tens of milliseconds, so a route skeleton only flashed for React's 300 ms reveal delay and held back the largest paint. Without one, `notFound()` in a page answers with a real 404. Clicking a rail or bottom bar link shows `PageSkeleton` in the main area until the next page arrives (`AppShell`). Parts of a page that load on their own still use skeletons that match their layout.
 
 ## 3. Data model (Postgres, via Drizzle)
 

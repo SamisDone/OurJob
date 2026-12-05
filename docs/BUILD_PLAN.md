@@ -80,6 +80,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 - Onboarding step 5 (live first search).
 - README with screenshots, a self-host guide (accounts to create, env vars, GitHub secrets, deploy), and a contributor guide for adding companies and sources. Built 2026-12-05; the screenshots come from `tests/e2e/readme-shots.spec.ts`.
 - Full accessibility pass and Lighthouse pass (performance and accessibility 90+).
+  - Lighthouse performance done 2026-12-05: every page 95 to 100 on mobile and desktop (DECISIONS.md, "No route loading boundary").
 - Final design pass: DESIGN.md section 11 on every screen.
 
 **Done when:** a new person can self-host from the README alone in under an hour; all PRD acceptance criteria pass; Sam and Pratik sign off.

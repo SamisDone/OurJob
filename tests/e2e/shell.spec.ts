@@ -146,6 +146,39 @@ test("the shell stays mounted while moving between pages", async ({ page, contex
   expect(await sidebar.boundingBox()).toEqual(box);
 });
 
+test("a rail click shows the page skeleton until the next page arrives", async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name === "phone", "The bottom bar uses the same handler.");
+  const user = SHELL_USERS.fresh;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+
+  // Hold the page's server response (and its prefetch) until the skeleton has been checked.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/tracker\?_rsc=/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await mainNav(page).getByRole("link", { name: "Tracker" }).click();
+  await expect(page.locator("#main").getByRole("status", { name: "Loading" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeHidden();
+
+  release();
+  await expect(page.getByRole("heading", { name: "Tracker", level: 1 })).toBeVisible();
+  await expect(page.locator("#main").getByRole("status", { name: "Loading" })).toHaveCount(0);
+});
+
+test("a missing tailored CV or job answers with a real 404", async ({ page, context, baseURL }) => {
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  for (const path of ["/tailor/00000000-0000-4000-8000-00000000dead", "/jobs/00000000-0000-4000-8000-00000000dead"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.locator("#main").getByText("This page does not exist.")).toBeVisible();
+  }
+});
+
 test("a collapsed sidebar stays collapsed, from the first paint", async ({ browser, baseURL }, info) => {
   test.skip(info.project.name === "phone", "Collapsing is a desktop feature.");
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

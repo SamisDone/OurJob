@@ -227,7 +227,7 @@ Icons: lucide-react only, at the component defaults (16 px in buttons and menus)
 
 ## 7. States checklist (every screen)
 
-- Loading: skeletons that match the final layout. No layout shift when data arrives.
+- Loading: skeletons that match the final layout. No layout shift when data arrives. A page's first load arrives whole, with no route skeleton; a click in the rail or bottom bar shows the page skeleton until the next page arrives.
 - Empty: one sentence on what is happening plus the next action.
 - Error: what happened and what to do, with a retry. Errors do not apologize. Example: "Gemini's rate limit was reached. Your CV will finish tailoring in about a minute, or you can try again now."
 - Partial: show what loaded and label what did not ("Not listed", "Not scored yet").

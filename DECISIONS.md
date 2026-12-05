@@ -590,7 +590,7 @@ Settings promised "Pay in other currencies is converted approximately", but only
 - **Any of his matches opens,** not only the last 7 days, so a tracker or history link keeps working. Closed and dismissed jobs say so in an Alert instead of hiding.
 - **Sanitized twice:** the HTML was sanitized when fetched, and is sanitized again when the page loads, so an older row or a sanitizer fix applies without a re-fetch.
 - **No side effect on open:** opening the page does not mark the job seen. A GET that writes would also fire on link prefetch.
-- **The 404 answers 200,** like `/tailor/[id]`: `notFound()` inside the `(screens)` loading boundary starts streaming first. The page shown is the signed-in 404.
+- **The 404 answered 200** at first, like `/tailor/[id]`, because `notFound()` ran inside the `(screens)` loading boundary. Since "No route loading boundary" (below) both answer a real 404.
 
 ## 2026-12-05: Data export
 
@@ -727,3 +727,14 @@ Taking them showed a layout bug on the real Tracker at desktop widths: the shell
 Checking Phase 4's "under 10 seconds" criterion on 18 real companies (3 per ATS type, from the local database, website only) found one at 33 s: bitpanda.com's pages hang, so the home page, /careers and /jobs each waited out the 10 s timeout before the Greenhouse probe answered in 0.5 s. safeFetch now gives timeouts, refused connections and unknown hosts their own error code (`unreachable`; it was `fetch_failed`, which nothing branches on), and the page fetcher can remember such a host and answer null for its other pages (`skipUnreachableHosts`). Site detection turns it on, so Bitpanda takes 9.3 s and every site 2 to 9.3 s. A 404, an error status or a page over 2 MB does not count: a site whose home page is too large can still have a readable /careers. The daily careers-page reader keeps its own rule (three failures in a row end a site's read for the run), so one slow job page does not end a read.
 
 All 6 ATS types were found. The 5 sites that found nothing (Kraken, Wikimedia, Seaplane, SmartRecruiters itself, DevSquad) are companies whose board the directory linked from elsewhere; their home pages do not name it and their slugs differ from their names.
+
+## 2026-12-05: No route loading boundary
+
+The Lighthouse pass (mobile, simulated slow 4G and 4x CPU) scored Today 76, Profile 63, Companies 70 and Settings 83 for performance; the signed-out pages scored 96 to 100 and every page 99 to 100 on desktop. The cause was the route `loading.tsx` in `(screens)` (and one in `companies/`): the server finishes these pages in 20 to 90 ms, but once the skeleton had painted, React held the content back for its reveal delay (about 300 ms), so the largest paint came after all the page's JavaScript. Lighthouse's model then put it at 4 to 5 s. Without the boundaries, the same pages scored 99 (Today, Settings) on the first try.
+
+- **Both `loading.tsx` files are gone.** The boundary never covered a cold database: the `(app)` layout checks the session against the database (`userExists`) before anything streams. Without it, link prefetches of dynamic pages are about 1 KB and render nothing, so the rail still does not render six pages per view.
+- **A rail or bottom bar click shows `PageSkeleton`** in the main area until the address changes (`AppShell`, Link `onNavigate`, so a new-tab click does not). The page underneath is hidden, not unmounted. Other in-app links (the palette, breadcrumbs, job links) keep the old page on screen until the new one arrives (one server round trip).
+- **`notFound()` now answers 404** on `/tailor/[id]` and `/jobs/[id]`, since nothing streams before the page runs.
+- The screen skeletons (`TodaySkeleton`, `TrackerSkeleton`, `CompaniesSkeleton`) stay for the preview routes and in-page loading.
+- **Profile arrives with the page.** Without the boundary, Profile still scored 79: it read the profile in the browser (`useProfile`), so its largest paint waited for the JavaScript and `/api/profile`. The page now prefetches the same query on the server and passes it through the existing `Hydrate` helper (`src/lib/query/hydrate.tsx`); a failed read is not sent, so the client shows its usual error.
+- **Result (mobile, then desktop):** every page scores 95 to 100 for performance, and 100 for best practices after the tab got an empty icon (`icons: { icon: "data:," }`; there is no logo mark to use, and `/favicon.ico` answered 404). Accessibility is 100 except Profile (97) and Settings (95), whose three findings (source badge label, edit button names, AI radio names) are fixed on the `a11y-pass` branch. Scores are local runs of Lighthouse 13.7 against `pnpm start`, not Vercel.

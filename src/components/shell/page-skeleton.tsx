@@ -2,15 +2,14 @@ import { Page } from "@/components/shell/page-states";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Shown while a page in the app loads. It also limits link prefetching to
- * this point, so the sidebar does not render every page on each page view.
- * It lives in (screens), not (app): a loading boundary starts streaming with
- * status 200, and the signed-in 404 ([...missing]) must send a real 404.
+ * Shown in the main area from a click in the rail or bottom bar until the
+ * next page arrives. Pages have no route loading boundary: a first load
+ * arrives whole (DECISIONS.md, 2026-12-05, "No route loading boundary").
  */
-export default function Loading() {
+export function PageSkeleton() {
   return (
     <Page>
-      <div aria-busy aria-label="Loading">
+      <div aria-busy aria-label="Loading" role="status">
         <Skeleton className="h-7 w-40" />
         <Skeleton className="mt-2 h-4 w-72 max-w-full" />
         <div className="mt-8 space-y-8">

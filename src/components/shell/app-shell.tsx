@@ -37,10 +37,24 @@ import { AccountMenu, type AccountUser } from "./account-menu";
 import { CommandPalette } from "./command-palette";
 import { activeNavHref, crumbsFor, phoneNav, primaryNav, secondaryNav, type NavItem } from "./nav";
 import { useSignOut } from "./sign-out";
+import { PageSkeleton } from "./page-skeleton";
 import { Wordmark } from "./wordmark";
 import { cn } from "@/lib/utils";
 
-function NavGroup({ label, items, active }: { label: string; items: NavItem[]; active: string | null }) {
+/** Called when a rail or bottom bar link starts an in-app navigation. */
+type OnNavigate = (href: string) => void;
+
+function NavGroup({
+  label,
+  items,
+  active,
+  onNavigate,
+}: {
+  label: string;
+  items: NavItem[];
+  active: string | null;
+  onNavigate: OnNavigate;
+}) {
   const { isMobile, setOpenMobile } = useSidebar();
   return (
     <SidebarGroup>
@@ -54,6 +68,7 @@ function NavGroup({ label, items, active }: { label: string; items: NavItem[]; a
                   href={item.href}
                   aria-current={active === item.href ? "page" : undefined}
                   onClick={() => isMobile && setOpenMobile(false)}
+                  onNavigate={() => onNavigate(item.href)}
                 >
                   <item.icon />
                   <span>{item.label}</span>
@@ -67,14 +82,22 @@ function NavGroup({ label, items, active }: { label: string; items: NavItem[]; a
   );
 }
 
-function AppSidebar({ user, active }: { user?: AccountUser; active: string | null }) {
+function AppSidebar({
+  user,
+  active,
+  onNavigate,
+}: {
+  user?: AccountUser;
+  active: string | null;
+  onNavigate: OnNavigate;
+}) {
   return (
     <Sidebar collapsible="icon" role="navigation" aria-label="Main">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="OurJob">
-              <Link href="/today" aria-label="OurJob">
+              <Link href="/today" aria-label="OurJob" onNavigate={() => onNavigate("/today")}>
                 <Wordmark className="px-1 group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
@@ -82,8 +105,8 @@ function AppSidebar({ user, active }: { user?: AccountUser; active: string | nul
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavGroup label="Search" items={primaryNav} active={active} />
-        <NavGroup label="You" items={secondaryNav} active={active} />
+        <NavGroup label="Search" items={primaryNav} active={active} onNavigate={onNavigate} />
+        <NavGroup label="You" items={secondaryNav} active={active} onNavigate={onNavigate} />
       </SidebarContent>
       {user && (
         <SidebarFooter>
@@ -100,7 +123,7 @@ function AppSidebar({ user, active }: { user?: AccountUser; active: string | nul
  * Sidebar's sheet with every page and the account menu. More is the active
  * item for the pages that live only in the sheet.
  */
-function BottomNav({ active }: { active: string | null }) {
+function BottomNav({ active, onNavigate }: { active: string | null; onNavigate: OnNavigate }) {
   const { setOpenMobile } = useSidebar();
   const inMore = active !== null && !phoneNav.some((i) => i.href === active);
   const moreLabel = [...primaryNav, ...secondaryNav].find((i) => i.href === active)?.label;
@@ -113,7 +136,11 @@ function BottomNav({ active }: { active: string | null }) {
     >
       {phoneNav.map((i) => (
         <Button key={i.href} asChild variant="ghost" className={cn(item, active === i.href && on)}>
-          <Link href={i.href} aria-current={active === i.href ? "page" : undefined}>
+          <Link
+            href={i.href}
+            aria-current={active === i.href ? "page" : undefined}
+            onNavigate={() => onNavigate(i.href)}
+          >
             <i.icon />
             {i.label}
           </Link>
@@ -196,6 +223,12 @@ export function AppShell({
   const pathname = usePathname() ?? "";
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { signOut } = useSignOut();
+  // The rail link being loaded, and the page it was clicked on. The skeleton
+  // shows only while the address is still that page, so it ends by itself
+  // when the next page arrives (or redirects somewhere else).
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const loading = pending !== null && pending.from === pathname;
+  const onNavigate = (href: string) => setPending(href === pathname ? null : { href, from: pathname });
 
   return (
     <QueryProvider>
@@ -206,13 +239,17 @@ export function AppShell({
         >
           Skip to content
         </a>
-        <AppSidebar user={user} active={activeNavHref(pathname)} />
+        <AppSidebar user={user} active={activeNavHref(pathname)} onNavigate={onNavigate} />
         {/* Room for the phone bottom bar; min-w-0 so a wide child (the tracker board) scrolls inside the page instead of widening it past the window. */}
         <SidebarInset id="main" className="min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <SiteHeader pathname={pathname} onSearch={() => setPaletteOpen(true)} />
-          {children}
+          {/* Hidden, not unmounted, so the page keeps its state if the navigation is cancelled. */}
+          {loading && <PageSkeleton />}
+          <div hidden={loading} className="contents">
+            {children}
+          </div>
         </SidebarInset>
-        <BottomNav active={activeNavHref(pathname)} />
+        <BottomNav active={activeNavHref(pathname)} onNavigate={onNavigate} />
         <CommandPalette
           open={paletteOpen}
           onOpenChange={setPaletteOpen}
