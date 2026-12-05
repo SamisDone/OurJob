@@ -299,9 +299,10 @@ function Card({
           type="button"
           onClick={onNotes}
           className="mt-2 line-clamp-3 w-full text-left text-sm whitespace-pre-line outline-none hover:underline focus-visible:underline"
-          aria-label={`Notes: ${card.notes}. Edit notes`}
         >
+          <span className="sr-only">Notes: </span>
           {card.notes}
+          <span className="sr-only">. Edit notes</span>
         </button>
       )}
 

@@ -33,7 +33,6 @@ export function EditableText({
     return (
       <button
         type="button"
-        aria-label={`Edit ${label}`}
         onClick={() => {
           setDraft(value);
           setEditing(true);
@@ -44,6 +43,8 @@ export function EditableText({
           className,
         )}
       >
+        {/* Spoken first, so the name holds the visible text too (WCAG 2.5.3). */}
+        <span className="sr-only">Edit {label}: </span>
         {value ? (display ?? value) : placeholder}
       </button>
     );

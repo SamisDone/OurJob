@@ -32,7 +32,7 @@ export function LatexView({ code, maxHeight = 640 }: { code: string; maxHeight?:
           <code className="grid grid-cols-[auto_1fr]">
             {lines.map((line, i) => (
               <span key={i} className="contents">
-                <span className="pr-4 pl-4 text-right text-muted-foreground/70 tabular-nums select-none" aria-hidden>
+                <span className="pr-4 pl-4 text-right text-muted-foreground tabular-nums select-none" aria-hidden>
                   {i + 1}
                 </span>
                 <span className="pr-4 whitespace-pre">{line || " "}</span>

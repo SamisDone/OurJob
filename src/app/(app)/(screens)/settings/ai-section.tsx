@@ -60,12 +60,17 @@ export function AiSection() {
               <FieldLabel key={tier} htmlFor={`tier-${tier}`}>
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldTitle>{tier === "standard" ? "Standard" : "Thorough"}</FieldTitle>
-                    <FieldDescription>
+                    <FieldTitle id={`tier-${tier}-title`}>{tier === "standard" ? "Standard" : "Thorough"}</FieldTitle>
+                    <FieldDescription id={`tier-${tier}-note`}>
                       {models[tier]}. {TIER_NOTE[tier]}
                     </FieldDescription>
                   </FieldContent>
-                  <RadioGroupItem value={tier} id={`tier-${tier}`} />
+                  <RadioGroupItem
+                    value={tier}
+                    id={`tier-${tier}`}
+                    aria-labelledby={`tier-${tier}-title`}
+                    aria-describedby={`tier-${tier}-note`}
+                  />
                 </Field>
               </FieldLabel>
             ))}

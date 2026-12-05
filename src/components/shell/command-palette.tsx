@@ -118,17 +118,18 @@ export function CommandPalette({
           value={text}
           onValueChange={setText}
         />
+        {/* Outside the listbox, which may hold only options and groups. */}
+        {waiting && hits.length === 0 && companyHits.length === 0 && (
+          <div role="status" className="flex items-center gap-2 px-4 pt-3 text-sm text-muted-foreground">
+            <Spinner aria-hidden />
+            Searching your jobs and companies
+          </div>
+        )}
         <CommandList>
           {!waiting && (
             <CommandEmpty>
               {signedIn ? "No page, action, job or company matches." : "Nothing matches. Try a page name."}
             </CommandEmpty>
-          )}
-          {waiting && hits.length === 0 && companyHits.length === 0 && (
-            <div role="status" className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
-              <Spinner aria-hidden />
-              Searching your jobs and companies
-            </div>
           )}
           {hits.length > 0 && (
             <>

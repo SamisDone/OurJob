@@ -396,7 +396,7 @@ export function TailorResultView({
               { variant: "ghost", size: "sm" },
             )}
           >
-            <ScrollArea className="h-96 rounded-lg border">
+            <ScrollArea className="h-96 rounded-lg border" viewportLabel="Job post text">
               <div className="p-4">
                 <MarkedPost text={r.job.text} marks={r.marks} />
               </div>

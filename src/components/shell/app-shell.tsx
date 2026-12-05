@@ -195,12 +195,15 @@ function SiteHeader({ pathname, onSearch }: { pathname: string; onSearch: () => 
       <Button
         variant="outline"
         onClick={onSearch}
-        aria-label="Open command palette"
+        aria-keyshortcuts="Control+K Meta+K"
         className="ml-auto w-9 justify-center px-0 text-muted-foreground sm:w-56 sm:justify-start sm:px-2.5"
       >
         <Search />
-        <span className="hidden flex-1 text-left font-normal sm:inline">Search</span>
-        <Kbd className="hidden sm:inline-flex">Ctrl K</Kbd>
+        {/* The name is the visible word (WCAG 2.5.3); on phones only the icon shows. */}
+        <span className="sr-only flex-1 text-left font-normal sm:not-sr-only">Search</span>
+        <Kbd aria-hidden className="hidden sm:inline-flex">
+          Ctrl K
+        </Kbd>
       </Button>
     </header>
   );
