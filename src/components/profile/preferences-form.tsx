@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info } from "lucide-react";
 import { useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,7 +8,6 @@ import { z } from "zod";
 import { Combobox } from "@/components/forms/combobox";
 import { TokenInput } from "@/components/forms/token-input";
 import { LoadError } from "@/components/load-error";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -273,16 +271,16 @@ function Form({
     <form onSubmit={(e) => void submit(e)} noValidate>
       <FieldGroup>
         {suggested && (
-          <Alert aria-live="polite">
-            {suggestion.isFetching ? <Spinner /> : <Info />}
-            <AlertDescription>
+          <p aria-live="polite" className="flex items-start gap-2 text-sm text-muted-foreground">
+            {suggestion.isFetching && <Spinner className="mt-0.5 size-4 shrink-0" />}
+            <span>
               {suggestion.isFetching
                 ? "Filled in from your profile. Finding more job titles and skills that fit you; you can edit already."
                 : suggestion.isError
                   ? "Filled in from your profile. The extra suggestions did not load; change anything that does not fit."
                   : "Suggested from your profile. Change anything that does not fit; nothing is saved until you save."}
-            </AlertDescription>
-          </Alert>
+            </span>
+          </p>
         )}
 
         {tokens(
