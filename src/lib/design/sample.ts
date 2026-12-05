@@ -5,6 +5,7 @@
 import { boldSegments, type CvDocument } from "@/lib/cv/document";
 import type { TrackerCard } from "@/lib/jobs/tracker-view";
 import type { FeedJob } from "@/lib/jobs/view";
+import type { CompanyRow } from "@/lib/companies/manage";
 
 const b = boldSegments;
 
@@ -216,54 +217,6 @@ export const sampleJobs: SampleJob[] = [
     reasons: [],
     gaps: [],
     preview: "Paperplane runs payroll for distributed teams of 5 to 50 people.",
-  },
-];
-
-export const sampleCompanies = [
-  {
-    name: "Lumen Labs",
-    website: "lumenlabs.example",
-    ats: "Ashby",
-    roles: 12,
-    checked: "Today, 6:32",
-    via: "Apply link on Remotive",
-    flags: [] as string[],
-  },
-  {
-    name: "Tallow Health",
-    website: "tallow.example",
-    ats: "Greenhouse",
-    roles: 23,
-    checked: "Today, 6:31",
-    via: "Who is hiring? (HN)",
-    flags: [],
-  },
-  {
-    name: "Corvid Logistics",
-    website: "corvid.example",
-    ats: "Lever",
-    roles: 6,
-    checked: "Yesterday",
-    via: "remoteintech list",
-    flags: ["Paused"],
-  },
-  {
-    name: "Fieldnote",
-    website: "fieldnote.example",
-    ats: "Careers site",
-    roles: 3,
-    checked: "Today, 6:33",
-    via: "Added by you",
-    flags: [],
-  },
-  {
-    name: "Atlas Talent Partners",
-    website: "atlastalent.example",
-    ats: "Workable",
-    roles: 140,
-    checked: "Today, 6:30",
-    via: "Apply link on Jobicy",
-    flags: ["Staffing agency", "Muted"],
   },
 ];
 
@@ -586,3 +539,39 @@ export const sampleTracker: TrackerCard[] = [
     postClosed: true,
   },
 ];
+
+/** Companies for the Companies preview. Invented, like everything here. */
+export const sampleCompanies: CompanyRow[] = [
+  ["Lumen Labs", "lumenlabs.example", "Ashby", 14, 0, "seed", {}],
+  ["Ledgerly", "ledgerly.example", "Greenhouse", 31, 1, "remoteintech", {}],
+  ["Tidewater Health", "tidewater.example", "Lever", 6, 0, "board_apply_link", { boardConfirmed: false }],
+  ["Northbeam Analytics", "northbeam.example", "Workable", 3, 2, "hn", {}],
+  ["Parcelpoint", "parcelpoint.example", "Recruitee", 0, 0, "manual", { hiddenForYou: true }],
+  ["Quillstack", "quillstack.example", "Greenhouse", 9, 6, "remoteintech", { paused: true }],
+  [
+    "Orbit Staffing",
+    "orbitstaffing.example",
+    "SmartRecruiters",
+    112,
+    0,
+    "aggregator",
+    { staffingAgency: true, muted: true },
+  ],
+  ["Sundial Software", "sundial.example", null, null, null, "remoteintech", {}],
+  ["Fernway", "fernway.example", null, null, null, "aggregator", {}],
+].map(([name, host, ats, openRoles, daysAgo, discoveredVia, extra], i) => ({
+  id: `00000000-0000-4000-8000-00000000c0${String(i).padStart(2, "0")}`,
+  name: name as string,
+  website: `https://${host as string}`,
+  ats: ats as string | null,
+  boardUrl: ats ? `https://jobs.example/${(name as string).toLowerCase().replace(/\s+/g, "-")}` : null,
+  boardConfirmed: true,
+  openRoles: openRoles as number | null,
+  lastChecked: daysAgo === null ? null : new Date(sampleNow.getTime() - (daysAgo as number) * 86_400_000).toISOString(),
+  discoveredVia: discoveredVia as CompanyRow["discoveredVia"],
+  staffingAgency: false,
+  paused: false,
+  muted: false,
+  hiddenForYou: false,
+  ...(extra as Partial<CompanyRow>),
+}));

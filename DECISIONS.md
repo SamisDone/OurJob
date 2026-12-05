@@ -675,3 +675,11 @@ Tier 3 (JOB_SOURCES.md section 5), checked with real requests on 2026-12-05 afte
 - **Tone is new in P3** (prompt p3.9): concise (default) or detailed, one line in the system prompt. Concise matches how P3 already wrote (dense bullets), so the default output should not change much.
 - **Feed link:** a tailoring started with "Tailor CV" on Today now saves `job_id` (if the job still exists), which the job page's History already reads. It was never written before.
 - **e2e:** a separate confirmed test person (`editor@example.com`) for the "I have this" test, because it changes her profile; and a P3 fix fixture with no changes, so a fix round in e2e ends the way it does when the model cannot fix something.
+
+## 2026-12-05: Companies screen
+
+PRD F7, DESIGN.md 5.7, at `/companies` in the Search group. Companies are one shared table for everyone on a deployment, and sign-in can be open, so the owners (`ALLOWED_EMAILS`, as for Run search now) change the list: add, confirm a board, check a paused board again, stop or start checking (`muted`), remove. Everyone else sees the list and can hide a company from their own feed, which writes their search preferences' excluded companies (the feed and the prefilter already honor them), so one person's choice never changes another's feed.
+
+Add a company: `POST /api/companies/detect` runs `detectBoardForSite` (now also reporting the board's open roles) on the pasted URL and saves nothing; the name is a guess from the domain or the board's slug, and the person can change it. `POST /api/companies` checks the board still answers and saves it with `discovered_via` manual and `ats_verified` true, since the person looked at it ("Open the board" is in the dialog, and an unlinked board says to check it is theirs). A board another company already has, or a known company already on a board, is refused with a message. Remove deletes the company and its jobs only when no one has one of its jobs in the tracker or a tailored CV made from one; otherwise it says to stop checking instead (dropping someone's work is not a button's call).
+
+The list loads whole (about 1,100 rows after the remoteintech import, a few hundred KB) and filters in the browser; it shows 50 rows at a time. Board and found-through do not sort: sorting them did not help a decision and added arrows.

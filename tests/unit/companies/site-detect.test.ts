@@ -134,6 +134,7 @@ describe("detectBoardForSite", () => {
       via: "url",
       verified: true,
       evidence: "https://jobs.lever.co/anomali",
+      openRoles: 0,
     });
     expect(deps.fetched).toEqual([]);
     expect(deps.probed).toEqual(["lever:anomali"]);

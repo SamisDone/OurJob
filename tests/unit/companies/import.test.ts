@@ -80,10 +80,10 @@ describe("importDirectory", () => {
   });
 
   const boards: Record<string, SiteBoard> = {
-    Bolt: { board: { ats: "lever", slug: "bolt" }, via: "page", verified: true, evidence: "https://bolt.com/careers" },
-    Nova: { board: { ats: "ashby", slug: "nova" }, via: "probe", verified: true, evidence: "ashby:nova" },
-    Echo: { board: { ats: "greenhouse", slug: "echo" }, via: "probe", verified: false, evidence: "greenhouse:echo" },
-    Copycat: { board: { ats: "greenhouse", slug: "gitlab" }, via: "page", verified: true, evidence: "x" },
+    Bolt: { board: { ats: "lever", slug: "bolt" }, via: "page", verified: true, evidence: "https://bolt.com/careers", openRoles: 3 },
+    Nova: { board: { ats: "ashby", slug: "nova" }, via: "probe", verified: true, evidence: "ashby:nova", openRoles: 3 },
+    Echo: { board: { ats: "greenhouse", slug: "echo" }, via: "probe", verified: false, evidence: "greenhouse:echo", openRoles: 3 },
+    Copycat: { board: { ats: "greenhouse", slug: "gitlab" }, via: "page", verified: true, evidence: "x", openRoles: 3 },
   };
 
   it("adds new companies with confirmed boards, fills in known ones, and skips tracked ones", async () => {
@@ -128,7 +128,7 @@ describe("importDirectory", () => {
   it("checks companies imported without a board again only when asked", async () => {
     const detect = async (c: DirectoryCompany) =>
       c.name === "Plain"
-        ? ({ board: { ats: "lever", slug: "plain" }, via: "page", verified: true, evidence: "x" } as const)
+        ? ({ board: { ats: "lever", slug: "plain" }, via: "page", verified: true, evidence: "x", openRoles: 3 } as const)
         : null;
     expect((await importDirectory(db, [company("Plain")], { detect })).checked).toBe(0);
     const again = await importDirectory(db, [company("Plain")], { detect, redetect: true });
@@ -137,7 +137,7 @@ describe("importDirectory", () => {
 
   it("writes nothing in a dry run", async () => {
     const stats = await importDirectory(db, [company("Zeta")], {
-      detect: async () => ({ board: { ats: "lever", slug: "zeta" }, via: "page", verified: true, evidence: "x" }),
+      detect: async () => ({ board: { ats: "lever", slug: "zeta" }, via: "page", verified: true, evidence: "x", openRoles: 3 }),
       dryRun: true,
     });
     expect(stats.boards.page).toBe(1);

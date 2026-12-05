@@ -24,6 +24,8 @@ export type SiteBoard = {
   verified: boolean;
   /** The page or API URL that showed it. */
   evidence: string;
+  /** Postings on the board when it was checked (the first page of a paged board). */
+  openRoles: number;
 };
 
 export type SiteDeps = {
@@ -90,17 +92,19 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
   const website = httpUrl(input.website);
 
   // A link can outlive its board (the directory has stale careers URLs): a board counts only if its API answers.
-  const checked = new Map<string, boolean>();
-  const alive = async (board: DetectedBoard) => {
+  const checked = new Map<string, number | null>();
+  /** The board's open roles, or null when it does not answer. */
+  const roles = async (board: DetectedBoard) => {
     const key = `${board.ats}:${board.slug.toLowerCase()}`;
-    if (!checked.has(key)) checked.set(key, (await deps.probeBoard(board)) !== null);
+    if (!checked.has(key)) checked.set(key, (await deps.probeBoard(board))?.length ?? null);
     return checked.get(key)!;
   };
 
   // 1. The URL itself.
   for (const u of [careers, website]) {
     const board = u && detectAtsFromUrl(u.toString());
-    if (board && (await alive(board))) return { board, via: "url", verified: true, evidence: u.toString() };
+    const openRoles = board ? await roles(board) : null;
+    if (board && openRoles !== null) return { board, via: "url", verified: true, evidence: u.toString(), openRoles };
   }
 
   const own = website ?? careers;
@@ -125,11 +129,14 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
     const res = await deps.fetchPage(page.toString());
     if (!res) continue;
     const redirected = detectAtsFromUrl(res.url);
-    if (redirected && (await alive(redirected)))
-      return { board: redirected, via: "page", verified: true, evidence: page.toString() };
+    const redirectedRoles = redirected ? await roles(redirected) : null;
+    if (redirected && redirectedRoles !== null)
+      return { board: redirected, via: "page", verified: true, evidence: page.toString(), openRoles: redirectedRoles };
     const found = pick(boardsInHtml(res.body), input.name, domain);
-    if (found && (await alive(found.board)))
+    const foundRoles = found ? await roles(found.board) : null;
+    if (found && foundRoles !== null)
       return {
+        openRoles: foundRoles,
         board: found.board,
         via: "page",
         // Its own page names it; a board under another name ("Pear-VC") waits for confirmation.
@@ -150,7 +157,13 @@ export async function detectBoardForSite(input: SiteInput, deps: SiteDeps): Prom
       if (!postings?.length) continue;
       const confirmed =
         !!domain && postings.some((p) => [p.url, p.applyUrl, p.html].some((s) => s?.toLowerCase().includes(domain)));
-      const hit: SiteBoard = { board, via: "probe", verified: confirmed, evidence: `${ats}:${slug}` };
+      const hit: SiteBoard = {
+        board,
+        via: "probe",
+        verified: confirmed,
+        evidence: `${ats}:${slug}`,
+        openRoles: postings.length,
+      };
       if (confirmed) return hit;
       candidate ??= hit;
     }

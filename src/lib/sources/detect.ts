@@ -97,3 +97,32 @@ export function boardsInHtml(html: string): { board: DetectedBoard; count: numbe
   }
   return [...counts.values()].sort((a, b) => b.count - a.count);
 }
+
+/** The ATS's name as people know it. */
+export const ATS_NAME: Record<AtsType, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+  workable: "Workable",
+  smartrecruiters: "SmartRecruiters",
+  recruitee: "Recruitee",
+};
+
+/** The board's public page, for a person to check it is the company's. */
+export function boardPageUrl({ ats, slug }: DetectedBoard): string {
+  const s = encodeURIComponent(slug);
+  switch (ats) {
+    case "greenhouse":
+      return `https://job-boards.greenhouse.io/${s}`;
+    case "lever":
+      return `https://jobs.lever.co/${s}`;
+    case "ashby":
+      return `https://jobs.ashbyhq.com/${s}`;
+    case "workable":
+      return `https://apply.workable.com/${s}`;
+    case "smartrecruiters":
+      return `https://jobs.smartrecruiters.com/${s}`;
+    case "recruitee":
+      return `https://${s}.recruitee.com`;
+  }
+}

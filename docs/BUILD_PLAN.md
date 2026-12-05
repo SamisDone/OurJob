@@ -62,7 +62,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 
 ## Phase 4: company discovery and quality
 
-- Companies screen with add, detect, confirm, mute, pause.
+- Companies screen with add, detect, confirm, mute, pause. Built 2026-12-05 (DECISIONS.md).
 - `careers-jsonld` adapter.
 - Weekly remoteintech re-sync.
 - Well-known list and lesser-known boost; "New company" chip.
