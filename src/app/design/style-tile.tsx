@@ -12,7 +12,7 @@ import { TokenInput } from "@/components/forms/token-input";
 import { MatchBadge } from "@/components/jobs/match-badge";
 import { LoadError } from "@/components/load-error";
 import { ThemeControl } from "@/components/shell/theme-control";
-import { LogoMark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/wordmark";
 import { ScoreCard } from "@/components/tailor/score-card";
 import { TaskSteps } from "@/components/task-steps";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -141,7 +141,7 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
     <main className="mx-auto w-full max-w-6xl bg-background px-6 pt-8 pb-24 md:px-8 lg:px-10">
       <header className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <LogoMark className="size-7" />
+          <Wordmark />
           <h1 className="text-2xl font-semibold tracking-tight">Style tile</h1>
           <p className="max-w-prose text-muted-foreground">
             Standard shadcn/ui (nova, neutral) with four status colors. Sample person: {label}. Screens with fictional

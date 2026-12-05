@@ -2,7 +2,7 @@ import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
-import { LogoMark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/wordmark";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,10 +45,7 @@ export default async function SignInPage({
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-muted px-6 py-16">
-      <div className="flex items-center gap-2 font-semibold">
-        <LogoMark />
-        OurJob
-      </div>
+      <Wordmark className="text-lg" />
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle>

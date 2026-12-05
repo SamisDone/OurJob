@@ -88,7 +88,7 @@ Mobile (< 768 px): the same Sidebar opens as a sheet from the header's menu butt
 ```
 
 - One shell for every signed-in page, onboarding and the signed-in 404 included. Only sign-in and the dev-only style tile have no shell. It never re-mounts or flashes between pages.
-- **Sidebar:** the shadcn `Sidebar` with `collapsible="icon"`, a `SidebarRail`, and `SidebarInset` for the page. Groups "Search" (Today, Tailor, Tracker, Companies) and "You" (Profile, Settings). Lucide icons. Collapsed, items show tooltips. The open or collapsed state is remembered in shadcn's `sidebar_state` cookie, read on the server so the first paint has the right width. `Ctrl/Cmd + B` toggles it.
+- **Sidebar:** the shadcn `Sidebar` with `collapsible="icon"`, a `SidebarRail`, and `SidebarInset` for the page. The top of the sidebar is "OurJob" set as text (no logo mark), hidden when collapsed. Groups "Search" (Today, Tailor, Tracker, Companies) and "You" (Profile, Settings). Lucide icons. Collapsed, items show tooltips. The open or collapsed state is remembered in shadcn's `sidebar_state` cookie, read on the server so the first paint has the right width. `Ctrl/Cmd + B` toggles it.
 - **Header:** `SidebarTrigger`, a vertical separator, breadcrumbs (the section, then the detail page: "Tailor / Tailored CV", "Today / Job", "Profile / Set up"), and a search button on the right that opens the command palette.
 - **Active item on every route:** detail pages light up their parent (`/jobs/[id]` is Today, `/tailor/[id]` is Tailor), onboarding lights up Profile, and the 404 lights up nothing.
 - **Mobile:** the Sidebar's built-in sheet, opened from the header. Choosing a page closes it.

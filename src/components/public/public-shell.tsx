@@ -1,12 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Wordmark } from "@/components/shell/wordmark";
 import { Button } from "@/components/ui/button";
 import { REPO_URL } from "@/lib/http/user-agent";
-
-/** "OurJob" set as text: the public pages have no logo tile. */
-export function Wordmark() {
-  return <span className="text-base font-semibold tracking-tight">OurJob</span>;
-}
 
 /**
  * The frame for pages anyone can open without signing in: the landing page,

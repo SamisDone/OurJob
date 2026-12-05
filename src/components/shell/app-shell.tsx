@@ -37,7 +37,7 @@ import { AccountMenu, type AccountUser } from "./account-menu";
 import { CommandPalette } from "./command-palette";
 import { activeNavHref, crumbsFor, phoneNav, primaryNav, secondaryNav, type NavItem } from "./nav";
 import { useSignOut } from "./sign-out";
-import { LogoMark } from "./wordmark";
+import { Wordmark } from "./wordmark";
 import { cn } from "@/lib/utils";
 
 function NavGroup({ label, items, active }: { label: string; items: NavItem[]; active: string | null }) {
@@ -74,12 +74,8 @@ function AppSidebar({ user, active }: { user?: AccountUser; active: string | nul
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="OurJob">
-              <Link href="/today">
-                <LogoMark className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground" />
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">OurJob</span>
-                  <span className="truncate text-xs text-muted-foreground">Remote job search</span>
-                </div>
+              <Link href="/today" aria-label="OurJob">
+                <Wordmark className="px-1 group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

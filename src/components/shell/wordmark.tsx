@@ -1,15 +1,6 @@
-import { Briefcase } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-/** The OurJob mark: a briefcase in a small square. The sidebar header and sign-in use it. */
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <div
-      className={
-        className ??
-        "flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-      }
-    >
-      <Briefcase className="size-4" aria-hidden />
-    </div>
-  );
+/** OurJob has no logo mark: the name is set in type. */
+export function Wordmark({ className }: { className?: string }) {
+  return <span className={cn("text-base font-semibold tracking-tight", className)}>OurJob</span>;
 }
