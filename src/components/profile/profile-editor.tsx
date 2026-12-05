@@ -7,10 +7,10 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SourceBadges } from "@/components/forms/source-badges";
+import { PageSection } from "@/components/shell/page-states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -101,30 +101,6 @@ function Rich({ bullet }: { bullet: Bullet }) {
         ),
       )}
     </>
-  );
-}
-
-function SectionCard({
-  id,
-  title,
-  action,
-  children,
-}: {
-  id: string;
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card role="region" aria-labelledby={id}>
-      <CardHeader>
-        <CardTitle>
-          <h2 id={id}>{title}</h2>
-        </CardTitle>
-        {action && <CardAction>{action}</CardAction>}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
   );
 }
 
@@ -365,7 +341,12 @@ function ItemHeader({
       <div className="min-w-0">
         <p>
           <span className="font-semibold">{left}</span>
-          {sub && <span className="text-muted-foreground"> · {sub}</span>}
+          {sub && (
+            <>
+              <span className="text-muted-foreground"> · </span>
+              <span>{sub}</span>
+            </>
+          )}
         </p>
         <SourceBadges sources={sources} className="mt-1" />
       </div>
@@ -388,7 +369,7 @@ function dates(start?: string, end?: string) {
 }
 
 /**
- * The master profile, one card per section in CV order. Every item shows
+ * The master profile, one section per CV section, in CV order. Every item shows
  * where it came from; everything edits in place and each change is saved as
  * a new version.
  */
@@ -408,7 +389,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
     });
 
   const sectionItems = (section: Section, label: (x: Record<string, unknown>) => string) => (
-    <div className="divide-y">
+    <div className="space-y-6">
       {(p[section] as unknown as (Record<string, unknown> & { id: string; sources: string[] })[]).map((item) => {
         const key = `${section}:${item.id}`;
         if (editing === key) {
@@ -428,7 +409,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
         }
         const name = label(item);
         return (
-          <article key={item.id} className="py-4 first:pt-0 last:pb-0" aria-label={name}>
+          <article key={item.id} aria-label={name}>
             <ItemHeader
               label={name}
               left={
@@ -506,76 +487,74 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <ConflictsPanel profile={p} onResolve={(op) => edit([op])} pending={editMut.isPending} />
       <UnplacedPanel profile={p} edit={edit} pending={editMut.isPending} />
 
-      <Card role="region" aria-labelledby="basics-h">
-        <CardContent>
-          {editing === "basics" ? (
-            <BasicsForm
-              profile={p}
-              onCancel={() => setEditing(null)}
-              onSave={(fields) => (edit([{ op: "setBasics", fields }]), setEditing(null))}
-            />
-          ) : (
-            <header className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h2 id="basics-h" className="text-xl font-semibold tracking-tight">
-                  {p.basics.name}
-                </h2>
-                {p.basics.headline && <p className="mt-0.5 text-muted-foreground">{p.basics.headline}</p>}
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                  {[p.basics.location, p.basics.email, p.basics.phone].filter(Boolean).map((x) => (
-                    <span key={x}>{x}</span>
-                  ))}
-                  {p.basics.links.map((l) => (
-                    <a
-                      key={l.id}
-                      href={l.url}
-                      className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {l.label}
-                    </a>
-                  ))}
-                </p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => setEditing("basics")}>
-                <Pencil data-icon="inline-start" />
-                Edit details
-              </Button>
-            </header>
-          )}
-          <div className="mt-6 border-t pt-4 text-sm leading-6">
-            <p id="summary-h" className="mb-1 font-medium">
-              Summary
-            </p>
-            <EditableText
-              label="summary"
-              value={p.basics.summary?.text ?? ""}
-              placeholder="Add a short summary"
-              onSave={(text) => edit([{ op: "setSummary", text }])}
-            />
-            {p.basics.summary && <SourceBadges sources={p.basics.summary.sources} className="mt-1" />}
-          </div>
-        </CardContent>
-      </Card>
+      <section aria-labelledby="basics-h">
+        {editing === "basics" ? (
+          <BasicsForm
+            profile={p}
+            onCancel={() => setEditing(null)}
+            onSave={(fields) => (edit([{ op: "setBasics", fields }]), setEditing(null))}
+          />
+        ) : (
+          <header className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 id="basics-h" className="text-xl font-semibold tracking-tight">
+                {p.basics.name}
+              </h2>
+              {p.basics.headline && <p className="mt-0.5">{p.basics.headline}</p>}
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {[p.basics.location, p.basics.email, p.basics.phone].filter(Boolean).map((x) => (
+                  <span key={x}>{x}</span>
+                ))}
+                {p.basics.links.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.url}
+                    className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setEditing("basics")}>
+              <Pencil data-icon="inline-start" />
+              Edit details
+            </Button>
+          </header>
+        )}
+        <div className="mt-6 text-sm leading-6">
+          <p id="summary-h" className="mb-1 font-medium">
+            Summary
+          </p>
+          <EditableText
+            label="summary"
+            value={p.basics.summary?.text ?? ""}
+            placeholder="Add a short summary"
+            onSave={(text) => edit([{ op: "setSummary", text }])}
+          />
+          {p.basics.summary && <SourceBadges sources={p.basics.summary.sources} className="mt-1" />}
+        </div>
+      </section>
 
-      <SectionCard id="exp-h" title="Experience" action={addButton("experience", "Add a role")}>
+      <PageSection id="exp-h" title="Experience" action={addButton("experience", "Add a role")}>
         {sectionItems("experience", (x) => `${x.title} at ${x.company}`)}
-      </SectionCard>
+      </PageSection>
 
-      <SectionCard id="proj-h" title="Projects" action={addButton("projects", "Add a project")}>
+      <PageSection id="proj-h" title="Projects" action={addButton("projects", "Add a project")}>
         {sectionItems("projects", (x) => String(x.name))}
-      </SectionCard>
+      </PageSection>
 
-      <SectionCard id="edu-h" title="Education" action={addButton("education", "Add education")}>
+      <PageSection id="edu-h" title="Education" action={addButton("education", "Add education")}>
         {sectionItems("education", (x) => String(x.institution))}
-      </SectionCard>
+      </PageSection>
 
-      <SectionCard id="skills-h" title="Skills">
+      <PageSection id="skills-h" title="Skills">
         <dl className="space-y-3">
           {skillsByCat.map(([cat, skills]) => (
             <div key={cat} className="grid gap-x-6 gap-y-1.5 sm:grid-cols-[140px_1fr]">
@@ -615,20 +594,20 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
           A dashed border means the skill is listed but no bullet or project mentions it yet.
         </p>
         <SkillForm onAdd={(name, category) => edit([{ op: "addSkill", name, category }])} />
-      </SectionCard>
+      </PageSection>
 
-      <SectionCard id="cert-h" title="Certifications" action={addButton("certifications", "Add a certification")}>
+      <PageSection id="cert-h" title="Certifications" action={addButton("certifications", "Add a certification")}>
         {p.certifications.length === 0 && adding !== "certifications" && (
           <p className="text-sm text-muted-foreground">None yet.</p>
         )}
         {sectionItems("certifications", (x) => String(x.name))}
-      </SectionCard>
+      </PageSection>
 
       {p.publications.length > 0 && (
-        <SectionCard id="pub-h" title="Publications">
-          <ul className="divide-y">
+        <PageSection id="pub-h" title="Publications">
+          <ul className="space-y-6">
             {p.publications.map((x) => (
-              <li key={x.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <li key={x.id} className="flex items-start justify-between gap-3">
                 <div className="min-w-0 text-sm">
                   <p className="font-medium">{x.title}</p>
                   <p className="text-muted-foreground">{[x.venue, formatCvDate(x.date)].filter(Boolean).join(", ")}</p>
@@ -645,11 +624,11 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </PageSection>
       )}
 
       {p.extraSections.map((s) => (
-        <SectionCard key={s.id} id={`${s.id}-h`} title={s.title}>
+        <PageSection key={s.id} id={`${s.id}-h`} title={s.title}>
           <ul className="space-y-1">
             {s.items.map((it, i) => (
               <li key={it.id} className="group grid grid-cols-[1fr_auto] items-start gap-1 text-sm leading-6">
@@ -669,11 +648,11 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </PageSection>
       ))}
 
       {p.languages.length > 0 && (
-        <SectionCard id="lang-h" title="Languages">
+        <PageSection id="lang-h" title="Languages">
           <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {p.languages.map((l) => (
               <li key={l.id}>
@@ -682,7 +661,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </PageSection>
       )}
     </div>
   );
