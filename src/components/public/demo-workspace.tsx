@@ -160,7 +160,7 @@ export function DemoWorkspace({
             </Alert>
           )}
           <section aria-labelledby="examples">
-            <h2 id="examples" className="font-medium">
+            <h2 id="examples" className="font-heading text-xl font-medium">
               Open an example
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">

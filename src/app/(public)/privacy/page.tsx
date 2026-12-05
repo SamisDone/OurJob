@@ -13,7 +13,7 @@ const GEMINI_TERMS = "https://ai.google.dev/gemini-api/terms";
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-lg font-semibold tracking-tight">
+      <h2 id={id} className="font-heading text-xl font-medium">
         {title}
       </h2>
       <div className="space-y-3 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_strong]:font-medium [&_strong]:text-foreground">
@@ -26,7 +26,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function PrivacyPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 pt-12 pb-20 md:px-8 md:pt-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
+      <h1 className="font-heading text-3xl font-medium">Privacy</h1>
       <p className="mt-3 text-lg text-muted-foreground">
         What OurJob stores, what it sends to Google, and how to delete it. Updated 5 December 2026.
       </p>

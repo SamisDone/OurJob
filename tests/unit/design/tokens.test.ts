@@ -23,12 +23,12 @@ const spec: Record<string, { light: [string, string]; dark: [string, string] }> 
   success: { light: ["#107D32", "#E9F7EE"], dark: ["#3FCF6E", "#0F2A19"] },
   warning: { light: ["#A35200", "#FFF4E0"], dark: ["#F5A524", "#2E2008"] },
   destructive: { light: ["#C4232E", "#FDECEC"], dark: ["#FF6369", "#3A1416"] },
-  info: { light: ["#0062CC", "#EAF3FF"], dark: ["#52A8FF", "#0B2340"] },
+  info: { light: ["#035A69", "#E0F2F6"], dark: ["#86C3CE", "#0F2B31"] },
 };
 
-// The neutral backgrounds they sit on: background and card. oklch(1 0 0) is
-// white; oklch(0.145 0 0) and oklch(0.205 0 0) are the dark background and card.
-const SURFACES = { light: ["#FFFFFF"], dark: ["#0A0A0A", "#171717"] };
+// The surfaces text sits on, read from the theme: page, card and popover.
+const surfaces = (t: Record<string, string>) => [t.background, t.card, t.popover];
+const SURFACES = { light: surfaces(light), dark: surfaces(dark) };
 
 describe("status colors", () => {
   it("match DESIGN.md in both themes", () => {
@@ -59,5 +59,32 @@ describe("status colors", () => {
 
   it("use info for the focus ring", () => {
     expect(css).toMatch(/--ring: var\(--info\);/);
+  });
+});
+
+describe("theme text", () => {
+  const pairs = [
+    ["foreground", "background"],
+    ["foreground", "card"],
+    ["muted-foreground", "background"],
+    ["muted-foreground", "muted"],
+    ["muted-foreground", "card"],
+    ["primary-foreground", "primary"],
+    ["sidebar-foreground", "sidebar"],
+    ["sidebar-primary-foreground", "sidebar-primary"],
+  ] as const;
+
+  it("passes WCAG AA (4.5:1) in both themes", () => {
+    for (const [name, t] of [["light", light], ["dark", dark]] as const) {
+      for (const [fg, bg] of pairs) {
+        expect(t[fg], `${name} --${fg} is hex`).toBeDefined();
+        expect(t[bg], `${name} --${bg} is hex`).toBeDefined();
+        expect(contrastRatio(t[fg], t[bg]), `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps the petrol accent as the primary and the info color", () => {
+    expect(light.primary).toBe(light.info);
   });
 });

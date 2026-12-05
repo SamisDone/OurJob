@@ -46,7 +46,7 @@ export default async function SignInPage({
     <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-16">
       <div className="w-full max-w-sm">
         <Wordmark className="text-lg" />
-        <h1 className="mt-10 text-2xl font-semibold tracking-tight">Sign in</h1>
+        <h1 className="mt-10 font-heading text-3xl font-medium">Sign in</h1>
         <p className="mt-2 text-muted-foreground">Tailored CVs and fresh remote jobs, every morning.</p>
         <form
           className="mt-8"

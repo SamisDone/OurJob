@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CvPreview } from "@/components/cv/cv-preview";
-import { LookSwitch } from "@/components/design/look-switch";
 import { Combobox } from "@/components/forms/combobox";
 import { DropZone } from "@/components/forms/drop-zone";
 import { SourceBadges } from "@/components/forms/source-badges";
@@ -87,7 +86,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-6 border-t py-10">
       <div className="mb-6 space-y-1">
-        <h2 id={`${id}-h`} className="font-heading text-xl font-semibold tracking-tight">
+        <h2 id={`${id}-h`} className="font-heading text-2xl font-medium">
           {title}
         </h2>
         {intro && <p className="max-w-prose text-muted-foreground">{intro}</p>}
@@ -143,12 +142,10 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
       <header className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <Wordmark />
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Style tile</h1>
+          <h1 className="font-heading text-3xl font-medium">Style tile</h1>
           <p className="max-w-prose text-muted-foreground">
-            Current look: standard shadcn/ui (nova, neutral) in Geist with four status colors. Proposed look: warm
-            ink neutrals, Schibsted Grotesk for text, Newsreader for headings and the score, and one petrol accent
-            that means &ldquo;act here&rdquo; (main button, links, focus, new). Sample person: {label}. Screens with
-            fictional data:{" "}
+            Warm ink neutrals, Schibsted Grotesk for text, Newsreader for headings and the score, and one petrol
+            accent that means &ldquo;act here&rdquo;. Sample person: {label}. Screens with fictional data:{" "}
             <Link className="underline underline-offset-4" href="/preview/today">
               Today
             </Link>{" "}
@@ -159,13 +156,10 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
             .
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <LookSwitch />
-          <ThemeControl />
-        </div>
+        <ThemeControl />
       </header>
 
-      <Section id="color" title="Color" intro="Neutral everywhere. Color only carries meaning, never decoration.">
+      <Section id="color" title="Color" intro="Warm neutrals. Petrol means act here; green, amber and red carry status. No decoration.">
         <div className="grid gap-8 lg:grid-cols-2">
           <Sub title="Theme">
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -192,9 +186,9 @@ export function StyleTile({ viewer }: { viewer: Viewer }) {
 
       <Section id="type" title="Type" intro="One face for text, one for headings. Numbers use the text face.">
         <div className="space-y-3">
-          <p className="font-heading text-2xl font-semibold tracking-tight">Page title, 24 px semibold</p>
-          <p className="font-heading text-xl font-semibold tracking-tight">Section title, 20 px semibold</p>
-          <p className="font-medium">Card title, 16 px medium</p>
+          <p className="font-heading text-3xl font-medium">Page title, Newsreader 30 px medium</p>
+          <p className="font-heading text-xl font-medium">Section title, Newsreader 20 px medium</p>
+          <p className="font-medium">Label, Schibsted Grotesk 16 px medium</p>
           <p>Body text, 16 px. Short sentences, plain verbs, sentence case.</p>
           <p className="text-sm text-muted-foreground">Secondary text, 14 px muted. Company, source and date lines.</p>
           <p className="text-sm">

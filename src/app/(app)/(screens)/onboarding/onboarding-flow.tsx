@@ -115,7 +115,7 @@ function ProgressSteps({ current, href }: { current: number; href: (step: number
 function StepTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 space-y-1.5">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="font-heading text-3xl font-medium">{title}</h1>
       {children && <p className="max-w-prose text-muted-foreground">{children}</p>}
     </div>
   );

@@ -501,7 +501,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
         ) : (
           <header className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 id="basics-h" className="text-xl font-semibold tracking-tight">
+              <h2 id="basics-h" className="font-heading text-xl font-medium">
                 {p.basics.name}
               </h2>
               {p.basics.headline && <p className="mt-0.5">{p.basics.headline}</p>}

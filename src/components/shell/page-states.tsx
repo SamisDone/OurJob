@@ -45,7 +45,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-1.5">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-3xl font-medium">{title}</h1>
         <p className="max-w-prose text-muted-foreground">{description}</p>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -76,7 +76,7 @@ export function PageSection({
     <section aria-labelledby={region ? id : undefined} className={className}>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h2 id={id} className="font-heading text-lg font-semibold tracking-tight">
+          <h2 id={id} className="font-heading text-xl font-medium">
             {title}
           </h2>
           {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}

@@ -48,7 +48,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       )}
 
       <section aria-labelledby="hero" className="max-w-2xl">
-        <h1 id="hero" className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+        <h1 id="hero" className="font-heading text-4xl font-medium text-balance md:text-5xl">
           Tailored CVs and fresh remote jobs, every morning.
         </h1>
         <p className="mt-5 text-lg text-pretty text-muted-foreground">
@@ -70,7 +70,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <div className="space-y-12">
           {SECTIONS.map((s, i) => (
             <section key={s.title} aria-labelledby={`s${i}`} className="max-w-prose">
-              <h2 id={`s${i}`} className="text-lg font-semibold tracking-tight">
+              <h2 id={`s${i}`} className="font-heading text-xl font-medium">
                 {s.title}
               </h2>
               <p className="mt-2 text-muted-foreground">{s.body}</p>

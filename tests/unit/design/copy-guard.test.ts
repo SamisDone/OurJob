@@ -45,8 +45,13 @@ describe("copy and look guard (DESIGN.md 9 and 10)", () => {
     expect(hits).toEqual([]);
   });
 
-  it("loads Geist Sans and Geist Mono through next/font", () => {
+  it("loads Schibsted Grotesk, Newsreader and Geist Mono through next/font", () => {
     const fonts = readFileSync("src/app/fonts.ts", "utf8");
-    expect(fonts).toMatch(/import\s*\{\s*Geist,\s*Geist_Mono[^}]*\}\s*from\s*["']next\/font\/google["']/);
+    const google = fonts.match(/import\s*\{([^}]*)\}\s*from\s*["']next\/font\/google["']/)?.[1] ?? "";
+    const names = google.split(",").map((n) => n.trim()).filter(Boolean).sort();
+    expect(names).toEqual(["Geist_Mono", "Newsreader", "Schibsted_Grotesk"]);
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(css).toMatch(/--font-sans: var\(--font-schibsted\)/);
+    expect(css).toMatch(/--font-heading: var\(--font-newsreader\)/);
   });
 });

@@ -2,15 +2,15 @@
 
 Pratik cares about good design. This doc is the design system and the screen-by-screen UX. Follow it exactly; when something is missing, decide in the spirit of the principles below and log it in `DECISIONS.md`.
 
-## 1. Concept: a clean, familiar shadcn/ui app
+## 1. Concept: warm ink, set like a document
 
-OurJob looks and feels like a well-made, standard shadcn/ui app, in the spirit of the official shadcn examples, Linear and Vercel: neutral surfaces, clear type, generous space, and components people already know how to use. The product earns its character from what it shows (real jobs, his CV, honest scores), not from decoration.
+OurJob is built on shadcn/ui components but does not look like a shadcn template. It reads like a well-set document: warm off-white paper and warm near-black ink, headings in a reading serif, plain text in a sturdy grotesk, and one petrol accent for the thing to do next. The product earns its character from what it shows (real jobs, his CV, honest scores) and from type, not from decoration or a metaphor.
 
-- **Standard components, standard look.** shadcn/ui on Radix with its current default style (nova), base color neutral, CSS variables on. Use the components as the CLI ships them; change them only to add the status variants in section 3 or to meet section 8.
-- **Neutral by default, color for meaning.** Everything is black, white and neutral grays. Color appears only through four status colors (success, warning, destructive, info) and only for what they mean.
+- **shadcn behavior, our look.** shadcn/ui on Radix (style nova), CSS variables on. Components keep their structure and behavior; the theme (colors, fonts, radius) is ours, and component classes change only where the type system or section 8 needs it.
+- **Ink, petrol and status.** Surfaces and text are warm neutrals. Petrol means "act here": the main button, the selected place, links, focus and "New". Green, amber and red appear only for their status meanings.
 - **Calm and roomy.** 16 px body text, comfortable table rows, wide page padding, one primary button per view, details on demand.
 
-(Changed 2026-10-29 from "index card and ballpoint", which Sam and Pratik found confusing and cramped. See DECISIONS.md.)
+(Changed 2026-10-29 from "index card and ballpoint", which Sam and Pratik found confusing and cramped, and on 2026-12-05 from the stock shadcn look, which read as a template. See DECISIONS.md.)
 
 ## 2. Principles
 
@@ -23,11 +23,22 @@ OurJob looks and feels like a well-made, standard shadcn/ui app, in the spirit o
 
 ## 3. Tokens
 
-The theme lives in `src/app/globals.css` as shadcn/ui CSS variables (`:root` and `.dark`), exposed to Tailwind with `@theme inline`. `components.json` records the setup: style `radix-nova`, base color `neutral`, CSS variables on, icon library `lucide`. Never hard-code colors in components; use the theme classes (`bg-background`, `text-muted-foreground`, `bg-success-soft`, ...).
+The theme lives in `src/app/globals.css` as shadcn/ui CSS variables (`:root` and `.dark`), exposed to Tailwind with `@theme inline`. `components.json` records the shadcn setup (style `radix-nova`, CSS variables on, icon library `lucide`); its base color only matters when the CLI adds a component, and the theme values below replace it. Never hard-code colors in components; use the theme classes (`bg-background`, `text-muted-foreground`, `bg-success-soft`, ...).
 
 ### Color
 
-The neutral palette is the shadcn neutral theme, unchanged, with one exception: the dark sidebar's primary color is neutral, not the stock blue, because blue is reserved for info.
+Every theme value is a hex in `:root` and `.dark` (border and input in dark use a translucent oklch), so the contrast test can read it.
+
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `--background` | `#FCFBF8` | `#110F0D` | Page: warm off-white, warm near-black |
+| `--foreground` | `#1D1713` | `#F1EEEA` | Ink |
+| `--card`, `--popover` | `#FEFEFC` | `#1A1614`, `#1C1916` | Real layers and objects |
+| `--muted`, `--secondary` | `#F3F0EB` | `#25211E` | Quiet fills (table headers, selected chips) |
+| `--muted-foreground` | `#69625B` | `#ADA7A0` | Secondary text, AA on page, card and muted |
+| `--border`, `--input` | `#E2DDD8`, `#D5D0C9` | 11 %, 17 % of the ink | Lines and field edges |
+| `--primary` | `#035A69` on `#FBFAF7` | `#7FBDC8` on `#04191E` | Petrol: the main action |
+| `--sidebar` | `#F7F5F1` | `#0D0B09` | Sidebar, a step off the page |
 
 Four status colors, each a text color and a soft background, in both themes:
 
@@ -36,28 +47,30 @@ Four status colors, each a text color and a soft background, in both themes:
 | `--success`, `--success-soft` | `#107D32` on `#E9F7EE` | `#3FCF6E` on `#0F2A19` | Strong match, open to you, applied, matched keywords |
 | `--warning`, `--warning-soft` | `#A35200` on `#FFF4E0` | `#F5A524` on `#2E2008` | Partial match, unclear location, late search |
 | `--destructive`, `--destructive-soft` | `#C4232E` on `#FDECEC` | `#FF6369` on `#3A1416` | Missing skills and keywords, errors, delete |
-| `--info`, `--info-soft` | `#0062CC` on `#EAF3FF` | `#52A8FF` on `#0B2340` | New jobs, links, focus (`--ring` is `--info`) |
+| `--info`, `--info-soft` | `#035A69` on `#E0F2F6` | `#86C3CE` on `#0F2B31` | Petrol as text: new jobs, links, focus (`--ring` is `--info`) |
 
 Rules:
-- Use color only for these meanings. Everything else stays neutral: no colored headings, accents or decorative fills.
+- Use color only for these meanings, and petrol only for "act here" (primary, info). Everything else stays in the warm neutrals: no colored headings or decorative fills.
 - Badge has a variant for each (`success`, `warning`, `destructive`, `info`), plus the stock `default`, `secondary` and `outline`. Alert has `default`, `destructive` and `warning`.
 - Never signal by color alone: a status badge always has words ("Strong match", "Missing"), and highlights in the job post carry "matched keyword" or "missing keyword" in their accessible name.
-- Every status pair passes WCAG AA (4.5:1) as text on its soft background and on the page and card backgrounds, in both themes. `tests/unit/design/tokens.test.ts` enforces it.
+- Every status pair passes WCAG AA (4.5:1) as text on its soft background and on the page, card and popover backgrounds, in both themes, and so do ink, muted text and the primary button label. `tests/unit/design/tokens.test.ts` enforces it.
 - The CV preview stays a white sheet with black type in both themes (`--cv-paper`, `--cv-ink`), because it shows what prints.
 
 ### Type
 
-- **UI:** Geist Sans for everything, loaded with `next/font` (`--font-geist-sans`).
+- **Text:** Schibsted Grotesk for all UI text (`font-sans`, `--font-schibsted`).
+- **Headings:** Newsreader (`font-heading`, `--font-newsreader`, optical sizes on) at medium weight with normal tracking, for page titles (`text-3xl`), section titles (`text-xl`), dialog and sheet titles, the wordmark and the ATS score number. Small labels (step titles, tracker columns, table headers) stay in Schibsted Grotesk.
 - **Numbers:** in the text's own font and figures. Geist Mono is only for the LaTeX source view and keyboard keys.
+- All three load with `next/font/google`.
 - **CV preview:** Latin Modern Roman (the same design as the Computer Modern his template renders in Overleaf). The HTML preview mirrors `templates/resume-sample.tex`: small-caps name, section rules, one-line role headings with italic dates on the right, bold key phrases, italic `Tech:` lines.
 
-Sizes are Tailwind's defaults. Body text is 16 px (`text-base`). Table text is 14 px (`text-sm`) at the smallest; nothing a person reads to decide is smaller than 14 px. Page titles are `text-2xl` semibold. Body line length max 72 characters. Sentence case everywhere. No all-caps labels.
+Sizes are Tailwind's defaults. Body text is 16 px (`text-base`). Table text is 14 px (`text-sm`) at the smallest; nothing a person reads to decide is smaller than 14 px. Page titles are Newsreader `text-3xl` medium. Body line length max 72 characters. Sentence case everywhere. No all-caps labels.
 
 ### Space, radius, elevation
 
 - Page padding: 24 px on phones, 32 px from `md`, 40 px from `lg` (`Page` in `src/components/shell/page-states.tsx`). Wide pages (tables, the tailor workspace) go up to 1440 px; reading pages to 1024 px.
 - Table rows are about 56 px tall (`h-14` cells), with 16 px cell padding.
-- Radius and elevation are shadcn's defaults (`--radius: 0.625rem`). Cards and tables use borders; popovers, menus and sheets use the stock shadows.
+- Radius is 6 px (`--radius: 0.375rem`), tighter than shadcn's default; elevation is shadcn's default. Cards and tables use borders; popovers, menus and sheets use the stock shadows.
 - Parts of a page are `PageSection`s: an h2, one muted sentence, then the content, separated by space (48 px). No Card frame around a section and no box inside a box. Cards are only for real objects you move or pick (tracker cards, choice cards); Alerts only for warnings.
 
 ### Motion
@@ -222,7 +235,7 @@ Icons: lucide-react only, at the component defaults (16 px in buttons and menus)
 
 ## 8. Accessibility
 
-- WCAG 2.2 AA. Visible focus: shadcn's focus ring in `--ring`, which is the info blue.
+- WCAG 2.2 AA. Visible focus: shadcn's focus ring in `--ring`, which is the petrol info color.
 - Full keyboard paths for every action, including drag and drop alternatives.
 - Live regions for tailoring progress and toasts.
 - Highlights in the job post are `<mark>` elements with accessible labels ("matched keyword", "missing keyword").
@@ -241,12 +254,12 @@ Icons: lucide-react only, at the component defaults (16 px in buttons and menus)
 
 ## 10. Quality bar
 
-The goal is a clean, familiar app that looks like it was made with care. A screen is not done until it passes all of this.
+The goal is a clean, familiar app that looks like it was made with care, and like OurJob rather than a template. A screen is not done until it passes all of this.
 
 ### 10.1 Use the system
-- shadcn/ui components and their stock look. Do not restyle primitives to a custom brand; do not hand-build what a shadcn component already does.
-- Geist Sans, Lucide icons. Geist Mono only for code. No second icon set.
-- Neutral everywhere; the four status colors only for their meanings.
+- shadcn/ui components with the theme in section 3. Change the theme tokens before changing a component; do not hand-build what a shadcn component already does.
+- Schibsted Grotesk for text, Newsreader for headings, Lucide icons. Geist Mono only for code. No second icon set.
+- Warm neutrals everywhere; petrol only for "act here"; the status colors only for their meanings.
 
 ### 10.2 Avoid
 - Decoration: gradients, gradient text, glows, glassmorphism, blurred blobs, noise textures, colored accents without a meaning.
@@ -262,7 +275,7 @@ The goal is a clean, familiar app that looks like it was made with care. A scree
 `/design` (dev only; `ENABLE_DESIGN_TILE=1` shows it in a production build) shows the theme in both modes, the status colors and badges, type, every component in use, and the screen states. Update it when components change. The dev-only routes `/preview/today`, `/preview/tailor` and `/preview/tracker` show those screens with fictional data inside the real shell (`?state=` for loading, empty, error, late, paste and working).
 
 ### 10.4 Side-by-side check
-Put the screenshot next to the official shadcn example of a similar screen (dashboard, tasks table, settings, sidebar). It should look like it belongs to the same family, and be at least as clear and roomy.
+Put the screenshot next to the official shadcn example of a similar screen (dashboard, tasks table, settings, sidebar). It should be at least as clear and roomy, and it should not be mistaken for it.
 
 ## 11. Review loop
 

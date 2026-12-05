@@ -551,3 +551,14 @@ Monospace and tabular digits in regular text read as generated UI (unslop KR-19,
 ## 2026-12-05: Unbuilt pages are hidden, not placeholders
 
 Companies and the job detail page showed "Coming soon" with build-phase names ("arrives in Phase 4"), which a visitor from the CV link reads as an unfinished product (unslop XP-33, US-009). Companies is out of the nav and both routes are deleted, so their addresses fall through to the signed-in 404 (`[...missing]`). Deleting the routes, instead of calling `notFound()` in them, keeps the real 404 status: pages under `(screens)` sit inside a loading boundary that starts streaming with status 200. The routes and the nav entry come back with the features. Same audit: page sections are `PageSection`s with no card frame, the logo tile is a text wordmark, empty-state icons have no tile, and buttons scale to 0.96 on press.
+
+## 2026-12-05: Warm ink look instead of stock shadcn
+
+With the unslop fixes in, the app read as "careful stock shadcn": correct, but a template, which matters now that the link goes on Sam's CV. Sam approved a proposed look on the style tile and asked for it everywhere. Components and behavior stay shadcn; the theme is ours:
+
+- Fonts: Schibsted Grotesk for text and Newsreader (optical sizes) for headings, the wordmark and the score, replacing Geist Sans, the face most tied to the shadcn and Vercel look. Popular AI-template faces (Inter, Fraunces, Instrument Serif, Space Grotesk, DM Sans) were ruled out. Headings are medium weight with normal tracking: semibold serif read heavy at 18 to 20 px.
+- Colors: warm off-white and warm near-black instead of pure grays, all as hex so the contrast test reads them. One petrol accent (`#035A69` light, `#7FBDC8` dark) means "act here": it is the primary and the info color, so the separate info blue is gone and the palette is ink, petrol, and the green, amber and red statuses. Purple and a second blue were avoided (AI accents, and too close to info).
+- Radius 6 px instead of 10 px.
+- Unchanged: the CV preview, layouts, spacing, status colors and every component's behavior. Not a metaphor this time: "index card" was dropped for being confusing and cramped, so the character comes from type and color only.
+
+DESIGN.md sections 1, 3, 8, 10.1 and 10.4 were rewritten to match. `tokens.test.ts` now also checks ink, muted text, the primary label and the sidebar in both themes.
