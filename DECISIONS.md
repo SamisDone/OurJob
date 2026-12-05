@@ -748,6 +748,19 @@ Every screen at 1440 and 390 px in light and dark, plus 1024 px for Today, Tailo
 - **Job page at 1024 px**: the 380 px facts column left the post 260 px wide, since the sidebar takes 256 px of the 1024. The two columns start at 1280 px (DESIGN.md 5.5 updated); below that the page reads as one column, facts first.
 - **Job page on phones**: Save and Dismiss wrap together instead of Dismiss alone on a line.
 - **Settings**: "Last 1 runs" reads "The last run".
-- **One element removed**: the landing page's "Free, with your own Gemini key" section ended with a sentence about the tracker, which belongs to no section there; it is gone. The Tailor screen has two buttons that both start a new job post ("New job post" in the header, "New post" in the job post section); the second goes once the `a11y-pass` branch, which edits that file, is merged. The other screens had nothing to remove that would not lose information.
+- **One element removed**: the landing page's "Free, with your own Gemini key" section ended with a sentence about the tracker, which belongs to no section there; it is gone. The Tailor screen has two buttons that both start a new job post ("New job post" in the header, "New post" in the job post section); the second is removed with the accessibility pass (below). The other screens had nothing to remove that would not lose information.
 
 The Companies e2e test now waits for the save toast before reloading: the row changes before the save, so a reload under parallel load could beat it.
+
+## 2026-12-05: Accessibility pass
+
+`tests/e2e/a11y.spec.ts` scans every page and the main overlays (job sheet, command palette with results, account menu or phone menu, a tailored CV and each of its tabs, Tailor again, the missing keyword menu, the "I have this" sheet) with axe (`@axe-core/playwright`, a dev dependency) for WCAG 2.2 A and AA, on desktop and phone, in light and dark. Any WCAG violation fails the test; axe's best-practice findings are attached to the report only.
+
+Fixed from its findings: accessible names now hold the visible text (WCAG 2.5.3) for the source badges, the profile's edit buttons, tracker notes, the account menu and the header's Search button, which also announces its Ctrl K shortcut; the AI tier radios have names; the palette's "Searching" row sits outside the listbox, which may hold only options; CommandDialog's hidden title moved inside the dialog; the job post on the Tailor screen is a focusable region so keys scroll it; LaTeX line numbers and inactive tabs reach 4.5:1. Local shadcn changes are listed in DESIGN.md 6.
+
+Finishing it found three more things:
+- **The phone CI failure** ("Not for this job" could not be clicked) came from the design pass: `PageHeader`'s actions group kept `shrink-0` in a wrapping row, so Tailor's four buttons stayed on one line and made the page 534 px wide on a 390 px phone. Radix's scroll lock reads extra page width as a scrollbar and pads the body by it (144 px), which squeezed the page and moved the open menu below the screen. The actions group now has `max-w-full`, and the axe spec also fails any page wider than its window (reflow, WCAG 1.4.10).
+- **Open menus skip one axe rule.** A Radix menu is modal: it marks the rest of the page `aria-hidden` and traps focus inside the menu, so nothing hidden can be focused. axe accepts this for `aria-modal` dialogs but reports it for menus ("aria-hidden-focus"), so the scans of an open menu turn that one rule off. Making menus non-modal instead was tried and dropped: reopening the Companies row menu right after choosing an item stopped working.
+- **The account avatar is decorative** (`aria-hidden`): its initial came first in the button's name ("N Account: Nadia Chowdhury").
+
+Started in a second session and finished in the main one (the second session stopped answering). The Tailor screen's "New post" button in the job post section, which did the same as "New job post" in the header, is removed in the same change (the design pass's one removal for that screen).

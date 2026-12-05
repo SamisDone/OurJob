@@ -57,13 +57,10 @@ test("onboarding builds, reviews and confirms a profile, then saves preferences"
     "Feb 2020 to Apr 2023",
   );
 
-  // Source badges show where items came from.
-  await expect(
-    page
-      .getByRole("article", { name: "Senior Backend Engineer at Parcelwise" })
-      .getByLabel("From CV, LinkedIn")
-      .first(),
-  ).toBeVisible();
+  // Source badges show where items came from (read out as one screen reader line).
+  const parcelwise = page.getByRole("article", { name: "Senior Backend Engineer at Parcelwise" });
+  await expect(parcelwise.getByText("From CV, LinkedIn", { exact: true }).first()).toBeAttached();
+  await expect(parcelwise.getByText("LinkedIn", { exact: true }).first()).toBeVisible();
 
   // Edit a bullet in place; it saves as a new version.
   await page.getByRole("button", { name: "Edit bullet 3 in Senior Backend Engineer at Parcelwise" }).click();

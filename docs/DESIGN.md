@@ -218,6 +218,9 @@ Local changes to the CLI output, kept small and commented:
 - Badge: `success`, `warning`, `info` variants, and `destructive` on `--destructive-soft`.
 - Alert: a `warning` variant.
 - `src/hooks/use-mobile.ts`: reads the media query through `useSyncExternalStore` (the stock hook sets state in an effect, which our lint rules forbid).
+- CommandDialog: its hidden title and description sit inside `DialogContent` (outside it they stayed in every page, outside any landmark).
+- ScrollArea: an optional `viewportLabel` makes the viewport a focusable, named region, for text with nothing focusable inside, so keys can scroll it.
+- TabsTrigger: inactive tabs use `text-muted-foreground` instead of 60 % of the ink, which fell under 4.5:1.
 
 App components built from them: app shell and account menu (`src/components/shell`), jobs table, job sheet and match badge (`src/components/jobs`), score card, LaTeX view, changes list and highlighted job post (`src/components/tailor`), CV sheet and preview (`src/components/cv`), page header and page states.
 

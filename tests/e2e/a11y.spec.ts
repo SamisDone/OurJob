@@ -15,6 +15,8 @@ const COMPANY = "00000000-0000-4000-8000-0000000000e1";
 const JOB = "00000000-0000-4000-8000-0000000000e2";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+// Left in place after the run: the desktop and phone projects run in separate
+// workers, and one worker's cleanup deleted the rows while the other still used them.
 test.beforeAll(async () => {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
@@ -50,13 +52,40 @@ for (const theme of ["light", "dark"] as const) {
     };
     const wcag: Found[] = [];
     const other: Found[] = [];
-    const scan = async (page: Page, where: string) => {
+    const scan = async (page: Page, where: string, { menuOpen = false } = {}) => {
       await page.waitForLoadState("networkidle");
       // Past entry animations, so colors are final.
       await page.waitForTimeout(300);
-      const r = await new AxeBuilder({ page }).withTags([...WCAG, "best-practice"]).analyze();
+      // Reflow (WCAG 1.4.10): nothing may widen the page past the window. Radix's scroll
+      // lock reads the extra width as a scrollbar and pads the body by it, which once
+      // pushed an open menu off the screen on phones.
+      const width = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth,
+        window: document.documentElement.clientWidth,
+      }));
+      if (width.page > width.window)
+        wcag.push({
+          where,
+          id: "reflow",
+          impact: "serious",
+          help: `page is ${width.page} px wide in a ${width.window} px window`,
+          targets: [],
+        });
+      const axe = new AxeBuilder({ page }).withTags([...WCAG, "best-practice"]);
+      // An open Radix menu is modal: it marks the rest of the page aria-hidden and traps
+      // focus inside the menu, so nothing hidden can be reached. axe accepts that for
+      // aria-modal dialogs but cannot tell for menus, so this one rule is off while a
+      // menu is open (DECISIONS.md, "Accessibility pass").
+      if (menuOpen) axe.disableRules(["aria-hidden-focus"]);
+      const r = await axe.analyze();
       for (const v of r.violations) {
-        const f = { where, id: v.id, impact: v.impact, help: v.help, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) };
+        const f = {
+          where,
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+        };
         (v.tags.some((t) => WCAG.includes(t)) ? wcag : other).push(f);
       }
     };
@@ -115,7 +144,7 @@ for (const theme of ["light", "dark"] as const) {
       await p.keyboard.press("Escape");
     } else {
       await p.getByRole("button", { name: /^Account: / }).click();
-      await scan(p, "account menu");
+      await scan(p, "account menu", { menuOpen: true });
       await p.keyboard.press("Escape");
     }
 
@@ -130,8 +159,11 @@ for (const theme of ["light", "dark"] as const) {
     await p.getByRole("button", { name: "Tailor again" }).click();
     await scan(p, "Tailor again dialog");
     await p.keyboard.press("Escape");
-    await p.getByRole("button", { name: /: missing\. Options$/ }).first().click();
-    await scan(p, "missing keyword menu");
+    await p
+      .getByRole("button", { name: /: missing\. Options$/ })
+      .first()
+      .click();
+    await scan(p, "missing keyword menu", { menuOpen: true });
     await p.getByRole("menuitem", { name: "I have this" }).click();
     await scan(p, "I have this sheet");
     await ctx.close();
@@ -141,12 +173,3 @@ for (const theme of ["light", "dark"] as const) {
     expect(wcag, wcag.map((x) => `${x.where}: ${x.id} (${x.help}) ${x.targets.join(" | ")}`).join("\n")).toEqual([]);
   });
 }
-
-test.afterAll(async () => {
-  const sql = postgres(url, { max: 1, onnotice: () => {} });
-  try {
-    await sql`delete from companies where id = ${COMPANY}`;
-  } finally {
-    await sql.end();
-  }
-});

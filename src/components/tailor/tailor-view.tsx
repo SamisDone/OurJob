@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleAlert, RotateCw, Copy, Download, ExternalLink, FilePlus2, Pencil } from "lucide-react";
+import { ChevronDown, CircleAlert, RotateCw, Copy, Download, ExternalLink, FilePlus2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -25,7 +25,14 @@ import { ChangesList, type CvChange } from "./changes-list";
 import { LatexView } from "./latex-view";
 import { MarkedPost, type Mark } from "./marked-post";
 import { ScoreCard, type ScorePart } from "./score-card";
-import { BulletEditor, HaveThisSheet, RetailorDialog, type EditableGroup, type Place, type RetailorChoice } from "./tailor-actions";
+import {
+  BulletEditor,
+  HaveThisSheet,
+  RetailorDialog,
+  type EditableGroup,
+  type Place,
+  type RetailorChoice,
+} from "./tailor-actions";
 import { useTailorRun } from "./use-tailor-run";
 
 const DESCRIPTION = "Paste a job post and get your CV rewritten for it, ready to open in Overleaf.";
@@ -388,13 +395,6 @@ export function TailorResultView({
                 are highlighted.
               </>
             }
-            action={newPost(
-              <>
-                <Pencil data-icon="inline-start" />
-                New post
-              </>,
-              { variant: "ghost", size: "sm" },
-            )}
           >
             <ScrollArea className="h-96 rounded-lg border" viewportLabel="Job post text">
               <div className="p-4">

@@ -32,7 +32,8 @@ export function displayName(user: AccountUser): string {
 
 export function UserAvatar({ user, className }: { user: AccountUser; className?: string }) {
   return (
-    <Avatar className={className}>
+    // Decorative: the name always sits next to it, and the initial would be read first.
+    <Avatar aria-hidden className={className}>
       {user.image && <AvatarImage src={user.image} alt="" referrerPolicy="no-referrer" />}
       <AvatarFallback>{displayName(user).charAt(0).toUpperCase()}</AvatarFallback>
     </Avatar>
