@@ -547,3 +547,7 @@ Sam wants the OurJob link on their CV and the app open to anyone, at no cost. Ge
 ## 2026-12-05: Plain numerals
 
 Monospace and tabular digits in regular text read as generated UI (unslop KR-19, TY-1), so numbers now use Geist Sans with its own figures. Geist Mono stays only for the LaTeX source view and keyboard keys. Replaces DESIGN.md 3 "Numbers: Geist Mono".
+
+## 2026-12-05: Unbuilt pages are hidden, not placeholders
+
+Companies and the job detail page showed "Coming soon" with build-phase names ("arrives in Phase 4"), which a visitor from the CV link reads as an unfinished product (unslop XP-33, US-009). Companies is out of the nav and both routes are deleted, so their addresses fall through to the signed-in 404 (`[...missing]`). Deleting the routes, instead of calling `notFound()` in them, keeps the real 404 status: pages under `(screens)` sit inside a loading boundary that starts streaming with status 200. The routes and the nav entry come back with the features. Same audit: page sections are `PageSection`s with no card frame, the logo tile is a text wordmark, empty-state icons have no tile, and buttons scale to 0.96 on press.

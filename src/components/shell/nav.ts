@@ -1,4 +1,4 @@
-import { Building2, FileText, Settings, SquareKanban, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { FileText, Settings, SquareKanban, Sun, UserRound, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -6,7 +6,6 @@ export const primaryNav: NavItem[] = [
   { href: "/today", label: "Today", icon: Sun },
   { href: "/tailor", label: "Tailor", icon: FileText },
   { href: "/tracker", label: "Tracker", icon: SquareKanban },
-  { href: "/companies", label: "Companies", icon: Building2 },
 ];
 
 /** One tap away on phones, in the bottom bar. The rest is under More. */

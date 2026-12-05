@@ -1,4 +1,4 @@
-import { Clock, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -100,23 +100,6 @@ export function PageFrame({
       <PageHeader title={title} description={description} />
       {children}
     </Page>
-  );
-}
-
-/** A screen that is not in this build yet. Each one is removed as its phase lands. */
-export function ComingSoon({ title, description, children }: { title: string; description: string; children: string }) {
-  return (
-    <PageFrame title={title} description={description}>
-      <Empty className="border border-dashed">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Clock />
-          </EmptyMedia>
-          <EmptyTitle>Coming soon in this build.</EmptyTitle>
-          <EmptyDescription>{children}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    </PageFrame>
   );
 }
 

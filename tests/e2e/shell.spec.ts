@@ -12,7 +12,7 @@ type Route = {
   heading: string;
   /** The heading once the profile is confirmed, when it differs. */
   confirmedHeading?: string;
-  nav: "Today" | "Tailor" | "Tracker" | "Companies" | "Profile" | "Settings";
+  nav: "Today" | "Tailor" | "Tracker" | "Profile" | "Settings";
 };
 
 const ROUTES: Route[] = [
@@ -20,16 +20,16 @@ const ROUTES: Route[] = [
   { path: "/tailor", heading: "Tailor", nav: "Tailor" },
   // Not a tailoring id: the signed-in 404, still under Tailor.
   { path: "/tailor/example-id", heading: "Tailored CV", confirmedHeading: "Page not found", nav: "Tailor" },
-  { path: "/jobs/example-id", heading: "Job", nav: "Today" },
+  // Job details are not built yet: the signed-in 404, still under Today.
+  { path: "/jobs/example-id", heading: "Page not found", nav: "Today" },
   { path: "/tracker", heading: "Tracker", nav: "Tracker" },
-  { path: "/companies", heading: "Companies", nav: "Companies" },
   { path: "/profile", heading: "Profile", nav: "Profile" },
   { path: "/settings", heading: "Settings", nav: "Settings" },
   { path: "/onboarding", heading: "Add your CV", nav: "Profile" },
 ];
 
 /** Pages that need a confirmed profile. */
-const GATED = new Set(["/today", "/tailor", "/tailor/example-id", "/jobs/example-id", "/tracker", "/companies"]);
+const GATED = new Set(["/today", "/tailor", "/tailor/example-id", "/tracker"]);
 /** What a gated page shows once the profile is confirmed. */
 const CONFIRMED: Record<string, (main: Locator) => Promise<void>> = {
   // The feed, or its state before the first search (today.spec.ts may have seeded a job meanwhile).
@@ -107,10 +107,8 @@ for (const kind of ["fresh", "confirmed"] as const) {
               "href",
               "/onboarding",
             );
-          } else if (CONFIRMED[route.path]) {
-            await CONFIRMED[route.path](main);
           } else {
-            await expect(main.getByText("Coming soon in this build.")).toBeVisible();
+            await CONFIRMED[route.path](main);
           }
         }
         await expectActive(page, route.nav, phone);

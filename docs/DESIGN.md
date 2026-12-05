@@ -72,12 +72,11 @@ Sizes are Tailwind's defaults. Body text is 16 px (`text-base`). Table text is 1
 ```
 Desktop (>= 768 px)
 ┌──────────────┬──────────────────────────────────────────────────┐
-│ [■] OurJob   │ [≡] | Today                       [Search  Ctrl K] │
+│ OurJob       │ [≡] | Today                       [Search  Ctrl K] │
 │ Search       ├──────────────────────────────────────────────────┤
 │  Today       │ Page title                                         │
 │  Tailor      │ One sentence on what the page is for.              │
 │  Tracker     │                                                    │
-│  Companies   │                                                    │
 │ You          │                                                    │
 │  Profile     │                                                    │
 │  Settings    │                                                    │
@@ -89,11 +88,11 @@ Mobile (< 768 px): the same Sidebar opens as a sheet from the header's menu butt
 ```
 
 - One shell for every signed-in page, onboarding and the signed-in 404 included. Only sign-in and the dev-only style tile have no shell. It never re-mounts or flashes between pages.
-- **Sidebar:** the shadcn `Sidebar` with `collapsible="icon"`, a `SidebarRail`, and `SidebarInset` for the page. The top of the sidebar is "OurJob" set as text (no logo mark), hidden when collapsed. Groups "Search" (Today, Tailor, Tracker, Companies) and "You" (Profile, Settings). Lucide icons. Collapsed, items show tooltips. The open or collapsed state is remembered in shadcn's `sidebar_state` cookie, read on the server so the first paint has the right width. `Ctrl/Cmd + B` toggles it.
+- **Sidebar:** the shadcn `Sidebar` with `collapsible="icon"`, a `SidebarRail`, and `SidebarInset` for the page. The top of the sidebar is "OurJob" set as text (no logo mark), hidden when collapsed. Groups "Search" (Today, Tailor, Tracker; Companies once it is built) and "You" (Profile, Settings). Lucide icons. Collapsed, items show tooltips. The open or collapsed state is remembered in shadcn's `sidebar_state` cookie, read on the server so the first paint has the right width. `Ctrl/Cmd + B` toggles it.
 - **Header:** `SidebarTrigger`, a vertical separator, breadcrumbs (the section, then the detail page: "Tailor / Tailored CV", "Today / Job", "Profile / Set up"), and a search button on the right that opens the command palette.
 - **Active item on every route:** detail pages light up their parent (`/jobs/[id]` is Today, `/tailor/[id]` is Tailor), onboarding lights up Profile, and the 404 lights up nothing.
 - **Mobile:** the Sidebar's built-in sheet, opened from the header. Choosing a page closes it.
-- Pages that need a confirmed profile still open: an `Empty` state, "Finish your profile first.", one sentence on why the page is empty, and "Continue onboarding" (to the review step when a draft profile exists). Screens not built yet show "Coming soon in this build." with one sentence on what arrives and when.
+- Pages that need a confirmed profile still open: an `Empty` state, "Finish your profile first.", one sentence on why the page is empty, and "Continue onboarding" (to the review step when a draft profile exists). Screens not built yet are hidden: no nav entry, no placeholder page, and their address shows the signed-in 404. Build phases never appear in product copy.
 - **Account menu** in the sidebar footer: a `DropdownMenu` on a large `SidebarMenuButton` with his Google avatar (initial as fallback), name and email. It holds the email, "Settings", a "Theme" submenu (System, Light, Dark) and "Sign out".
 - **Sign out:** no confirmation (nothing is lost). It clears the client data cache, ends the session and lands on /sign-in with a quiet "Signed out." note. It is a plain menu item or an outline button, never destructive.
 - **Theme:** next-themes with `attribute="class"`, System by default, Light or Dark by choice, stored under `ourjob-theme`.
@@ -174,12 +173,14 @@ Your CV for Senior Backend Engineer at Lumen Labs, ready to open in Overleaf.
 - **CV readability:** the sheet is never drawn narrower than 612 px (9 pt text at 9 px). Where the column is narrower, it scrolls sideways inside its frame, with a note saying so. The sheet matches the pdflatex output: black text, the name in small caps, section headings bold upright, no app colors.
 
 ### 5.5 Job detail (`/jobs/[id]`)
+Hidden until built (no placeholder page in production; the address shows the signed-in 404).
 Full description (sanitized HTML, typographically styled), source line and attribution link, remote scope with the evidence quote, salary with "approx. annual USD", why it fits and what you're missing, history (seen, saved, tailored). Actions as in the job sheet.
 
 ### 5.6 Tracker
 Columns Saved, Applied, Interviewing, Offer, Closed, each with its count. Cards show title, company, date moved, and a link to the tailored CV; Applied cards carry a success "Applied" badge. Drag and drop between columns, with a DropdownMenu "Move to" on every card for keyboard users. Columns are 272 px; when they do not fit, the board scrolls sideways with snap points and a note ("Scroll sideways to see all five columns."). Under 768 px the columns stack.
 
 ### 5.7 Companies
+Hidden until built (no placeholder page in production; not in the nav).
 Table: name, website, ATS (or "careers site"), open roles, last checked, discovered via, flags (staffing agency, paused, muted). Row actions in a DropdownMenu: mute, confirm ATS match, remove (with an AlertDialog). "Add a company" Dialog: paste a careers or website URL, show detection result live ("Found a Greenhouse board with 23 open roles"), then "Track this company".
 
 ### 5.8 Profile
