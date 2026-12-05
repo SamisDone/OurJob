@@ -82,6 +82,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 - Full accessibility pass and Lighthouse pass (performance and accessibility 90+).
   - Lighthouse performance done 2026-12-05: every page 95 to 100 on mobile and desktop (DECISIONS.md, "No route loading boundary").
 - Final design pass: DESIGN.md section 11 on every screen.
+  - Done 2026-12-05 (DECISIONS.md, "Final design pass"), except removing the Tailor screen's second new-post button, which waits for the `a11y-pass` merge.
 
 **Done when:** a new person can self-host from the README alone in under an hour; all PRD acceptance criteria pass; Sam and Pratik sign off.
 

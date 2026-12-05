@@ -29,7 +29,7 @@ const SECTIONS = [
   },
   {
     title: "Free, with your own Gemini key",
-    body: "OurJob uses Google's Gemini through a free key you create yourself in about 2 minutes, so what you send goes to Google under your own account. A board tracks what you saved, applied to and heard back from.",
+    body: "OurJob uses Google's Gemini through a free key you create yourself in about 2 minutes, so what you send goes to Google under your own account.",
   },
 ] as const;
 

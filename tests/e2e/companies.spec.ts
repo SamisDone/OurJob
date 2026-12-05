@@ -68,6 +68,8 @@ async function ownerFlow(page: Page) {
   await actions.click();
   await page.getByRole("menuitem", { name: "Stop checking" }).click();
   await expect(row.getByText("Not checked")).toBeVisible();
+  // The row changes before the save; reload only once it is saved.
+  await expect(page.getByText("Checking stopped.")).toBeVisible();
   await page.reload();
   await find.fill("Quillstack E2E");
   await expect(row.getByText("Not checked")).toBeVisible();
@@ -78,6 +80,7 @@ async function ownerFlow(page: Page) {
   await actions.click();
   await page.getByRole("menuitem", { name: "Hide from my feed" }).click();
   await expect(row.getByText("Hidden for you")).toBeVisible();
+  await expect(page.getByText("Hidden from your feed.")).toBeVisible();
   await page.reload();
   await find.fill("Quillstack E2E");
   await expect(row.getByText("Hidden for you")).toBeVisible();

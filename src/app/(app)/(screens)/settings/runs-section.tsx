@@ -57,7 +57,9 @@ export async function RunsSection({ userId }: { userId: string }) {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <h3 className="font-medium">Last {Math.min(runs.length, RUN_HISTORY_SIZE)} runs</h3>
+        <h3 className="font-medium">
+          {runs.length === 1 ? "The last run" : `Last ${Math.min(runs.length, RUN_HISTORY_SIZE)} runs`}
+        </h3>
         <div className="overflow-hidden rounded-lg border">
           <Table className="text-sm">
             <TableHeader className="bg-muted/50">

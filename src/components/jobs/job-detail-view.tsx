@@ -75,7 +75,7 @@ export function JobDetailView({
 
   return (
     <Page wide>
-      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div className="min-w-0 space-y-1.5">
           <h1 className="font-heading text-3xl font-medium text-balance">{job.title}</h1>
           <p className="text-lg text-muted-foreground">
@@ -100,39 +100,42 @@ export function JobDetailView({
               Open posting
             </a>
           </Button>
-          {job.stage ? (
-            <Button asChild size="lg" variant="ghost">
-              <Link href="/tracker">
-                <SquareKanban data-icon="inline-start" />
-                {stageLabel[job.stage]} in tracker
-              </Link>
-            </Button>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  size="icon-lg"
-                  variant="ghost"
-                  aria-pressed={saved}
-                  aria-label={saved ? "Saved. Remove from saved" : "Save job"}
-                  onClick={toggleSave}
-                >
-                  <Bookmark className={saved ? "fill-current" : undefined} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{saved ? "Remove from saved" : "Save job"}</TooltipContent>
-            </Tooltip>
-          )}
-          {!job.stage && !dismissed && !detail.closed && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button size="icon-lg" variant="ghost" aria-label="Dismiss job" onClick={dismiss}>
-                  <EyeOff />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Dismiss, hide it from Today</TooltipContent>
-            </Tooltip>
-          )}
+          {/* Save and Dismiss wrap as one group, never one icon alone on a line. */}
+          <div className="flex items-center gap-2">
+            {job.stage ? (
+              <Button asChild size="lg" variant="ghost">
+                <Link href="/tracker">
+                  <SquareKanban data-icon="inline-start" />
+                  {stageLabel[job.stage]} in tracker
+                </Link>
+              </Button>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon-lg"
+                    variant="ghost"
+                    aria-pressed={saved}
+                    aria-label={saved ? "Saved. Remove from saved" : "Save job"}
+                    onClick={toggleSave}
+                  >
+                    <Bookmark className={saved ? "fill-current" : undefined} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{saved ? "Remove from saved" : "Save job"}</TooltipContent>
+              </Tooltip>
+            )}
+            {!job.stage && !dismissed && !detail.closed && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button size="icon-lg" variant="ghost" aria-label="Dismiss job" onClick={dismiss}>
+                    <EyeOff />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Dismiss, hide it from Today</TooltipContent>
+              </Tooltip>
+            )}
+          </div>
         </div>
       </div>
 
@@ -160,9 +163,9 @@ export function JobDetailView({
         </Alert>
       )}
 
-      {/* Phones read facts, fit, the post, then history; from 1024 px the post fills the left column. */}
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-14">
-        <dl className="grid gap-5 lg:col-start-2 lg:row-start-1" aria-label="About this job">
+      {/* Phones read facts, fit, the post, then history; from 1280 px the post fills the left column. */}
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_auto_1fr] xl:gap-x-14">
+        <dl className="grid gap-5 xl:col-start-2 xl:row-start-1" aria-label="About this job">
           <Fact label="Match">
             <MatchBadge fit={job.fit} />
           </Fact>
@@ -214,7 +217,7 @@ export function JobDetailView({
           </Fact>
         </dl>
 
-        <div className="space-y-8 lg:col-start-2 lg:row-start-2">
+        <div className="space-y-8 xl:col-start-2 xl:row-start-2">
           <section aria-labelledby="why-fits" className="space-y-3">
             <h2 id="why-fits" className="font-heading text-lg font-medium">
               Why it fits
@@ -250,7 +253,7 @@ export function JobDetailView({
           </section>
         </div>
 
-        <section aria-labelledby="post" className="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+        <section aria-labelledby="post" className="min-w-0 xl:col-start-1 xl:row-span-3 xl:row-start-1">
           <h2 id="post" className="mb-5 font-heading text-xl font-medium">
             The job post
           </h2>
@@ -268,7 +271,7 @@ export function JobDetailView({
             </p>
           )}
         </section>
-        <section aria-labelledby="history" className="space-y-3 self-start lg:col-start-2 lg:row-start-3">
+        <section aria-labelledby="history" className="space-y-3 self-start xl:col-start-2 xl:row-start-3">
           <h2 id="history" className="font-heading text-lg font-medium">
             History
           </h2>

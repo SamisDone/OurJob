@@ -55,6 +55,16 @@ export const DISCOVERED_LABEL: Record<CompanyRow["discoveredVia"], string> = {
   aggregator: "Seen on a job board",
 };
 
+/** The same, as a line under the name where the column is hidden (768 to 1279 px). */
+const DISCOVERED_LINE: Record<CompanyRow["discoveredVia"], string> = {
+  seed: "Found through the starter list",
+  remoteintech: "Found through the Remote in Tech list",
+  board_apply_link: "Found through an apply link on a job board",
+  hn: "Found through Hacker News",
+  manual: "Added by hand",
+  aggregator: "Seen on a job board",
+};
+
 /** "Today", "Yesterday", "3 days ago", or "Not yet". */
 export function formatChecked(iso: string | null, now: Date): string {
   if (!iso) return "Not yet";
@@ -78,7 +88,9 @@ const rolesText = (c: CompanyRow) =>
 
 type Filter = "boards" | "all";
 /** Open roles, last checked and found via move under the name on phones. */
-const PHONE_HIDDEN = new Set(["board", "roles", "checked", "via"]);
+const PHONE_HIDDEN = new Set(["board", "roles", "checked"]);
+/** Below 1280 px "Found through" moves under the name, so the company column keeps room for its badges. */
+const NARROW_HIDDEN = new Set(["via"]);
 
 const features = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() });
 const helper = createColumnHelper<typeof features, CompanyRow>();
@@ -176,6 +188,9 @@ export function CompaniesView({
                     {host}
                   </a>
                 )}
+                <p className="hidden text-sm text-muted-foreground md:block xl:hidden">
+                  {DISCOVERED_LINE[c.discoveredVia]}
+                </p>
                 {/* Phones: the board, roles and last check under the name. */}
                 <p className="text-sm text-muted-foreground md:hidden">
                   {c.ats
@@ -395,7 +410,8 @@ export function CompaniesView({
                           className={cn(
                             "h-11 px-4 text-muted-foreground",
                             PHONE_HIDDEN.has(header.column.id) && "hidden md:table-cell",
-                            header.column.id === "name" && "w-full",
+                            NARROW_HIDDEN.has(header.column.id) && "hidden xl:table-cell",
+                            header.column.id === "name" && "w-full min-w-56",
                             header.column.id === "actions" && "w-14",
                           )}
                         >
@@ -427,7 +443,8 @@ export function CompaniesView({
                         className={cn(
                           "h-14 px-4",
                           PHONE_HIDDEN.has(cell.column.id) && "hidden md:table-cell",
-                          cell.column.id === "name" && "max-w-0 whitespace-normal",
+                          NARROW_HIDDEN.has(cell.column.id) && "hidden xl:table-cell",
+                          cell.column.id === "name" && "max-w-0 min-w-56 whitespace-normal",
                           cell.column.id === "actions" && "pr-2 pl-0 text-right",
                         )}
                       >

@@ -738,3 +738,16 @@ The Lighthouse pass (mobile, simulated slow 4G and 4x CPU) scored Today 76, Prof
 - The screen skeletons (`TodaySkeleton`, `TrackerSkeleton`, `CompaniesSkeleton`) stay for the preview routes and in-page loading.
 - **Profile arrives with the page.** Without the boundary, Profile still scored 79: it read the profile in the browser (`useProfile`), so its largest paint waited for the JavaScript and `/api/profile`. The page now prefetches the same query on the server and passes it through the existing `Hydrate` helper (`src/lib/query/hydrate.tsx`); a failed read is not sent, so the client shows its usual error.
 - **Result (mobile, then desktop):** every page scores 95 to 100 for performance, and 100 for best practices after the tab got an empty icon (`icons: { icon: "data:," }`; there is no logo mark to use, and `/favicon.ico` answered 404). Accessibility is 100 except Profile (97) and Settings (95), whose three findings (source badge label, edit button names, AI radio names) are fixed on the `a11y-pass` branch. Scores are local runs of Lighthouse 13.7 against `pnpm start`, not Vercel.
+
+## 2026-12-05: Final design pass (DESIGN.md 11)
+
+Every screen at 1440 and 390 px in light and dark, plus 1024 px for Today, Tailor, Tracker, Companies and the job page, checked against sections 3 to 10. Found and fixed:
+
+- **Companies at 1024 px** squeezed the company column to nothing: the other columns never wrap, so names, badges and hosts ran into "Job board" and the row menus scrolled out of sight. "Found through" is now a column from 1280 px; between 768 and 1279 px it is a line under the name ("Found through the starter list", "Added by hand"). The company column keeps at least 14rem.
+- **Page headers at 1024 px**: wide actions (Today's last search and Run search now, Tailor's three buttons) left the description a 200 px column. `PageHeader` now wraps the actions under the description once it would get narrower than 28rem.
+- **Job page at 1024 px**: the 380 px facts column left the post 260 px wide, since the sidebar takes 256 px of the 1024. The two columns start at 1280 px (DESIGN.md 5.5 updated); below that the page reads as one column, facts first.
+- **Job page on phones**: Save and Dismiss wrap together instead of Dismiss alone on a line.
+- **Settings**: "Last 1 runs" reads "The last run".
+- **One element removed**: the landing page's "Free, with your own Gemini key" section ended with a sentence about the tracker, which belongs to no section there; it is gone. The Tailor screen has two buttons that both start a new job post ("New job post" in the header, "New post" in the job post section); the second goes once the `a11y-pass` branch, which edits that file, is merged. The other screens had nothing to remove that would not lose information.
+
+The Companies e2e test now waits for the save toast before reloading: the row changes before the save, so a reload under parallel load could beat it.
