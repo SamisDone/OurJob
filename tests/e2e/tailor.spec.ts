@@ -143,7 +143,9 @@ test("Not for this job hides a missing keyword on this CV, and it can be shown a
   await page.goto(`/tailor/${await tailored(context)}`);
 
   await page.getByRole("button", { name: "OpenTelemetry: missing. Options" }).click();
+  const stored = page.waitForResponse((r) => r.url().includes("/api/tailor/") && r.request().method() === "PATCH");
   await page.getByRole("menuitem", { name: "Not for this job" }).click();
+  expect((await stored).ok()).toBe(true);
   await expect(page.getByText("Hidden for this job: OpenTelemetry.")).toBeVisible();
   await expect(page.getByRole("button", { name: "OpenTelemetry: missing. Options" })).toHaveCount(0);
 
