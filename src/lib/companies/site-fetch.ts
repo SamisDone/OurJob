@@ -11,7 +11,7 @@ import type { SiteDeps } from "./site-detect";
  * board fetch; a careers page "board" is checked on the company's site.
  */
 export function createSiteDeps(http: PoliteClient, opts: { intervalMs?: number } = {}): SiteDeps {
-  const fetchPage = createPageFetcher(opts);
+  const fetchPage = createPageFetcher({ ...opts, skipUnreachableHosts: true });
   const robotsPages = withRobots(fetchPage);
   return {
     fetchPage,

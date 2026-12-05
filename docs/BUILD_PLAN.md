@@ -70,6 +70,8 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 
 **Done when:** at least 50 companies are tracked that were discovered automatically (not seeded), with ATS matches confirmed or flagged; adding a careers URL by hand detects the ATS in under 10 seconds for the 6 tier 1 types.
 
+**Status (2026-12-05):** met on the local database: 176 companies with a board came from remoteintech, job boards or HN, not the seed. Detection from a company's website, 3 real companies per ATS type: all 6 types found, every site in 2 to 9.3 s (DECISIONS.md, 2026-12-05).
+
 ## Phase 5: tracker and polish
 
 - Tracker board with drag and drop plus keyboard alternative, notes, links to tailored CVs.

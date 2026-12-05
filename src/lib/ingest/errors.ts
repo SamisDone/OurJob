@@ -6,6 +6,8 @@ export type IngestErrorCode =
   | "empty"
   | "blocked_url"
   | "fetch_failed"
+  /** The server did not answer: a timeout, a refused connection or an unknown host. */
+  | "unreachable"
   | "not_found";
 
 /** An ingestion failure with copy that can be shown to the person as is. */

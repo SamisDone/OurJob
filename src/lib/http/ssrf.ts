@@ -110,7 +110,7 @@ function requestOnce(
       },
     );
     req.on("timeout", () =>
-      req.destroy(new IngestError("fetch_failed", "That site took longer than 10 seconds to answer.")),
+      req.destroy(new IngestError("unreachable", "That site took longer than 10 seconds to answer.")),
     );
     req.on("error", reject);
     req.end();
@@ -132,7 +132,7 @@ export async function safeFetch(raw: string, options: Options = {}): Promise<Saf
       res = await requestOnce(url, opts);
     } catch (e) {
       if (e instanceof IngestError) throw e;
-      throw new IngestError("fetch_failed", "That site could not be reached. Check the address and try again.");
+      throw new IngestError("unreachable", "That site could not be reached. Check the address and try again.");
     }
     if (res.status >= 300 && res.status < 400 && res.headers.location) {
       url = assertFetchableUrl(new URL(res.headers.location, url).toString());
