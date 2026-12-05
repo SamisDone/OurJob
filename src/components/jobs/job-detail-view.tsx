@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { JobDetail } from "@/lib/jobs/detail";
-import { eligibilityLabel, formatPay, formatPosted, stageLabel } from "@/lib/jobs/view";
+import { eligibilityLabel, formatPosted, payLine, stageLabel } from "@/lib/jobs/view";
 import { Fact } from "./job-sheet";
 import { MatchBadge } from "./match-badge";
 import { postSave } from "./today-view";
@@ -125,19 +125,11 @@ export function JobDetailView({
             )}
           </Fact>
           <Fact label="Pay">
-            {job.pay ? (
-              <>
-                {formatPay(job.pay)} a year
-                {job.pay.approx && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {detail.salaryOriginal
-                      ? `Converted to US dollars from ${detail.salaryOriginal}.`
-                      : "Converted to US dollars a year."}
-                  </p>
-                )}
-              </>
-            ) : (
-              <span className="text-muted-foreground">Not listed</span>
+            {payLine(job) ?? <span className="text-muted-foreground">Not listed</span>}
+            {job.pay?.approx && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Dollars are approximate, converted with the European Central Bank&apos;s daily rate.
+              </p>
             )}
           </Fact>
           <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>

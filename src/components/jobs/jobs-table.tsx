@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
+import { formatPosted, stageLabel, tablePay, type FeedJob } from "@/lib/jobs/view";
 import { cn } from "@/lib/utils";
 import { MatchBadge } from "./match-badge";
 
@@ -78,7 +78,7 @@ export function JobsTable({
                 <div className="mt-1 flex flex-col items-start gap-1.5 text-sm text-muted-foreground md:hidden">
                   <MatchBadge fit={j.fit} />
                   <span>
-                    {formatPay(j.pay)}, {formatPosted(j.postedAt, now).toLowerCase()}
+                    {tablePay(j)}, {formatPosted(j.postedAt, now).toLowerCase()}
                   </span>
                 </div>
               </div>
@@ -96,7 +96,9 @@ export function JobsTable({
           header: "Pay per year",
           sortUndefined: "last",
           cell: ({ row }) => (
-            <span className={cn(!row.original.pay && "text-muted-foreground")}>{formatPay(row.original.pay)}</span>
+            <span className={cn(!row.original.pay && !row.original.payOriginal && "text-muted-foreground")}>
+              {tablePay(row.original)}
+            </span>
           ),
         }),
         helper.accessor((j) => time(j.postedAt), {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { eligibilityLabel, formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
+import { eligibilityLabel, formatPosted, payLine, stageLabel, type FeedJob } from "@/lib/jobs/view";
 import { MatchBadge } from "./match-badge";
 
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -78,9 +78,7 @@ export function JobSheet({
                   </div>
                   {job.eligibilityNote && <p className="mt-1.5 text-sm text-muted-foreground">{job.eligibilityNote}</p>}
                 </Fact>
-                <Fact label="Pay">
-                  {job.pay ? `${formatPay(job.pay)} a year` : <span className="text-muted-foreground">Not listed</span>}
-                </Fact>
+                <Fact label="Pay">{payLine(job) ?? <span className="text-muted-foreground">Not listed</span>}</Fact>
                 <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>
                 <Fact label="Source">
                   {job.sourceUrl && !job.direct ? (

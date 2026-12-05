@@ -1,3 +1,5 @@
+import type { Salary } from "./types";
+
 /**
  * What the Today table and the job sheet show for one job, and the plain
  * labels for its numbers. Unknown values stay unknown (golden rule 9).
@@ -28,6 +30,8 @@ export type FeedJob = {
   eligibilityNote?: string;
   /** Yearly pay in USD. null when the post does not say. */
   pay: { min: number; max?: number; approx: boolean } | null;
+  /** Pay as the post gave it, when that was not yearly USD: "€70k to €90k a year". */
+  payOriginal?: string;
   /** ISO date. null when no source gives a reliable date. */
   postedAt: string | null;
   /** 0 to 100. null until scored. */
@@ -64,6 +68,53 @@ export function formatPay(pay: FeedJob["pay"]): string {
   const range = pay.max && pay.max !== pay.min ? `${k(pay.min)} to ${k(pay.max)}` : k(pay.min);
   return pay.approx ? `approx. ${range}` : range;
 }
+
+const per = { year: "a year", month: "a month", day: "a day", hour: "an hour" } as const;
+
+/** "€70k", "€5,000", "CHF 120k", "$52.50". Unknown currency codes are written after the number. */
+function amount(n: number, currency: string): string {
+  const short = n >= 10_000;
+  const value = short ? Math.round(n / 1000) : n;
+  let text: string;
+  try {
+    text = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    }).format(value);
+  } catch {
+    text = `${value.toLocaleString("en-US")} ${currency}`;
+    return short ? text.replace(` ${currency}`, `k ${currency}`) : text;
+  }
+  return short ? `${text}k` : text;
+}
+
+/** Pay in the post's own currency and period, or undefined when it is yearly USD (the dollar figure says it all). */
+export function formatOriginalPay(
+  salary: Pick<Salary, "min" | "max" | "currency" | "period"> | null,
+): string | undefined {
+  if (!salary || (salary.currency === "USD" && salary.period === "year")) return undefined;
+  const lo = salary.min ?? salary.max;
+  if (!lo) return undefined;
+  const hi = salary.max && salary.max !== lo ? salary.max : undefined;
+  const range = hi ? `${amount(lo, salary.currency)} to ${amount(hi, salary.currency)}` : amount(lo, salary.currency);
+  return `${range} ${per[salary.period]}`;
+}
+
+/**
+ * The pay line in the job sheet and on the job page: "€70k to €90k a year, approx. $76k to $97k",
+ * "$95k to $130k a year", or the post's own figures when they could not be converted. null when unknown.
+ */
+export function payLine(job: Pick<FeedJob, "pay" | "payOriginal">): string | null {
+  if (job.pay && job.payOriginal) return `${job.payOriginal}, approx. ${formatPay({ ...job.pay, approx: false })}`;
+  if (job.pay) return `${formatPay(job.pay)} a year`;
+  return job.payOriginal ?? null;
+}
+
+/** The Today table's pay cell: yearly dollars, else the post's own figures, else "Not listed". */
+export const tablePay = (job: Pick<FeedJob, "pay" | "payOriginal">) =>
+  job.pay ? formatPay(job.pay) : (job.payOriginal ?? "Not listed");
 
 const DAY = 86_400_000;
 

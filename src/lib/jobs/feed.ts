@@ -9,7 +9,7 @@ import { FEEDS, type FeedId } from "@/lib/sources/feeds";
 import type { AtsType } from "@/lib/sources/types";
 import type { RemoteScope, Salary, Workplace } from "./types";
 import { isTrackerStatus } from "./tracker-view";
-import type { FeedJob } from "./view";
+import { formatOriginalPay, type FeedJob } from "./view";
 
 const DAY = 86_400_000;
 const FRESH_DAYS = 7;
@@ -73,6 +73,7 @@ export function toFeedJob(
     eligibility: m.eligibility,
     eligibilityNote: j.remoteScope?.confidence === "llm" ? j.remoteScope.evidenceQuote : undefined,
     pay: payOf(j.salary),
+    payOriginal: formatOriginalPay(j.salary),
     postedAt: j.postedAt?.toISOString() ?? null,
     fit: m.fitScore,
     reasons: m.fitReasons,

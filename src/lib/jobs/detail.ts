@@ -15,8 +15,6 @@ export type JobDetail = {
   descriptionText: string;
   /** The quote from the post that the remote scope was read from, when the model read it. */
   scopeEvidence?: string;
-  /** "approx. annual USD" is shown when the post gave another period or currency. */
-  salaryOriginal?: string;
   /** The same job on other sources, after dedupe kept this one. */
   alsoSeenIn: { label: string; url: string }[];
   closed: boolean;
@@ -73,27 +71,6 @@ export function jobHistory(
   return events.sort((a, b) => a.t - b.t).map(({ at, text, href }) => (href ? { at, text, href } : { at, text }));
 }
 
-const money = (n: number, currency: string) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
-
-/** "€60,000 to €75,000 a year", as the post said it. Only when it differs from yearly USD. */
-export function originalSalary(salary: (typeof schema.jobs.$inferSelect)["salary"]): string | undefined {
-  if (!salary || (salary.currency === "USD" && salary.period === "year")) return undefined;
-  const lo = salary.min ?? salary.max;
-  if (!lo) return undefined;
-  let range: string;
-  try {
-    range =
-      salary.max && salary.max !== lo
-        ? `${money(lo, salary.currency)} to ${money(salary.max, salary.currency)}`
-        : money(lo, salary.currency);
-  } catch {
-    // An unknown currency code: show it plainly.
-    range = `${lo}${salary.max && salary.max !== lo ? ` to ${salary.max}` : ""} ${salary.currency}`;
-  }
-  return `${range} ${salary.period === "hour" ? "an" : "a"} ${salary.period}`;
-}
-
 /** One of his matches, with everything the job page shows. null when the job is not his. */
 export async function getJobDetail(
   db: Db,
@@ -130,7 +107,6 @@ export async function getJobDetail(
     descriptionHtml: j.descriptionHtml ? sanitizeHtml(j.descriptionHtml).replace(/<(\/?)h[12]>/g, "<$1h3>") : "",
     descriptionText: j.descriptionText,
     scopeEvidence: j.remoteScope?.evidenceQuote || undefined,
-    salaryOriginal: originalSalary(j.salary),
     alsoSeenIn: j.alsoSeenIn
       .filter((s) => /^https?:\/\//i.test(s.url))
       .map((s) => ({ label: sourceLabel(s.source), url: s.url })),

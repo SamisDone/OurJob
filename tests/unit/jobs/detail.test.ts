@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jobHistory, originalSalary } from "@/lib/jobs/detail";
+import { jobHistory } from "@/lib/jobs/detail";
 
 const now = new Date("2026-12-05T08:00:00Z");
 const d = (iso: string) => new Date(iso);
@@ -61,21 +61,5 @@ describe("jobHistory", () => {
       "Asia/Dhaka",
     );
     expect(h[0].at).toBe("2 December 2026");
-  });
-});
-
-describe("originalSalary", () => {
-  it("is empty for yearly USD, which the pay line already shows", () => {
-    expect(originalSalary({ min: 90000, max: 120000, currency: "USD", period: "year", source: "structured" })).toBe(
-      undefined,
-    );
-    expect(originalSalary(null)).toBe(undefined);
-  });
-
-  it("shows another currency or period as the post gave it", () => {
-    expect(originalSalary({ min: 60000, max: 75000, currency: "EUR", period: "year", source: "structured" })).toBe(
-      "€60,000 to €75,000 a year",
-    );
-    expect(originalSalary({ min: 50, currency: "USD", period: "hour", source: "parsed_text" })).toBe("$50 an hour");
   });
 });

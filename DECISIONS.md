@@ -598,3 +598,7 @@ Settings has "Your data" with "Download my data": `GET /api/account/export` retu
 
 Left out, and named in the file's `leftOut` list: the Gemini key (only whether one is saved and its last 4 characters), the uploaded files' bytes, and cached model answers. The bytes would make the file several MB (5 MB per file) and Vercel limits a function response to 4.5 MB; the text extracted from them is in. Cached answers repeat what the profile and tailorings hold. Limited to 10 an hour per person.
 
+
+## 2026-12-05: Pay in its own currency next to the dollars
+
+PRD F5 asks for the original currency and an approximate annual USD figure. `formatOriginalPay` (`src/lib/jobs/view.ts`) writes the post's own figures ("€70k to €90k a year", "£5,000 a month", "$52.50 an hour") whenever pay is not yearly USD, and `toFeedJob` carries it as `payOriginal`. The job sheet and the job page show "€70k to €90k a year, approx. $76k to $97k"; the Today table keeps the short dollar figure so the column stays sortable and narrow. Pay that could not be converted (no rate that day) shows the post's own figures instead of "Not listed", since the pay is known, only not in dollars.
