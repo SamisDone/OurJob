@@ -50,9 +50,7 @@ export function DropZone({
         className,
       )}
     >
-      <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-foreground">
-        <Upload className="size-5" />
-      </div>
+      <Upload className="size-6 text-muted-foreground" aria-hidden />
       <div className="max-w-md space-y-1">
         {(title || over) && <p className="font-medium">{over ? "Drop to upload" : title}</p>}
         {!over && <p className="text-sm text-muted-foreground">{hint}</p>}
