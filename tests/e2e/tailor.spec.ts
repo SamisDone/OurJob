@@ -16,13 +16,21 @@ test("tailoring shows the three steps and opens the saved result", async ({ page
   await page.goto("/tailor");
 
   await page.getByLabel("Job post").fill(JD);
+  // Other tests tailor the same post, so cached model answers can finish every step in a moment. Hold the
+  // request until the steps are checked; the stream test below checks the stages arrive in order.
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/api/tailor", async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.getByRole("button", { name: "Tailor my CV" }).click();
 
   const steps = page.getByRole("listitem");
   await expect(steps.filter({ hasText: "Reading the job, in progress" })).toBeVisible();
-  await expect(steps.filter({ hasText: "Tailoring your CV, in progress" })).toBeVisible();
-  await expect(steps.filter({ hasText: "Reading the job, done" })).toBeVisible();
+  await expect(steps.filter({ hasText: "Tailoring your CV" })).toBeVisible();
   await expect(steps.filter({ hasText: "Checking every fact against your profile" })).toBeVisible();
+  release();
 
   await expect(page).toHaveURL(/\/tailor\/[0-9a-f-]{36}$/, { timeout: 30_000 });
   await expect(page.getByText("Senior Backend Engineer").first()).toBeVisible();
