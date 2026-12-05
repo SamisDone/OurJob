@@ -66,7 +66,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 - `careers-jsonld` adapter. Built 2026-12-05 (DECISIONS.md).
 - Weekly remoteintech re-sync.
 - Well-known list and lesser-known boost; "New company" chip.
-- Pipeline stats view in Settings (per source counts and errors for the last 14 runs).
+- Pipeline stats view in Settings (per source counts and errors for the last 14 runs). Built 2026-12-05 (DECISIONS.md).
 
 **Done when:** at least 50 companies are tracked that were discovered automatically (not seeded), with ATS matches confirmed or flagged; adding a careers URL by hand detects the ATS in under 10 seconds for the 6 tier 1 types.
 

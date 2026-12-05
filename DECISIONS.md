@@ -707,3 +707,7 @@ JOB_SOURCES.md section 2 ("Careers sites without a known ATS") and section 3, st
 ## 2026-12-05: Companies in the command palette
 
 `/api/search` now also returns up to 5 companies (`searchCompanies`): the database narrows by the longest typed word (`ilike` on name and website), then every word is matched with the jobs' rule (`matchesJob`, accents folded), names that start with the search first. Companies are not limited to Today's: the whole shared list is on the Companies screen for everyone. Picking one opens `/companies?q=<name>` over "All" (a company without a board is a fair hit), and the screen is keyed by `q`, so picking another company from there starts it over.
+
+## 2026-12-05: Daily search in Settings
+
+The pipeline stats view (BUILD_PLAN Phase 4) is a Settings section for owners, beside Storage: the deployment's runs are shared, and their errors name companies and sources, which a person on an open deployment has no use for. It reads the 14 newest `pipeline_runs` rows and nothing else: a run's own counts (`stats`), and per source the counts each run wrote under `stats.sources` plus its entries in `errors`. A source's errors are counted from the error list (one per failed company on a job board), not from `stats.sources[].errors`, so the exchange rates and errors of the run itself, which have no source counts, show too. A run that did not record a count (older runs, a run that died) shows "Unknown" rather than 0. Times are in the owner's time zone from their search preferences.

@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getKeyStatus } from "@/lib/keys/store";
 import { profileDb } from "@/lib/profile/service";
 import { AiSection } from "./ai-section";
+import { RunsSection } from "./runs-section";
 import { StorageSection } from "./storage-section";
 import { PreferencesSection } from "./preferences-section";
 
@@ -60,6 +61,16 @@ export default async function SettingsPage() {
             description="How full the database is. Only the owners of this deployment see this."
           >
             <StorageSection />
+          </PageSection>
+        )}
+
+        {isOwnerEmail(user.email) && (
+          <PageSection
+            id="daily-search"
+            title="Daily search"
+            description="How the last runs went and what each source brought. Only the owners of this deployment see this."
+          >
+            <RunsSection userId={user.id} />
           </PageSection>
         )}
 
