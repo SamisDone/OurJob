@@ -45,7 +45,7 @@ test.beforeAll(async () => {
     await sql`insert into pipeline_runs (id, started_at, finished_at, trigger, status, stats)
               values (${RUN}, now() - interval '2 hours', now() - interval '2 hours', 'manual', 'succeeded',
                 ${sql.json({ sources: {}, companiesCrawled: 130, jobsScored: 1, llmCalls: 1, e2e: true })})
-              on conflict do nothing`;
+              on conflict (id) do update set started_at = excluded.started_at, finished_at = excluded.finished_at`;
   } finally {
     await sql.end();
   }
