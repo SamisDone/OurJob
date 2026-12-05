@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { eligibilityLabel, formatPay, formatPosted, stageLabel, type FeedJob } from "@/lib/jobs/view";
 import { MatchBadge } from "./match-badge";
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1.5 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -58,6 +58,12 @@ export function JobSheet({
                   </Badge>
                 )}
               </SheetDescription>
+              <Link
+                href={`/jobs/${job.id}`}
+                className="w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                Read the full post
+              </Link>
             </SheetHeader>
 
             <div className="flex-1 overflow-y-auto p-6">
@@ -73,15 +79,9 @@ export function JobSheet({
                   {job.eligibilityNote && <p className="mt-1.5 text-sm text-muted-foreground">{job.eligibilityNote}</p>}
                 </Fact>
                 <Fact label="Pay">
-                  {job.pay ? (
-                    `${formatPay(job.pay)} a year`
-                  ) : (
-                    <span className="text-muted-foreground">Not listed</span>
-                  )}
+                  {job.pay ? `${formatPay(job.pay)} a year` : <span className="text-muted-foreground">Not listed</span>}
                 </Fact>
-                <Fact label="Posted">
-                  {formatPosted(job.postedAt, now)}
-                </Fact>
+                <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>
                 <Fact label="Source">
                   {job.sourceUrl && !job.direct ? (
                     <>

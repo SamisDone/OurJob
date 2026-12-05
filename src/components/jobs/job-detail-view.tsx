@@ -1,0 +1,250 @@
+"use client";
+
+import { Bookmark, ExternalLink, FileText, SquareKanban, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Page } from "@/components/shell/page-states";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { JobDetail } from "@/lib/jobs/detail";
+import { eligibilityLabel, formatPay, formatPosted, stageLabel } from "@/lib/jobs/view";
+import { Fact } from "./job-sheet";
+import { MatchBadge } from "./match-badge";
+import { postSave } from "./today-view";
+
+/** The job page: the full post on the left, the facts, fit and history beside it. */
+export function JobDetailView({
+  detail,
+  now,
+  saveJob = postSave,
+}: {
+  detail: JobDetail;
+  now: Date;
+  saveJob?: (id: string, saved: boolean) => Promise<void>;
+}) {
+  const { job } = detail;
+  const [saved, setSaved] = useState(job.saved);
+  const e = eligibilityLabel[job.eligibility];
+
+  const toggleSave = () => {
+    const next = !saved;
+    const store = (value: boolean) => {
+      setSaved(value);
+      saveJob(job.id, value).catch(() => {
+        setSaved(!value);
+        toast.error("That did not save. Try again.");
+      });
+    };
+    store(next);
+    toast(next ? "Saved." : "Removed from saved.", { action: { label: "Undo", onClick: () => store(!next) } });
+  };
+
+  return (
+    <Page wide>
+      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <h1 className="font-heading text-3xl font-medium text-balance">{job.title}</h1>
+          <p className="text-lg text-muted-foreground">
+            {job.company}
+            {job.newCompany && (
+              <Badge variant="outline" className="ml-2 align-middle">
+                New company
+              </Badge>
+            )}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Button asChild size="lg">
+            <Link href={`/tailor?job=${encodeURIComponent(job.id)}`}>
+              <FileText data-icon="inline-start" />
+              Tailor my CV
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href={job.url} target="_blank" rel="noreferrer">
+              <ExternalLink data-icon="inline-start" />
+              Open posting
+            </a>
+          </Button>
+          {job.stage ? (
+            <Button asChild size="lg" variant="ghost">
+              <Link href="/tracker">
+                <SquareKanban data-icon="inline-start" />
+                {stageLabel[job.stage]} in tracker
+              </Link>
+            </Button>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon-lg"
+                  variant="ghost"
+                  aria-pressed={saved}
+                  aria-label={saved ? "Saved. Remove from saved" : "Save job"}
+                  onClick={toggleSave}
+                >
+                  <Bookmark className={saved ? "fill-current" : undefined} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{saved ? "Remove from saved" : "Save job"}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+      </div>
+
+      {(detail.closed || detail.dismissed) && (
+        <Alert className="mb-8">
+          <TriangleAlert />
+          <AlertTitle>{detail.closed ? "This posting has closed." : "You dismissed this job."}</AlertTitle>
+          <AlertDescription>
+            {detail.closed
+              ? "The company no longer lists it, so applying may not work. It stays here for your records."
+              : "It no longer shows on Today. Saving it brings it back."}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
+        <aside className="space-y-8 lg:order-2" aria-label="About this job">
+          <dl className="grid gap-5">
+            <Fact label="Match">
+              <MatchBadge fit={job.fit} />
+            </Fact>
+            <Fact label="Where">
+              <div className="flex flex-wrap items-center gap-2">
+                <span>{job.where}</span>
+                <Badge variant={e.tone}>{e.text}</Badge>
+              </div>
+              {detail.scopeEvidence && (
+                <blockquote className="mt-2 border-l-2 pl-3 text-sm text-muted-foreground">
+                  &ldquo;{detail.scopeEvidence}&rdquo;
+                </blockquote>
+              )}
+            </Fact>
+            <Fact label="Pay">
+              {job.pay ? (
+                <>
+                  {formatPay(job.pay)} a year
+                  {job.pay.approx && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Approx. annual USD
+                      {detail.salaryOriginal ? `, from ${detail.salaryOriginal}` : ""}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <span className="text-muted-foreground">Not listed</span>
+              )}
+            </Fact>
+            <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>
+            <Fact label="Source">
+              {job.sourceUrl && !job.direct ? (
+                <>
+                  Found on{" "}
+                  <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                    {job.source}
+                  </a>
+                </>
+              ) : (
+                job.source
+              )}
+              {job.direct && <span className="text-muted-foreground">, direct from the company</span>}
+              {detail.alsoSeenIn.length > 0 && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Also on{" "}
+                  {detail.alsoSeenIn.map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 && ", "}
+                      <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                        {s.label}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </Fact>
+          </dl>
+
+          <Separator />
+
+          <section aria-labelledby="why-fits" className="space-y-3">
+            <h2 id="why-fits" className="font-heading text-lg font-medium">
+              Why it fits
+            </h2>
+            {job.reasons.length > 0 ? (
+              <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
+                {job.reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">Not scored yet. It is scored in the next daily search.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="missing" className="space-y-3">
+            <h2 id="missing" className="font-heading text-lg font-medium">
+              You&apos;re missing
+            </h2>
+            {job.missing.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label="Skills you are missing">
+                {job.missing.map((m) => (
+                  <li key={m}>
+                    <Badge variant="destructive">{m}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">
+                {job.fit === null ? "Not scored yet." : "Nothing the post asks for is missing from your profile."}
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="history" className="space-y-3">
+            <h2 id="history" className="font-heading text-lg font-medium">
+              History
+            </h2>
+            <ol className="space-y-2.5">
+              {detail.history.map((h, i) => (
+                <li key={i} className="grid grid-cols-[8.5rem_1fr] gap-4 text-sm">
+                  <span className="text-muted-foreground">{h.at}</span>
+                  {h.href ? (
+                    <Link href={h.href} className="underline underline-offset-4">
+                      {h.text}
+                    </Link>
+                  ) : (
+                    <span>{h.text}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+
+        <section aria-labelledby="post" className="min-w-0 lg:order-1">
+          <h2 id="post" className="mb-5 font-heading text-xl font-medium">
+            The job post
+          </h2>
+          {detail.descriptionHtml ? (
+            <div
+              className="job-post max-w-prose leading-relaxed"
+              // Stored HTML is sanitized when fetched and again when this page loads (src/lib/sources/html.ts).
+              dangerouslySetInnerHTML={{ __html: detail.descriptionHtml }}
+            />
+          ) : detail.descriptionText ? (
+            <p className="max-w-prose leading-relaxed whitespace-pre-line">{detail.descriptionText}</p>
+          ) : (
+            <p className="text-muted-foreground">
+              The source sent no description for this job. Open the posting to read it on the company&apos;s site.
+            </p>
+          )}
+        </section>
+      </div>
+    </Page>
+  );
+}

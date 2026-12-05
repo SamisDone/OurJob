@@ -239,3 +239,50 @@
   padding: 0 2px;
   box-decoration-break: clone;
 }
+
+/* A job description from a source, sanitized to plain formatting tags (src/lib/sources/html.ts). */
+@layer components {
+  .job-post > * + * {
+    margin-top: 0.875rem;
+  }
+  .job-post :is(h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin-top: 1.75rem;
+  }
+  .job-post :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+  .job-post ul {
+    list-style: disc;
+  }
+  .job-post ol {
+    list-style: decimal;
+  }
+  .job-post li + li {
+    margin-top: 0.375rem;
+  }
+  .job-post li::marker {
+    color: var(--muted-foreground);
+  }
+  .job-post :is(strong, b) {
+    font-weight: 600;
+  }
+  .job-post a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .job-post blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .job-post :is(code, pre) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  .job-post pre {
+    white-space: pre-wrap;
+  }
+}

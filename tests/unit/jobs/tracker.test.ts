@@ -80,10 +80,7 @@ describe("tracker board (PGlite, real migrations)", () => {
       ["Backend Engineer, Public API", "saved"],
     ]);
     const [go, api] = board;
-    const [newest] = await db
-      .select()
-      .from(schema.tailorings)
-      .where(eq(schema.tailorings.latex, "\\b"));
+    const [newest] = await db.select().from(schema.tailorings).where(eq(schema.tailorings.latex, "\\b"));
     expect(go).toMatchObject({ company: "Fernhill Software", notes: "Sent", tailoringId: newest.id, postClosed: true });
     expect(api).toMatchObject({ notes: "", tailoringId: null, postClosed: false, movedAt: "2026-11-18T10:00:00.000Z" });
   });

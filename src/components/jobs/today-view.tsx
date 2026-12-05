@@ -165,7 +165,8 @@ export function TodayView({
   );
 }
 
-async function postSave(id: string, saved: boolean) {
+/** Stars a job or takes the star off, through the API. */
+export async function postSave(id: string, saved: boolean) {
   const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/save`, {
     method: "POST",
     headers: { "content-type": "application/json" },

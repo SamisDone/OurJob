@@ -45,6 +45,46 @@ export function payOf(salary: Salary | null): FeedJob["pay"] {
   };
 }
 
+type MatchRow = {
+  m: typeof schema.jobMatches.$inferSelect;
+  j: typeof schema.jobs.$inferSelect;
+  c: typeof schema.companies.$inferSelect;
+};
+
+/** One stored match as the Today table and the job sheet show it. `lastRunStart` decides "New". */
+export function toFeedJob(
+  { m, j, c }: MatchRow,
+  prefs: SearchPreferences,
+  now: Date,
+  lastRunStart: Date | null,
+): FeedJob {
+  return {
+    id: j.id,
+    title: j.title,
+    company: c.name,
+    newCompany: c.discoveredVia !== "seed" && now.getTime() - c.createdAt.getTime() < 14 * DAY,
+    isNew: !!lastRunStart && j.firstSeenAt.getTime() >= lastRunStart.getTime(),
+    saved: m.status === "saved",
+    stage: isTrackerStatus(m.status) && m.status !== "saved" ? m.status : undefined,
+    source: sourceLabel(j.source),
+    sourceUrl: j.attribution?.url,
+    direct: j.tier === 1,
+    where: whereOf(j.workplace, j.remoteScope, j.locationRaw, prefs.country),
+    eligibility: m.eligibility,
+    eligibilityNote: j.remoteScope?.confidence === "llm" ? j.remoteScope.evidenceQuote : undefined,
+    pay: payOf(j.salary),
+    postedAt: j.postedAt?.toISOString() ?? null,
+    fit: m.fitScore,
+    reasons: m.fitReasons,
+    missing: m.gaps,
+    url: j.applyUrl,
+  };
+}
+
+/** "Careers page (Ashby)", "Himalayas", or the raw source id for one we no longer run. */
+export const sourceLabel = (source: string) =>
+  ADAPTERS[source as AtsType]?.label ?? FEEDS[source as FeedId]?.label ?? source;
+
 /**
  * Today: his matches posted in the last 7 days that are still open, not
  * dismissed, and open to him or unclear, ranked by feed score. A staffing
@@ -102,27 +142,7 @@ export async function getFeed(
         prefs,
         now,
       ),
-      job: {
-        id: j.id,
-        title: j.title,
-        company: c.name,
-        newCompany: c.discoveredVia !== "seed" && now.getTime() - c.createdAt.getTime() < 14 * DAY,
-        isNew: !!last && j.firstSeenAt.getTime() >= last.startedAt.getTime(),
-        saved: m.status === "saved",
-        stage: isTrackerStatus(m.status) && m.status !== "saved" ? m.status : undefined,
-        source: ADAPTERS[j.source as AtsType]?.label ?? FEEDS[j.source as FeedId]?.label ?? j.source,
-        sourceUrl: j.attribution?.url,
-        direct: j.tier === 1,
-        where: whereOf(j.workplace, j.remoteScope, j.locationRaw, prefs.country),
-        eligibility: m.eligibility,
-        eligibilityNote: j.remoteScope?.confidence === "llm" ? j.remoteScope.evidenceQuote : undefined,
-        pay: payOf(j.salary),
-        postedAt: j.postedAt?.toISOString() ?? null,
-        fit: m.fitScore,
-        reasons: m.fitReasons,
-        missing: m.gaps,
-        url: j.applyUrl,
-      } satisfies FeedJob,
+      job: toFeedJob({ m, j, c }, prefs, now, last?.startedAt ?? null),
     }))
     .sort((a, b) => b.score - a.score)
     .map((x) => x.job);
@@ -146,10 +166,7 @@ export async function setSaved(db: Db, userId: string, jobId: string, saved: boo
     .update(schema.jobMatches)
     .set({ status: saved ? "saved" : "new", statusChangedAt: new Date() })
     .where(
-      and(
-        mine,
-        saved ? inArray(schema.jobMatches.status, ["new", "seen"]) : eq(schema.jobMatches.status, "saved"),
-      ),
+      and(mine, saved ? inArray(schema.jobMatches.status, ["new", "seen"]) : eq(schema.jobMatches.status, "saved")),
     );
   const [row] = await db.select({ id: schema.jobMatches.id }).from(schema.jobMatches).where(mine);
   return !!row;
