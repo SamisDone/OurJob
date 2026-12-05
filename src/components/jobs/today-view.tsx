@@ -12,6 +12,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { BeforeDismiss } from "@/lib/jobs/dismiss";
+import { matchesJob, queryWords } from "@/lib/jobs/search";
 import { feedFilters, formatClock, isSearchLate, stageLabel, type FeedFilter, type FeedJob } from "@/lib/jobs/view";
 import type { RunView } from "@/lib/pipeline/manual-run";
 import { runProgressText } from "@/lib/pipeline/run-progress";
@@ -39,6 +40,7 @@ export function TodayView({
   saveJob = postSave,
   dismissJob = postDismiss,
   runControl,
+  initialQuery = "",
 }: {
   jobs: FeedJob[];
   run: TodayRun;
@@ -51,11 +53,13 @@ export function TodayView({
   dismissJob?: (id: string, undo?: BeforeDismiss) => Promise<BeforeDismiss | void>;
   /** "Run search now": the button shows only when it is set up on this deployment. */
   runControl?: RunControl;
+  /** The filter box's first text (?q=, from the command palette's "Show all on Today"). */
+  initialQuery?: string;
 }) {
   const search = useTodaySearch(runControl);
   const [jobs, setJobs] = useState(initialJobs);
   const [filter, setFilter] = useState<FeedFilter>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [openId, setOpenId] = useState<string | null>(null);
   const router = useRouter();
   const filterRef = useRef<HTMLInputElement>(null);
@@ -67,8 +71,8 @@ export function TodayView({
   );
   const visible = useMemo(() => {
     const test = feedFilters.find((f) => f.value === filter)!.test;
-    const q = query.trim().toLowerCase();
-    return jobs.filter((j) => test(j) && (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)));
+    const words = queryWords(query);
+    return jobs.filter((j) => test(j) && matchesJob(j, words));
   }, [jobs, filter, query]);
 
   const open = jobs.find((j) => j.id === openId) ?? null;

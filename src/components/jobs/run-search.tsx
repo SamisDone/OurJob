@@ -19,13 +19,19 @@ const POLL_MS = 4_000;
  * while a run is open, and calls onFinished once when the run it saw going
  * closes. Without initial state (onboarding) it asks the server first.
  */
-export function useRunSearch(initial: RunControl | null, onFinished?: (run: RunView) => void) {
+export function useRunSearch(
+  initial: RunControl | null,
+  onFinished?: (run: RunView) => void,
+  /** False until it is needed (the command palette while closed): no request. */
+  active = true,
+) {
   const qc = useQueryClient();
   const key = queryKeys.pipeline.status;
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => api<RunControl>("/api/jobs/run", { signal, cache: "no-store" }),
     initialData: initial ?? undefined,
+    enabled: active,
     staleTime: POLL_MS,
     refetchInterval: (q) => (q.state.data?.run?.status === "running" ? POLL_MS : false),
   });

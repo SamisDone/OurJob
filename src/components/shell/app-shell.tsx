@@ -213,7 +213,12 @@ export function AppShell({
           {children}
         </SidebarInset>
         <BottomNav active={activeNavHref(pathname)} />
-        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onSignOut={user ? signOut : undefined} />
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          onSignOut={user ? signOut : undefined}
+          signedIn={!!user}
+        />
       </SidebarProvider>
     </QueryProvider>
   );

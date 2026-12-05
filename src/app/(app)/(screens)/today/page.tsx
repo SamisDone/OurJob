@@ -11,7 +11,7 @@ import { currentProfileStatus } from "@/lib/profile/status";
 
 export const metadata: Metadata = { title: "Today" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const status = await currentProfileStatus();
   if (status !== "confirmed") {
     return (
@@ -26,6 +26,8 @@ export default async function Page() {
   }
   const user = await requireUser();
   const now = new Date();
+  const raw = (await searchParams).q;
+  const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100) ?? "";
   let timeZone = "Asia/Dhaka";
   let feed: Awaited<ReturnType<typeof getFeed>>;
   let runControl: RunControl;
@@ -42,12 +44,14 @@ export default async function Page() {
   // A new run remounts the view, so its jobs come from the new feed.
   return (
     <TodayView
-      key={feed.run.finishedAt}
+      // A new run, or a new ?q= from the command palette, starts the view fresh.
+      key={`${feed.run.finishedAt}:${q}`}
       jobs={feed.jobs}
       run={feed.run}
       now={now}
       timeZone={timeZone}
       runControl={runControl}
+      initialQuery={q}
     />
   );
 }

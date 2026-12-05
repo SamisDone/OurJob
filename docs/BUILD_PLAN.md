@@ -73,7 +73,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 ## Phase 5: tracker and polish
 
 - Tracker board with drag and drop plus keyboard alternative, notes, links to tailored CVs.
-- Command palette complete.
+- Command palette complete. (Built 2026-12-05: Run search now and job search; company search comes with the Companies screen.)
 - Data export and delete.
 - Onboarding step 5 (live first search).
 - README with screenshots, a self-host guide (accounts to create, env vars, GitHub secrets, deploy), and a contributor guide for adding companies and sources.

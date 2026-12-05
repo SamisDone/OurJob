@@ -55,6 +55,8 @@ export const queryKeys = {
   job: {
     all: ["job"] as const,
     detail: (jobId: string) => ["job", jobId] as const,
+    /** The command palette's job search. Under ["job"], so a dismissed or saved job refreshes it. */
+    search: (q: string) => ["job", "search", q.trim().toLowerCase()] as const,
   },
   pipeline: {
     status: ["pipeline", "status"] as const,

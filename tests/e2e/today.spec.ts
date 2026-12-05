@@ -146,3 +146,35 @@ for (const theme of ["light", "dark"] as const) {
     await page.screenshot({ path: `${dir}/today-sheet-${phone ? 390 : 1440}-${theme}.png` });
   });
 }
+
+test("The command palette finds a job in Today and opens it, or shows all matches on Today", async ({
+  page,
+  context,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "The palette is a keyboard feature for desktop.");
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto("/tracker");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog");
+  await palette.getByRole("combobox").fill("backend lumen");
+  const hit = palette.getByRole("option", { name: /Senior Backend Engineer at Lumen Labs/ });
+  await expect(hit).toBeVisible();
+  // Pages and actions that do not match are filtered out as before.
+  await expect(palette.getByRole("option", { name: "Tracker" })).toHaveCount(0);
+  await hit.click();
+  await expect(page).toHaveURL(new RegExp(`/jobs/${JOB}$`));
+
+  await page.keyboard.press("Control+k");
+  await palette.getByRole("combobox").fill("backend");
+  await palette.getByRole("option", { name: "Show all matches on Today" }).click();
+  await expect(page).toHaveURL(/\/today\?q=backend$/);
+  await expect(page.getByLabel("Filter by role or company")).toHaveValue("backend");
+  await expect(page.getByRole("button", { name: "Senior Backend Engineer" })).toBeVisible();
+
+  // Nothing in Today: the palette says so instead of spinning.
+  await page.keyboard.press("Control+k");
+  await palette.getByRole("combobox").fill("zzqx nothing");
+  await expect(palette.getByText("No page, action or job in Today matches.")).toBeVisible();
+});
