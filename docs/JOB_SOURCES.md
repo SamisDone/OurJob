@@ -58,7 +58,7 @@ Given a URL, detect the ATS and slug:
 3. Optionally probe slugs derived from the domain (`acme.com` to `acme`) against the ATS APIs, max 6 probes per company, 1 request/second. A 200 with jobs is a candidate.
 4. Confirm the match: the board's company name or links should match the website domain. Unconfirmed matches are stored with `verified = false` and shown in the Companies screen for one-click confirmation.
 
-Built (2026-12-05): step 1 as `detectAtsFromUrl` (`src/lib/sources/detect.ts`). The daily run applies it to every job-board and Hacker News apply link (`src/lib/pipeline/discover.ts`) and adds up to `PIPELINE_NEW_COMPANIES_PER_RUN` (50) new boards a run, unconfirmed; the next run fetches them. Steps 2 to 4 come with the Companies screen.
+Built (2026-12-05): step 1 as `detectAtsFromUrl` (`src/lib/sources/detect.ts`). The daily run applies it to every job-board and Hacker News apply link (`src/lib/pipeline/discover.ts`) and adds up to `PIPELINE_NEW_COMPANIES_PER_RUN` (50) new boards a run, unconfirmed; the next run fetches them. Steps 2 to 4 as `detectBoardForSite` (`src/lib/companies/site-detect.ts`): the careers URL, the home page, `/careers` and `/jobs` (robots.txt honored, through the SSRF guard), then up to 6 probes (Greenhouse, Lever and Ashby, with a slug from the domain when it resembles the name and from the name). A board the company's own page names under the company's name is confirmed; a probed board when a posting links to or mentions the company's domain. JSON-LD JobPosting is left to the `careers-jsonld` adapter (Phase 4).
 
 ## 4. Tier 2: job boards and community posts
 
@@ -91,7 +91,7 @@ Companies table grows from these inputs, in order of value:
 
 1. **Apply links in tier 2 and 3 jobs** that point to a supported ATS (section 3). Biggest source.
 2. **HN "Who is hiring?"** careers links.
-3. **remoteintech/remote-jobs** on GitHub: a community directory of remote-friendly tech companies (ISC license, one Markdown file per company with YAML frontmatter; check `CONTRIBUTING.md` for the current schema). Import company name and website, then run ATS detection. Re-sync weekly.
+3. **remoteintech/remote-jobs** on GitHub: a community directory of remote-friendly tech companies (ISC license, one Markdown file per company with YAML frontmatter; check `CONTRIBUTING.md` for the current schema). Import company name and website, then run ATS detection. Re-sync weekly. Built (2026-12-05): `pnpm companies:import` (`scripts/import-companies.ts`, weekly workflow `companies-weekly.yml`) reads the directory as one tarball, adds new companies with `discovered_via` remoteintech, and keeps only confirmed boards.
 4. **Seed file in this repo**: `data/companies.seed.json`, a list of `{ name, website, ats, slug }` that contributors can extend by pull request. Each board was checked with a real request and its postings name the company (DECISIONS.md, 2026-11-03).
 5. **Manual add** in the Companies screen.
 

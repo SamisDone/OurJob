@@ -18,6 +18,7 @@
     "db:migrate:prod": "tsx scripts/db-migrate.ts --prod",
     "db:studio": "drizzle-kit studio",
     "jobs:daily": "tsx scripts/daily-jobs.ts",
+    "companies:import": "tsx scripts/import-companies.ts",
     "llm:smoke": "tsx scripts/llm-smoke.ts",
     "eval:prompts": "tsx scripts/eval-prompts.ts",
     "eval:tailor": "tsx scripts/eval-tailor.ts"

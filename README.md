@@ -118,6 +118,8 @@ The search runs every day at 00:30 UTC as the workflow `.github/workflows/daily-
 
 To change the time, edit the `cron` line in the workflow (it is in UTC).
 
+A second workflow, _Companies weekly_ (`.github/workflows/companies-weekly.yml`), adds remote-friendly companies from the [remoteintech directory](https://github.com/remoteintech/remote-jobs) every Sunday and finds their job boards, so the daily search checks them too. It uses the same `DATABASE_URL` secret. Run it once by hand after the first daily run: the first import visits about 870 company sites and takes about 30 minutes; later weeks only check new companies.
+
 ### 8. Run search now (optional)
 
 Owners can start a search from the Today screen. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens) for your fork only, with the repository permission _Actions: Read and write_. In Vercel, set `GITHUB_DISPATCH_TOKEN` to the token and `GITHUB_REPO` to `<owner>/<repo>`, then redeploy.

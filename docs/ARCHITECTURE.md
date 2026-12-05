@@ -30,7 +30,8 @@
 ├── .env.example
 ├── .github/workflows/
 │   ├── ci.yml                # lint, typecheck, test on PRs
-│   └── daily-jobs.yml        # scheduled pipeline
+│   ├── daily-jobs.yml        # scheduled pipeline
+│   └── companies-weekly.yml  # remoteintech import and board detection
 ├── data/
 │   ├── companies.seed.json
 │   ├── well-known-companies.json

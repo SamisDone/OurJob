@@ -1,0 +1,39 @@
+name: Companies weekly
+
+# Imports new companies from the remoteintech/remote-jobs directory and finds each one's
+# job board, for the daily run to check (docs/JOB_SOURCES.md sections 3 and 6).
+on:
+  schedule:
+    - cron: "0 20 * * 0" # Sundays 20:00 UTC, well clear of the daily run at 00:30.
+  workflow_dispatch:
+    inputs:
+      redetect:
+        description: "Also look again for companies imported without a board"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companies-weekly
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    # The first import checks about 870 sites at one request a second each; later weeks only new ones.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Import companies
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm companies:import ${{ inputs.redetect && '--redetect' || '' }}

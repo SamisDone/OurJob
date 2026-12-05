@@ -51,7 +51,7 @@ export function createPoliteClient(options: PoliteOptions = {}) {
   const retries = options.retries ?? 3;
   const timeoutMs = options.timeoutMs ?? 20_000;
   const nextSlot = new Map<string, number>();
-  const cache = new Map<string, Promise<{ status: number; headers: Headers; text: string }>>();
+  const cache = new Map<string, Promise<{ status: number; headers: Headers; bytes: Uint8Array; text: string }>>();
 
   const intervalFor = (host: string) => options.hostIntervalMs?.[host] ?? options.defaultIntervalMs ?? 1000;
 
@@ -83,7 +83,15 @@ export function createPoliteClient(options: PoliteOptions = {}) {
         await sleep(wait);
         continue;
       }
-      return { status: res.status, headers: res.headers, text: await res.text() };
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      return {
+        status: res.status,
+        headers: res.headers,
+        bytes,
+        get text() {
+          return new TextDecoder().decode(bytes);
+        },
+      };
     }
   }
 
@@ -108,6 +116,10 @@ export function createPoliteClient(options: PoliteOptions = {}) {
         throw new PoliteHttpError(res.status, url, `GET ${url} answered ${res.status}`);
       }
       return res;
+    },
+    /** GET a binary body (an archive), with the same rules as get. */
+    async getBytes(url: string, headers: Record<string, string> = {}): Promise<Uint8Array> {
+      return (await this.get(url, headers)).bytes;
     },
     async getJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
       const res = await this.get(url, { accept: "application/json", ...headers });

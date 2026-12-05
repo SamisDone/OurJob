@@ -44,7 +44,7 @@ Companies whose job board runs on a supported ATS (Greenhouse, Lever, Ashby, Wor
 3. **Prefer companies that hire remotely** and, if you can, lesser-known ones that pay well. The famous names are easy to find elsewhere.
 4. Run `pnpm test`: a test checks that the file parses, is in alphabetical order and has no company or board twice.
 
-The next daily run picks the company up. A company famous enough that everyone already watches it can also go in `data/well-known-companies.json`: for people who ask for lesser-known companies in their search preferences, the feed ranks those a little higher than the famous ones.
+The next daily run picks the company up. Companies listed in the [remoteintech directory](https://github.com/remoteintech/remote-jobs) are imported every week with their boards found automatically (`pnpm companies:import --dry-run --limit=20` shows what it finds), so adding a remote company there helps this project and others. A company famous enough that everyone already watches it can also go in `data/well-known-companies.json`: for people who ask for lesser-known companies in their search preferences, the feed ranks those a little higher than the famous ones.
 
 ## Add a job source
 
