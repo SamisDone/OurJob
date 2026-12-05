@@ -151,7 +151,7 @@ Columns: Saved, Applied, Interviewing, Offer, Closed. Drag between columns. Each
 - CV defaults: page length, spelling (US / UK), date format, section order.
 - Display name for greetings in the app (can differ from the name printed on the CV).
 - Theme: system, light, dark.
-- Export all data (JSON) (not built) and Delete account (built: deletes the account and everything stored about the person, behind a confirmation).
+- Export all data (JSON: "Download my data" in Settings; the Gemini key, uploaded file bytes and cached model answers are left out and the file says so) and Delete account (deletes the account and everything stored about the person, behind a confirmation).
 
 ### F9. Public pages (2026-12-05)
 

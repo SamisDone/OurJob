@@ -3,6 +3,7 @@ import { Page, PageHeader, PageSection } from "@/components/shell/page-states";
 import { SignOutButton } from "@/components/shell/sign-out";
 import { ThemeControl } from "@/components/shell/theme-control";
 import { DeleteAccount } from "@/components/settings/delete-account";
+import { ExportData } from "@/components/settings/export-data";
 import { GeminiKeyForm } from "@/components/settings/gemini-key-form";
 import { isOwnerEmail } from "@/lib/auth/allowlist";
 import { requireUser } from "@/lib/auth/session";
@@ -61,6 +62,14 @@ export default async function SettingsPage() {
             <StorageSection />
           </PageSection>
         )}
+
+        <PageSection
+          id="your-data"
+          title="Your data"
+          description="Download everything OurJob stores about you as one JSON file."
+        >
+          <ExportData />
+        </PageSection>
 
         <PageSection
           id="delete-account"

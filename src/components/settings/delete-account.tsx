@@ -49,7 +49,7 @@ export function DeleteAccount() {
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>
               This deletes your CV files, profile, saved key, job matches, tracker and tailored CVs from OurJob. It
-              cannot be undone. Download any tailored CV you want to keep first.
+              cannot be undone. To keep a copy, use Download my data first.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

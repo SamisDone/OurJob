@@ -591,3 +591,10 @@ Settings promised "Pay in other currencies is converted approximately", but only
 - **Sanitized twice:** the HTML was sanitized when fetched, and is sanitized again when the page loads, so an older row or a sanitizer fix applies without a re-fetch.
 - **No side effect on open:** opening the page does not mark the job seen. A GET that writes would also fire on link prefetch.
 - **The 404 answers 200,** like `/tailor/[id]`: `notFound()` inside the `(screens)` loading boundary starts streaming first. The page shown is the signed-in 404.
+
+## 2026-12-05: Data export
+
+Settings has "Your data" with "Download my data": `GET /api/account/export` returns one JSON file (`ourjob-export-YYYY-MM-DD.json`, `format: "ourjob-export"`, `version: 1`) built by `buildExport` in `src/lib/account/export.ts`. It holds the account, every profile source's extracted text, every profile version, search preferences, every job match with its job's title, company and apply link, and every tailoring with its job post, CV, LaTeX and scores.
+
+Left out, and named in the file's `leftOut` list: the Gemini key (only whether one is saved and its last 4 characters), the uploaded files' bytes, and cached model answers. The bytes would make the file several MB (5 MB per file) and Vercel limits a function response to 4.5 MB; the text extracted from them is in. Cached answers repeat what the profile and tailorings hold. Limited to 10 an hour per person.
+
