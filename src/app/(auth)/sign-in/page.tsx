@@ -5,7 +5,6 @@ import { signIn } from "@/auth";
 import { Wordmark } from "@/components/shell/wordmark";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { openSignIn } from "@/lib/auth/allowlist";
 import { currentUser } from "@/lib/auth/session";
@@ -44,53 +43,51 @@ export default async function SignInPage({
   const redirectTo = callbackUrl ?? "/today";
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-muted px-6 py-16">
-      <Wordmark className="text-lg" />
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle>
-            <h1 className="text-xl">Sign in</h1>
-          </CardTitle>
-          <CardDescription>Tailored CVs and fresh remote jobs, every morning.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <form
-            action={async () => {
-              "use server";
-              await signIn("google", { redirectTo });
-            }}
-          >
-            <Button type="submit" size="lg" className="w-full" disabled={!googleConfigured()}>
-              Continue with Google
-            </Button>
-          </form>
+    <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-16">
+      <div className="w-full max-w-sm">
+        <Wordmark className="text-lg" />
+        <h1 className="mt-10 text-2xl font-semibold tracking-tight">Sign in</h1>
+        <p className="mt-2 text-muted-foreground">Tailored CVs and fresh remote jobs, every morning.</p>
+        <form
+          className="mt-8"
+          action={async () => {
+            "use server";
+            await signIn("google", { redirectTo });
+          }}
+        >
+          <Button type="submit" size="lg" className="w-full" disabled={!googleConfigured()}>
+            Continue with Google
+          </Button>
+        </form>
 
-          {openSignIn() && (
-            <p className="text-center text-sm text-muted-foreground">
-              Free. For people 18 and older. You add your own free Gemini key after signing in.{" "}
-              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
-                Privacy
-              </Link>
-            </p>
-          )}
+        {openSignIn() && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Free. For people 18 and older. You add your own free Gemini key after signing in.{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+              Privacy
+            </Link>
+          </p>
+        )}
 
-          {signedOut && !message && (
-            <p role="status" className="text-center text-sm text-muted-foreground">
-              Signed out.
-            </p>
-          )}
+        {signedOut && !message && (
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            Signed out.
+          </p>
+        )}
 
-          {message && (
-            <Alert variant="destructive" role="alert">
-              <CircleAlert />
-              <AlertDescription>{message}</AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-      <Link href="/demo" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
-        Try the demo without signing in
-      </Link>
+        {message && (
+          <Alert variant="destructive" role="alert" className="mt-4">
+            <CircleAlert />
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
+
+        <p className="mt-10 text-sm">
+          <Link href="/demo" className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            Try the demo without signing in
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

@@ -12,10 +12,10 @@ import { LoadError } from "@/components/load-error";
 import { RunSearchButton, useRunSearch } from "@/components/jobs/run-search";
 import { PreferencesForm } from "@/components/profile/preferences-form";
 import { ProfileEditor } from "@/components/profile/profile-editor";
+import { PageSection } from "@/components/shell/page-states";
 import { GeminiKeyForm } from "@/components/settings/gemini-key-form";
 import { TaskSteps } from "@/components/task-steps";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -228,37 +228,31 @@ function CvStep({ next }: { next: () => void }) {
       ) : cv && !replacing ? (
         <CvPreview source={cv} onReplace={() => setReplacing(true)} next={next} />
       ) : pasting ? (
-        <Card>
-          <CardContent className="space-y-4">
-            <TextForm
-              id="cv-text"
-              label="Paste your CV"
-              multiline
-              placeholder="Everything from your name to your last line. Formatting does not matter."
-              submitLabel="Use this text"
-              pendingLabel="Saving"
-              pending={pasteCv.isPending}
-              error={pasteCv.isError ? pasteCv.error.message : undefined}
-              onSubmit={(text) => pasteCv.mutate({ kind: "cv", text }, { onSuccess: done })}
-            />
-            <Button variant="ghost" onClick={() => setPasting(false)}>
-              Upload a file instead
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <TextForm
+            id="cv-text"
+            label="Paste your CV"
+            multiline
+            placeholder="Everything from your name to your last line. Formatting does not matter."
+            submitLabel="Use this text"
+            pendingLabel="Saving"
+            pending={pasteCv.isPending}
+            error={pasteCv.isError ? pasteCv.error.message : undefined}
+            onSubmit={(text) => pasteCv.mutate({ kind: "cv", text }, { onSuccess: done })}
+          />
+          <Button variant="ghost" onClick={() => setPasting(false)}>
+            Upload a file instead
+          </Button>
+        </div>
       ) : (
         <>
-          <Card>
-            <CardContent>
-              <DropZone
-                accept=".tex,.pdf,.docx,.md,.markdown,.txt"
-                busy={upload.isPending}
-                label="Your CV file"
-                hint={`${CV_TYPES} Only you can see it.`}
-                onFile={(file) => upload.mutate({ file }, { onSuccess: done })}
-              />
-            </CardContent>
-          </Card>
+          <DropZone
+            accept=".tex,.pdf,.docx,.md,.markdown,.txt"
+            busy={upload.isPending}
+            label="Your CV file"
+            hint={`${CV_TYPES} Only you can see it.`}
+            onFile={(file) => upload.mutate({ file }, { onSuccess: done })}
+          />
           <p className="mt-4 text-sm text-muted-foreground">
             Using Overleaf? Open Menu, then Download source, and upload the .tex file.
           </p>
@@ -278,27 +272,25 @@ function CvStep({ next }: { next: () => void }) {
 
 function CvPreview({ source, onReplace, next }: { source: SourceSummary; onReplace: () => void; next: () => void }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{source.filename ?? "Your CV"}</h2>
-        </CardTitle>
-        <CardDescription>
+    <PageSection
+      id="cv-source-h"
+      title={source.filename ?? "Your CV"}
+      description={
+        <>
           {`${source.chars.toLocaleString()} characters read`}
           {source.meta.structured ? ", sections recognized" : ""}. Check that this is your CV and the text came through.
           Formatting does not matter here.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div
-          className="max-h-[420px] overflow-y-auto rounded-lg border bg-muted/40 px-4 py-3 text-sm leading-6 whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          tabIndex={0}
-          aria-label="Text read from your CV"
-        >
-          {source.preview}
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
+        </>
+      }
+    >
+      <div
+        className="max-h-[420px] overflow-y-auto rounded-lg border bg-muted/40 px-4 py-3 text-sm leading-6 whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        tabIndex={0}
+        aria-label="Text read from your CV"
+      >
+        {source.preview}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
         <Button onClick={next}>
           <Check data-icon="inline-start" />
           Looks right
@@ -306,8 +298,8 @@ function CvPreview({ source, onReplace, next }: { source: SourceSummary; onRepla
         <Button variant="outline" onClick={onReplace}>
           Upload a different file
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </PageSection>
   );
 }
 
@@ -315,15 +307,12 @@ function CvPreview({ source, onReplace, next }: { source: SourceSummary; onRepla
 
 function SourceRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-4 gap-y-3 py-5 first:pt-0 last:pb-0 md:grid-cols-[32px_1fr]" aria-label={title}>
-      <span
-        className="hidden size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground md:flex [&_svg]:size-4"
-        aria-hidden
-      >
+    <section className="grid gap-x-4 gap-y-3 md:grid-cols-[24px_1fr]" aria-label={title}>
+      <span className="hidden pt-0.5 text-muted-foreground md:block [&_svg]:size-5" aria-hidden>
         {icon}
       </span>
       <div className="min-w-0">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="text-base font-semibold">{title}</h2>
         <div className="mt-2">{children}</div>
       </div>
     </section>
@@ -374,151 +363,142 @@ function MoreSourcesStep({ back, next }: { back: () => void; next: () => void })
         Optional. Each one fills gaps your CV leaves. Anything that disagrees with your CV is shown to you, never picked
         silently.
       </StepTitle>
-      <Card>
-        <CardContent className="divide-y">
-          <SourceRow icon={<FileUser />} title="LinkedIn profile">
-            {li ? (
-              <Added onRemove={() => remove.mutate("linkedin_pdf")}>
-                {`LinkedIn export added, ${li.chars.toLocaleString()} characters.`}
-              </Added>
-            ) : (
-              <Field>
-                <FieldDescription>
-                  On your LinkedIn profile, choose More, then Save to PDF. Upload that file here. The app never visits
-                  linkedin.com.
-                </FieldDescription>
-                <Input
-                  type="file"
-                  accept=".pdf"
-                  aria-label="LinkedIn PDF"
-                  className="max-w-sm"
-                  disabled={upload.isPending}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) upload.mutate({ file: f, linkedin: true });
-                    e.target.value = "";
-                  }}
-                />
-                {upload.isPending && (
-                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Spinner className="size-4" />
-                    Reading the file
-                  </p>
-                )}
-                {upload.isError && <FieldError>{upload.error.message}</FieldError>}
-              </Field>
-            )}
-          </SourceRow>
-
-          <SourceRow icon={<FolderGit2 />} title="GitHub">
-            {gh ? (
-              <Added onRemove={() => remove.mutate("github")}>
-                {`${String(gh.meta.login ?? "GitHub")}: ${Number(gh.meta.publicRepos ?? 0)} public repos, ${Number(gh.meta.withReadme ?? 0)} with READMEs.`}
-              </Added>
-            ) : (
-              <TextForm
-                id="github-username"
-                label="GitHub username"
-                hideLabel
-                placeholder="Your GitHub username"
-                submitLabel="Find"
-                pendingLabel="Looking"
-                pending={github.isPending}
-                schema={githubUsername}
-                error={github.isError ? github.error.message : undefined}
-                onSubmit={(u) => github.mutate(u)}
+      <div className="space-y-10">
+        <SourceRow icon={<FileUser />} title="LinkedIn profile">
+          {li ? (
+            <Added onRemove={() => remove.mutate("linkedin_pdf")}>
+              {`LinkedIn export added, ${li.chars.toLocaleString()} characters.`}
+            </Added>
+          ) : (
+            <Field>
+              <FieldDescription>
+                On your LinkedIn profile, choose More, then Save to PDF. Upload that file here. The app never visits
+                linkedin.com.
+              </FieldDescription>
+              <Input
+                type="file"
+                accept=".pdf"
+                aria-label="LinkedIn PDF"
+                className="max-w-sm"
+                disabled={upload.isPending}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) upload.mutate({ file: f, linkedin: true });
+                  e.target.value = "";
+                }}
               />
-            )}
-          </SourceRow>
+              {upload.isPending && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Spinner className="size-4" />
+                  Reading the file
+                </p>
+              )}
+              {upload.isError && <FieldError>{upload.error.message}</FieldError>}
+            </Field>
+          )}
+        </SourceRow>
 
-          <SourceRow icon={<Globe />} title="Portfolio site">
-            {pf ? (
-              <Added onRemove={() => remove.mutate("portfolio")}>
-                {`${pf.meta.pasted ? "Pasted portfolio text" : `Read ${String(pf.meta.url ?? "your site")}`}, ${pf.chars.toLocaleString()} characters.`}
-              </Added>
-            ) : portfolio.data?.thin ? (
-              <TextForm
-                id="portfolio-text"
-                label="Portfolio text"
-                hideLabel
-                multiline
-                placeholder="About, projects, anything useful"
-                submitLabel="Save text"
-                pending={saveText.isPending}
-                error={saveText.isError ? saveText.error.message : undefined}
-                onSubmit={(text) => saveText.mutate({ kind: "portfolio", text, url: portfolio.data?.url })}
-              >
-                <FieldDescription>
-                  {portfolio.data.url} has very little text in its HTML, so it probably builds the page in the browser.
-                  Paste the text from your site instead.
-                </FieldDescription>
-              </TextForm>
-            ) : (
-              <TextForm
-                id="portfolio-url"
-                label="Portfolio URL"
-                hideLabel
-                placeholder="https://"
-                submitLabel="Read"
-                pendingLabel="Reading"
-                pending={portfolio.isPending}
-                schema={portfolioUrl}
-                error={portfolio.isError ? portfolio.error.message : undefined}
-                onSubmit={(u) => portfolio.mutate(u)}
-              />
-            )}
-          </SourceRow>
+        <SourceRow icon={<FolderGit2 />} title="GitHub">
+          {gh ? (
+            <Added onRemove={() => remove.mutate("github")}>
+              {`${String(gh.meta.login ?? "GitHub")}: ${Number(gh.meta.publicRepos ?? 0)} public repos, ${Number(gh.meta.withReadme ?? 0)} with READMEs.`}
+            </Added>
+          ) : (
+            <TextForm
+              id="github-username"
+              label="GitHub username"
+              hideLabel
+              placeholder="Your GitHub username"
+              submitLabel="Find"
+              pendingLabel="Looking"
+              pending={github.isPending}
+              schema={githubUsername}
+              error={github.isError ? github.error.message : undefined}
+              onSubmit={(u) => github.mutate(u)}
+            />
+          )}
+        </SourceRow>
 
-          <SourceRow icon={<NotebookPen />} title="Things your CV leaves out">
-            {nt ? (
-              <Added onRemove={() => remove.mutate("notes")}>
-                {`Notes added, ${nt.chars.toLocaleString()} characters.`}
-              </Added>
-            ) : (
-              <TextForm
-                id="notes"
-                label="Things your CV leaves out"
-                hideLabel
-                multiline
-                placeholder="A side project, a tool you use daily, a result you are proud of. Facts only."
-                submitLabel="Save notes"
-                pending={saveText.isPending}
-                error={saveText.isError ? saveText.error.message : undefined}
-                onSubmit={(text) => saveText.mutate({ kind: "notes", text })}
-              />
-            )}
-          </SourceRow>
-        </CardContent>
-      </Card>
+        <SourceRow icon={<Globe />} title="Portfolio site">
+          {pf ? (
+            <Added onRemove={() => remove.mutate("portfolio")}>
+              {`${pf.meta.pasted ? "Pasted portfolio text" : `Read ${String(pf.meta.url ?? "your site")}`}, ${pf.chars.toLocaleString()} characters.`}
+            </Added>
+          ) : portfolio.data?.thin ? (
+            <TextForm
+              id="portfolio-text"
+              label="Portfolio text"
+              hideLabel
+              multiline
+              placeholder="About, projects, anything useful"
+              submitLabel="Save text"
+              pending={saveText.isPending}
+              error={saveText.isError ? saveText.error.message : undefined}
+              onSubmit={(text) => saveText.mutate({ kind: "portfolio", text, url: portfolio.data?.url })}
+            >
+              <FieldDescription>
+                {portfolio.data.url} has very little text in its HTML, so it probably builds the page in the browser.
+                Paste the text from your site instead.
+              </FieldDescription>
+            </TextForm>
+          ) : (
+            <TextForm
+              id="portfolio-url"
+              label="Portfolio URL"
+              hideLabel
+              placeholder="https://"
+              submitLabel="Read"
+              pendingLabel="Reading"
+              pending={portfolio.isPending}
+              schema={portfolioUrl}
+              error={portfolio.isError ? portfolio.error.message : undefined}
+              onSubmit={(u) => portfolio.mutate(u)}
+            />
+          )}
+        </SourceRow>
+
+        <SourceRow icon={<NotebookPen />} title="Things your CV leaves out">
+          {nt ? (
+            <Added onRemove={() => remove.mutate("notes")}>
+              {`Notes added, ${nt.chars.toLocaleString()} characters.`}
+            </Added>
+          ) : (
+            <TextForm
+              id="notes"
+              label="Things your CV leaves out"
+              hideLabel
+              multiline
+              placeholder="A side project, a tool you use daily, a result you are proud of. Facts only."
+              submitLabel="Save notes"
+              pending={saveText.isPending}
+              error={saveText.isError ? saveText.error.message : undefined}
+              onSubmit={(text) => saveText.mutate({ kind: "notes", text })}
+            />
+          )}
+        </SourceRow>
+      </div>
 
       {needsKey && (
-        <Card className="mt-8">
-          <CardHeader>
-            <CardTitle>
-              <h2>Add your Gemini key</h2>
-            </CardTitle>
-            <CardDescription>
+        <PageSection
+          id="gemini-key-h"
+          title="Add your Gemini key"
+          className="mt-12"
+          description={
+            <>
               OurJob reads your CV with your own free Gemini key, so your data goes to Google under your account, not
               someone else&apos;s.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <GeminiKeyForm />
-          </CardContent>
-        </Card>
+            </>
+          }
+        >
+          <GeminiKeyForm />
+        </PageSection>
       )}
 
-      <div className="mt-8">
+      <div className="mt-12">
         {build.isPending ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Building your profile</CardTitle>
-              <CardDescription>This takes up to a minute.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <TaskSteps steps={["Reading your sources", "Building your profile"]} current={1} />
-            </CardContent>
-          </Card>
+          <PageSection id="building-h" title="Building your profile" description="This takes up to a minute.">
+            <TaskSteps steps={["Reading your sources", "Building your profile"]} current={1} />
+          </PageSection>
         ) : (
           <div className="flex flex-wrap gap-2">
             <Button size="lg" disabled={needsKey} onClick={() => build.mutate(undefined, { onSuccess: next })}>
@@ -608,11 +588,8 @@ function PreferencesStep({ back, next }: { back: () => void; next: () => void })
       <StepTitle title="Set what you are looking for">
         These decide which jobs reach your daily feed. You can change them in Settings.
       </StepTitle>
-      <Card>
-        <CardContent>
-          <PreferencesForm onSaved={next} saveLabel="Save and continue" />
-        </CardContent>
-      </Card>
+      <PreferencesForm onSaved={next} saveLabel="Save and continue" />
+
       <Button variant="ghost" className="mt-4" onClick={back}>
         Back
       </Button>
@@ -647,7 +624,9 @@ function DoneStep({ back }: { back: () => void }) {
   return (
     <>
       <StepTitle
-        title={done ? "Your first search is done" : search.running ? "Your first search is running" : "Your profile is ready"}
+        title={
+          done ? "Your first search is done" : search.running ? "Your first search is running" : "Your profile is ready"
+        }
       >
         {run
           ? "You can leave this page. The search keeps going and its jobs show on Today."
