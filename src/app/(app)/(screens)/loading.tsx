@@ -1,5 +1,4 @@
 import { Page } from "@/components/shell/page-states";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -14,17 +13,15 @@ export default function Loading() {
       <div aria-busy aria-label="Loading">
         <Skeleton className="h-7 w-40" />
         <Skeleton className="mt-2 h-4 w-72 max-w-full" />
-        <Card className="mt-8">
-          <CardContent className="space-y-8">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="space-y-2">
-                <Skeleton className="h-5 w-48" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-5/6" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <div className="mt-8 space-y-8">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+            </div>
+          ))}
+        </div>
       </div>
     </Page>
   );

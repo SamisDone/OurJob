@@ -41,13 +41,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  formatMoved,
-  NOTES_MAX,
-  trackerColumns,
-  type TrackerCard,
-  type TrackerStatus,
-} from "@/lib/jobs/tracker-view";
+import { formatMoved, NOTES_MAX, trackerColumns, type TrackerCard, type TrackerStatus } from "@/lib/jobs/tracker-view";
 import { cn } from "@/lib/utils";
 
 const DESCRIPTION = "Jobs you saved and applied to, from first look to offer.";
@@ -105,7 +99,9 @@ export function TrackerView({
       (stored) => to !== "new" && patch(card.id, { movedAt: stored }),
       () => {
         setCards((all) =>
-          all.some((c) => c.id === card.id) ? all.map((c) => (c.id === card.id ? { ...c, ...before } : c)) : [...all, card],
+          all.some((c) => c.id === card.id)
+            ? all.map((c) => (c.id === card.id ? { ...c, ...before } : c))
+            : [...all, card],
         );
         toast.error("That did not move. Try again.");
       },
@@ -310,9 +306,7 @@ function Card({
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-        <span className="text-muted-foreground">
-          {formatMoved(card.movedAt, now, timeZone)}
-        </span>
+        <span className="text-muted-foreground">{formatMoved(card.movedAt, now, timeZone)}</span>
         {card.tailoringId ? (
           <Link
             href={tailorHref(card.tailoringId)}
@@ -523,7 +517,9 @@ export function TrackerError({ onRetry }: { onRetry?: () => void }) {
       <Alert variant="destructive">
         <CircleAlert />
         <AlertTitle>The tracker did not load.</AlertTitle>
-        <AlertDescription>The database did not answer in time. Your jobs are safe; try again in a moment.</AlertDescription>
+        <AlertDescription>
+          The database did not answer in time. Your jobs are safe; try again in a moment.
+        </AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={onRetry}>
             <RotateCw data-icon="inline-start" />

@@ -96,9 +96,7 @@ export function JobsTable({
           header: "Pay per year",
           sortUndefined: "last",
           cell: ({ row }) => (
-            <span className={cn(!row.original.pay && "text-muted-foreground")}>
-              {formatPay(row.original.pay)}
-            </span>
+            <span className={cn(!row.original.pay && "text-muted-foreground")}>{formatPay(row.original.pay)}</span>
           ),
         }),
         helper.accessor((j) => time(j.postedAt), {

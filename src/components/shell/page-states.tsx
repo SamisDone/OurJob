@@ -53,6 +53,38 @@ export function PageHeader({
   );
 }
 
+/** A titled part of a page. Space and the heading separate sections, with no frame around them. */
+export function PageSection({
+  id,
+  title,
+  description,
+  action,
+  className,
+  children,
+}: {
+  id: string;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={className}>
+      <div className="mb-5 flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h2 id={id} className="text-lg font-semibold tracking-tight">
+            {title}
+          </h2>
+          {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
+        </div>
+        {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 /** Page frame for the simple pages: title, sentence, content. */
 export function PageFrame({
   title,

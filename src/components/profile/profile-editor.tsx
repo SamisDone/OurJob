@@ -370,11 +370,7 @@ function ItemHeader({
         <SourceBadges sources={sources} className="mt-1" />
       </div>
       <div className="flex items-center gap-1">
-        {right && (
-          <span className="mr-2 text-sm text-muted-foreground">
-            {right}
-          </span>
-        )}
+        {right && <span className="mr-2 text-sm text-muted-foreground">{right}</span>}
         <Button variant="ghost" size="icon-sm" aria-label={`Edit ${label}`} onClick={onEdit}>
           <Pencil />
         </Button>
@@ -635,9 +631,7 @@ export function ProfileEditor({ version }: { version: ProfileVersionDto }) {
               <li key={x.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0 text-sm">
                   <p className="font-medium">{x.title}</p>
-                  <p className="text-muted-foreground">
-                    {[x.venue, formatCvDate(x.date)].filter(Boolean).join(", ")}
-                  </p>
+                  <p className="text-muted-foreground">{[x.venue, formatCvDate(x.date)].filter(Boolean).join(", ")}</p>
                   <SourceBadges sources={x.sources} className="mt-1" />
                 </div>
                 <Button
