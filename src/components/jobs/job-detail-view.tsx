@@ -8,7 +8,6 @@ import { Page } from "@/components/shell/page-states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { JobDetail } from "@/lib/jobs/detail";
 import { eligibilityLabel, formatPay, formatPosted, stageLabel } from "@/lib/jobs/view";
@@ -108,69 +107,69 @@ export function JobDetailView({
         </Alert>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
-        <aside className="space-y-8 lg:order-2" aria-label="About this job">
-          <dl className="grid gap-5">
-            <Fact label="Match">
-              <MatchBadge fit={job.fit} />
-            </Fact>
-            <Fact label="Where">
-              <div className="flex flex-wrap items-center gap-2">
-                <span>{job.where}</span>
-                <Badge variant={e.tone}>{e.text}</Badge>
-              </div>
-              {detail.scopeEvidence && (
-                <blockquote className="mt-2 border-l-2 pl-3 text-sm text-muted-foreground">
-                  &ldquo;{detail.scopeEvidence}&rdquo;
-                </blockquote>
-              )}
-            </Fact>
-            <Fact label="Pay">
-              {job.pay ? (
-                <>
-                  {formatPay(job.pay)} a year
-                  {job.pay.approx && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Approx. annual USD
-                      {detail.salaryOriginal ? `, from ${detail.salaryOriginal}` : ""}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <span className="text-muted-foreground">Not listed</span>
-              )}
-            </Fact>
-            <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>
-            <Fact label="Source">
-              {job.sourceUrl && !job.direct ? (
-                <>
-                  Found on{" "}
-                  <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                    {job.source}
-                  </a>
-                </>
-              ) : (
-                job.source
-              )}
-              {job.direct && <span className="text-muted-foreground">, direct from the company</span>}
-              {detail.alsoSeenIn.length > 0 && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Also on{" "}
-                  {detail.alsoSeenIn.map((s, i) => (
-                    <span key={s.url}>
-                      {i > 0 && ", "}
-                      <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                        {s.label}
-                      </a>
-                    </span>
-                  ))}
-                </p>
-              )}
-            </Fact>
-          </dl>
+      {/* Phones read facts, fit, the post, then history; from 1024 px the post fills the left column. */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-14">
+        <dl className="grid gap-5 lg:col-start-2 lg:row-start-1" aria-label="About this job">
+          <Fact label="Match">
+            <MatchBadge fit={job.fit} />
+          </Fact>
+          <Fact label="Where">
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{job.where}</span>
+              <Badge variant={e.tone}>{e.text}</Badge>
+            </div>
+            {detail.scopeEvidence && (
+              <blockquote className="mt-2 border-l-2 pl-3 text-sm text-muted-foreground">
+                &ldquo;{detail.scopeEvidence}&rdquo;
+              </blockquote>
+            )}
+          </Fact>
+          <Fact label="Pay">
+            {job.pay ? (
+              <>
+                {formatPay(job.pay)} a year
+                {job.pay.approx && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {detail.salaryOriginal
+                      ? `Converted to US dollars from ${detail.salaryOriginal}.`
+                      : "Converted to US dollars a year."}
+                  </p>
+                )}
+              </>
+            ) : (
+              <span className="text-muted-foreground">Not listed</span>
+            )}
+          </Fact>
+          <Fact label="Posted">{formatPosted(job.postedAt, now)}</Fact>
+          <Fact label="Source">
+            {job.sourceUrl && !job.direct ? (
+              <>
+                Found on{" "}
+                <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                  {job.source}
+                </a>
+              </>
+            ) : (
+              job.source
+            )}
+            {job.direct && <span className="text-muted-foreground">, direct from the company</span>}
+            {detail.alsoSeenIn.length > 0 && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Also on{" "}
+                {detail.alsoSeenIn.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && ", "}
+                    <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                      {s.label}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
+          </Fact>
+        </dl>
 
-          <Separator />
-
+        <div className="space-y-8 lg:col-start-2 lg:row-start-2">
           <section aria-labelledby="why-fits" className="space-y-3">
             <h2 id="why-fits" className="font-heading text-lg font-medium">
               Why it fits
@@ -204,29 +203,9 @@ export function JobDetailView({
               </p>
             )}
           </section>
+        </div>
 
-          <section aria-labelledby="history" className="space-y-3">
-            <h2 id="history" className="font-heading text-lg font-medium">
-              History
-            </h2>
-            <ol className="space-y-2.5">
-              {detail.history.map((h, i) => (
-                <li key={i} className="grid grid-cols-[8.5rem_1fr] gap-4 text-sm">
-                  <span className="text-muted-foreground">{h.at}</span>
-                  {h.href ? (
-                    <Link href={h.href} className="underline underline-offset-4">
-                      {h.text}
-                    </Link>
-                  ) : (
-                    <span>{h.text}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </aside>
-
-        <section aria-labelledby="post" className="min-w-0 lg:order-1">
+        <section aria-labelledby="post" className="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
           <h2 id="post" className="mb-5 font-heading text-xl font-medium">
             The job post
           </h2>
@@ -243,6 +222,25 @@ export function JobDetailView({
               The source sent no description for this job. Open the posting to read it on the company&apos;s site.
             </p>
           )}
+        </section>
+        <section aria-labelledby="history" className="space-y-3 self-start lg:col-start-2 lg:row-start-3">
+          <h2 id="history" className="font-heading text-lg font-medium">
+            History
+          </h2>
+          <ol className="space-y-2.5">
+            {detail.history.map((h, i) => (
+              <li key={i} className="grid grid-cols-[8.5rem_1fr] gap-4 text-sm">
+                <span className="text-muted-foreground">{h.at}</span>
+                {h.href ? (
+                  <Link href={h.href} className="underline underline-offset-4">
+                    {h.text}
+                  </Link>
+                ) : (
+                  <span>{h.text}</span>
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
     </Page>

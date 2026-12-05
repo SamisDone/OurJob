@@ -582,3 +582,12 @@ Settings promised "Pay in other currencies is converted approximately", but only
 - **Where:** `withAnnualUsd` (`src/lib/pipeline/fx.ts`) fills `annualUsdMin`/`annualUsdMax` on every kept job's salary before it is stored (structured board pay and parsed text) and on pay the model quotes from a post (P4, parsed by code). The table already marks any non-dollar or non-yearly figure "approx.".
 - **Parser:** ranges in the currencies listed in JOB_SOURCES section 12, with comma or dot thousands. "CA$120,000 - CA$150,000" is now Canadian dollars instead of unknown (a test changed accordingly).
 - **Not yet:** showing the original currency next to the dollar figure (PRD F5, "Each job shows"). The job sheet and the job detail page share the pay formatter with the other session's job detail work, so this waits until that lands. The staffing-agency switch was checked too: it works (P4 marks the company, Today hides it).
+
+## 2026-12-05: Job detail page
+
+`/jobs/[id]` is back, built this time (DESIGN.md 5.5). It reads one of his matches with `getJobDetail` (`src/lib/jobs/detail.ts`), which reuses the feed's mapping (`toFeedJob`), so the page and the sheet never disagree. Choices:
+
+- **Any of his matches opens,** not only the last 7 days, so a tracker or history link keeps working. Closed and dismissed jobs say so in an Alert instead of hiding.
+- **Sanitized twice:** the HTML was sanitized when fetched, and is sanitized again when the page loads, so an older row or a sanitizer fix applies without a re-fetch.
+- **No side effect on open:** opening the page does not mark the job seen. A GET that writes would also fire on link prefetch.
+- **The 404 answers 200,** like `/tailor/[id]`: `notFound()` inside the `(screens)` loading boundary starts streaming first. The page shown is the signed-in 404.
