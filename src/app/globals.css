@@ -175,6 +175,10 @@
 
   html {
     @apply font-sans;
+  }
+
+  /* Grayscale smoothing only for light text on dark; the light theme keeps the platform default. */
+  .dark {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
