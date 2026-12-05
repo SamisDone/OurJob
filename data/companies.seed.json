@@ -78,6 +78,12 @@
     "slug": "buildkite"
   },
   {
+    "name": "bunq",
+    "website": "https://www.bunq.com",
+    "ats": "recruitee",
+    "slug": "bunq"
+  },
+  {
     "name": "Calendly",
     "website": "https://calendly.com",
     "ats": "greenhouse",
@@ -282,6 +288,12 @@
     "slug": "hubstaff"
   },
   {
+    "name": "Hugging Face",
+    "website": "https://huggingface.co",
+    "ats": "workable",
+    "slug": "huggingface"
+  },
+  {
     "name": "incident.io",
     "website": "https://incident.io",
     "ats": "ashby",
@@ -298,6 +310,12 @@
     "website": "https://jfrog.com",
     "ats": "greenhouse",
     "slug": "jfrog"
+  },
+  {
+    "name": "Jitterbit",
+    "website": "https://www.jitterbit.com",
+    "ats": "smartrecruiters",
+    "slug": "Jitterbit"
   },
   {
     "name": "Kinsta",
@@ -612,6 +630,12 @@
     "slug": "singlestore"
   },
   {
+    "name": "SmartRecruiters",
+    "website": "https://www.smartrecruiters.com",
+    "ats": "smartrecruiters",
+    "slug": "SmartRecruiters"
+  },
+  {
     "name": "Snyk",
     "website": "https://snyk.io",
     "ats": "ashby",
@@ -696,6 +720,12 @@
     "slug": "tinybird"
   },
   {
+    "name": "TJM Labs",
+    "website": "https://tjmlabs.com",
+    "ats": "workable",
+    "slug": "tjm-labs-1"
+  },
+  {
     "name": "Together AI",
     "website": "https://together.ai",
     "ats": "greenhouse",
@@ -766,6 +796,12 @@
     "website": "https://workato.com",
     "ats": "greenhouse",
     "slug": "workato"
+  },
+  {
+    "name": "WorkMotion",
+    "website": "https://workmotion.com",
+    "ats": "workable",
+    "slug": "workmotion"
   },
   {
     "name": "WorkOS",

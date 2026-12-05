@@ -20,7 +20,8 @@ import type { LLMProvider } from "../src/lib/llm/types";
 import { runDailyPipeline, type Company } from "../src/lib/pipeline/run";
 import { loadSeed, loadWellKnown, upsertSeed } from "../src/lib/pipeline/seed";
 import type { Db } from "../src/lib/profile/store";
-import type { FeedId } from "../src/lib/sources/feeds";
+import { FEEDS, type FeedId } from "../src/lib/sources/feeds";
+import { ADAPTERS } from "../src/lib/sources/boards";
 import type { AtsType } from "../src/lib/sources/types";
 
 config({ path: [".env.local", ".env"], quiet: true });
@@ -31,14 +32,18 @@ const dryRun = !!flag("dry-run");
 const noLlm = !!flag("no-llm") || dryRun;
 const limitCompanies = Number(value("limit-companies")) || undefined;
 const source = value("source") as AtsType | FeedId | undefined;
-if (source && !["greenhouse", "lever", "ashby", "himalayas", "remotive", "jobicy"].includes(source)) {
-  console.error(`Unknown --source=${source}. Use greenhouse, lever, ashby, himalayas, remotive or jobicy.`);
+const SOURCES = [...Object.keys(ADAPTERS), ...Object.keys(FEEDS)];
+if (source && !SOURCES.includes(source)) {
+  console.error(`Unknown --source=${source}. Use ${SOURCES.join(", ")}.`);
   process.exit(1);
 }
 
 // Set by the app's "Run search now" button through the workflow input run_id: the log row it made.
 const runIdInput = process.env.PIPELINE_RUN_ID?.trim();
-const runId = runIdInput && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(runIdInput) ? runIdInput : undefined;
+const runId =
+  runIdInput && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(runIdInput)
+    ? runIdInput
+    : undefined;
 if (runIdInput && !runId) console.warn("PIPELINE_RUN_ID is not a run id; this run logs a row of its own.");
 
 const url = process.env.DATABASE_URL;
@@ -103,8 +108,8 @@ async function main() {
     const summary = await runDailyPipeline(
       {
         db,
-        // Remotive blocks more than 2 requests a minute; the run makes one.
-        http: createPoliteClient({ hostIntervalMs: { "remotive.com": 30_000 } }),
+        // Remotive blocks more than 2 requests a minute (the run makes one); Workable asks for one every 3 s.
+        http: createPoliteClient({ hostIntervalMs: { "remotive.com": 30_000, "apply.workable.com": 3_000 } }),
         provider: null,
         providerFor,
         cache,

@@ -9,7 +9,7 @@ import { normalizeCompanyName } from "./dedupe";
 export const seedCompanySchema = z.object({
   name: z.string().min(1),
   website: z.string().url(),
-  ats: z.enum(["greenhouse", "lever", "ashby"]),
+  ats: z.enum(["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"]),
   slug: z.string().min(1),
 });
 export type SeedCompany = z.infer<typeof seedCompanySchema>;

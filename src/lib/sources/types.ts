@@ -1,7 +1,8 @@
+import type { PoliteClient } from "@/lib/http/polite";
 import type { Attribution, EmploymentType, PostedAtSource, RemoteScope, Salary, Workplace } from "@/lib/jobs/types";
 
 /** The ATS boards with an adapter (docs/JOB_SOURCES.md section 2). */
-export type AtsType = "greenhouse" | "lever" | "ashby";
+export type AtsType = "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "recruitee";
 
 /** One company's board on one ATS. */
 export type Board = { ats: AtsType; slug: string; companyName: string };
@@ -59,4 +60,10 @@ export type BoardAdapter = {
   url(slug: string): string;
   /** Postings in a board response; one the adapter cannot read is skipped. */
   parse(json: unknown): Posting[];
+  /**
+   * For a board that needs more than the one request at `url` (pages, or a
+   * second request per posting for its description). Without it, the run
+   * fetches `url` and calls `parse`.
+   */
+  fetchPostings?(http: PoliteClient, slug: string, now: Date): Promise<Posting[]>;
 };

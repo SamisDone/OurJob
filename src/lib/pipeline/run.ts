@@ -144,7 +144,7 @@ export async function runDailyPipeline(
     // Tier 2 boards run alongside: their hosts are different, and each is called once or a few times.
     const countries = [...new Set(seekers.map((s) => s.prefs.country).filter((c): c is string => !!c))];
     const [fetched, feeds, rates] = await Promise.all([
-      fetchAll(companies, deps.http),
+      fetchAll(companies, deps.http, started),
       fetchFeeds(feedIds, { http: deps.http, countries, now: started }),
       // The day's exchange rates for pay in other currencies; without them that pay stays unknown in dollars.
       fetchUsdRates(deps.http).catch((e: unknown) => {
@@ -180,7 +180,8 @@ export async function runDailyPipeline(
         fresh(j) &&
         prefsList.some((s) => prefilterScore(j, s.profile, s.prefs) > 0 && eligibilityOf(j, s.prefs) !== "ineligible"),
     );
-    stats.jobsFetched = fetched.reduce((n, f) => n + ("jobs" in f ? f.jobs.length : 0), 0) +
+    stats.jobsFetched =
+      fetched.reduce((n, f) => n + ("jobs" in f ? f.jobs.length : 0), 0) +
       okFeeds.reduce((n, f) => n + f.jobs.length, 0);
     stats.jobsStored = relevant.length;
     for (const j of relevant) j.salary = withAnnualUsd(j.salary, rates);
@@ -465,7 +466,7 @@ async function loadCompanies(db: Db): Promise<Company[]> {
   }));
 }
 
-async function fetchAll(companies: Company[], http: PoliteClient): Promise<Fetched[]> {
+async function fetchAll(companies: Company[], http: PoliteClient, at: Date): Promise<Fetched[]> {
   const byAts = new Map<AtsType, Company[]>();
   for (const c of companies) byAts.set(c.ats, [...(byAts.get(c.ats) ?? []), c]);
   const out: Fetched[] = [];
@@ -474,9 +475,11 @@ async function fetchAll(companies: Company[], http: PoliteClient): Promise<Fetch
       const adapter = ADAPTERS[ats];
       for (const company of list) {
         try {
-          const json = await http.getJson<unknown>(adapter.url(company.slug));
+          const postings = adapter.fetchPostings
+            ? await adapter.fetchPostings(http, company.slug, at)
+            : adapter.parse(await http.getJson<unknown>(adapter.url(company.slug)));
           const board = { ats, slug: company.slug, companyName: company.name };
-          out.push({ company, jobs: adapter.parse(json).map((p) => normalizePosting(p, adapter, board)) });
+          out.push({ company, jobs: postings.map((p) => normalizePosting(p, adapter, board)) });
         } catch (e) {
           const error =
             e instanceof PoliteHttpError && e.status === 404

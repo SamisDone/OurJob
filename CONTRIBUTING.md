@@ -16,7 +16,7 @@ Before you start: `pnpm install`, a local Postgres (see "Run it locally" in the 
 
 ## Add a company
 
-Companies whose job board runs on a supported ATS (Greenhouse, Lever or Ashby) go in [`data/companies.seed.json`](data/companies.seed.json), kept in alphabetical order:
+Companies whose job board runs on a supported ATS (Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee) go in [`data/companies.seed.json`](data/companies.seed.json), kept in alphabetical order:
 
 ```json
 {
@@ -31,10 +31,16 @@ Companies whose job board runs on a supported ATS (Greenhouse, Lever or Ashby) g
    - Greenhouse: `boards.greenhouse.io/<slug>` or `job-boards.greenhouse.io/<slug>`
    - Lever: `jobs.lever.co/<slug>`
    - Ashby: `jobs.ashbyhq.com/<slug>`
+   - Workable: `apply.workable.com/<slug>`
+   - SmartRecruiters: `jobs.smartrecruiters.com/<slug>` (the slug is case-sensitive, for example `SmartRecruiters`)
+   - Recruitee: `<slug>.recruitee.com`
 2. **Check it answers.** One request to the board's public API should return JSON with jobs in it:
    - `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs`
    - `https://api.lever.co/v0/postings/<slug>?mode=json`
    - `https://api.ashbyhq.com/posting-api/job-board/<slug>`
+   - `https://apply.workable.com/api/v1/widget/accounts/<slug>`
+   - `https://api.smartrecruiters.com/v1/companies/<slug>/postings`
+   - `https://<slug>.recruitee.com/api/offers/`
 3. **Prefer companies that hire remotely** and, if you can, lesser-known ones that pay well. The famous names are easy to find elsewhere.
 4. Run `pnpm test`: a test checks that the file parses, is in alphabetical order and has no company or board twice.
 
@@ -46,7 +52,7 @@ There are two kinds of adapter, both under `src/lib/sources/`:
 
 | Kind | File | Shape | Examples |
 |---|---|---|---|
-| A company job board (tier 1) | `boards.ts` | `BoardAdapter`: `url(slug)` and `parse(json)` to `Posting[]`; `normalizePosting` does the rest | Greenhouse, Lever, Ashby |
+| A company job board (tier 1) | `boards.ts` | `BoardAdapter`: `url(slug)` and `parse(json)` to `Posting[]`, or `fetchPostings` when a board needs more than one request; `normalizePosting` does the rest | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee |
 | A job board or feed (tier 2) | `feeds.ts` | `FeedAdapter`: `fetch(ctx)` to `NormalizedJob[]`, through `ctx.http` | Himalayas, Jobicy, Remotive |
 
 Steps:
