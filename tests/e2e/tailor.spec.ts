@@ -90,3 +90,125 @@ test("tailoring never spins forever: a silent server or a closed stream ends in 
     "connection closed before the CV was ready",
   );
 });
+
+/** A saved tailoring for this person, made through the API (faster than the paste screen). */
+async function tailored(context: import("@playwright/test").BrowserContext): Promise<string> {
+  const res = await context.request.post("/api/tailor", { data: { jd: JD } });
+  const done = (await res.text())
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as { type: string; id?: string; error?: string })
+    .at(-1);
+  expect(done, JSON.stringify(done)).toMatchObject({ type: "done" });
+  return done!.id!;
+}
+
+test("a bullet can be reworded; wording that adds a number is refused with the reason", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto(`/tailor/${await tailored(context)}`);
+
+  await page.getByRole("tab", { name: "Edit" }).click();
+  await page.getByRole("button", { name: /^Edit: / }).first().click();
+  const box = page.getByLabel("Bullet text");
+  const original = await box.inputValue();
+
+  await box.fill(`${original.replace(/\.$/, "")} for 9,999 customers.`);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const refused = page.getByRole("alert").filter({ hasText: "This wording was not saved." });
+  await expect(refused).toContainText("9,999");
+
+  const shorter = `${original.split(" ").slice(0, 8).join(" ").replace(/[,;:]$/, "")}.`;
+  await box.fill(shorter);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved. The LaTeX and the score are updated.")).toBeVisible();
+  await expect(page.getByRole("button", { name: `Edit: ${shorter}` })).toBeVisible();
+  await page.getByRole("tab", { name: "LaTeX" }).click();
+  await expect(page.getByText(shorter.split(" ").slice(0, 3).join(" ")).first()).toBeVisible();
+});
+
+test("Not for this job hides a missing keyword on this CV, and it can be shown again", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  await page.goto(`/tailor/${await tailored(context)}`);
+
+  await page.getByRole("button", { name: "OpenTelemetry: missing. Options" }).click();
+  await page.getByRole("menuitem", { name: "Not for this job" }).click();
+  await expect(page.getByText("Hidden for this job: OpenTelemetry.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "OpenTelemetry: missing. Options" })).toHaveCount(0);
+
+  // Saved with the CV.
+  await page.reload();
+  // Inside #main: while a page streams in, React keeps a hidden copy of it elsewhere in <body>.
+  const main = page.locator("#main");
+  await expect(main.getByText("Hidden for this job: OpenTelemetry.")).toBeVisible();
+  await main.getByRole("button", { name: "Show it again" }).click();
+  await expect(main.getByRole("button", { name: "OpenTelemetry: missing. Options" })).toBeVisible();
+});
+
+test("Tailor again with other options makes a new CV for the same post", async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000);
+  const user = SHELL_USERS.confirmed;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  const first = await tailored(context);
+  await page.goto(`/tailor/${first}`);
+
+  await page.getByRole("button", { name: "Tailor again" }).click();
+  const dialog = page.getByRole("dialog", { name: "Tailor again" });
+  await dialog.getByRole("radio", { name: "2 pages" }).click();
+  await dialog.getByRole("radio", { name: "Detailed" }).click();
+  await dialog.getByLabel("Emphasis (optional)").fill("Lead with projects");
+  await dialog.getByRole("button", { name: "Tailor again" }).click();
+
+  await expect(page.getByText("Reading the job, in progress")).toBeVisible();
+  await expect(page).toHaveURL(/\/tailor\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  await expect(page).not.toHaveURL(new RegExp(first), { timeout: 30_000 });
+  await expect(page.getByText("Estimated ATS match")).toBeVisible();
+  // The new CV remembers the options.
+  await page.getByRole("button", { name: "Tailor again" }).click();
+  await expect(page.getByRole("dialog").getByRole("radio", { name: "2 pages" })).toBeChecked();
+  await expect(page.getByRole("dialog").getByLabel("Emphasis (optional)")).toHaveValue("Lead with projects");
+});
+
+test("I have this adds the keyword to the profile with where it was used, then tailors again", async ({
+  page,
+  context,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Changes the profile; one run is enough.");
+  test.setTimeout(90_000);
+  const user = SHELL_USERS.editor;
+  await signInAs(context, baseURL!, user.email, user.name, user.id);
+  const first = await tailored(context);
+  await page.goto(`/tailor/${first}`);
+
+  await page.getByRole("button", { name: "GraphQL: missing. Options" }).click();
+  await page.getByRole("menuitem", { name: "I have this" }).click();
+  const sheet = page.getByRole("dialog", { name: "Where have you used GraphQL?" });
+  const add = sheet.getByRole("button", { name: "Add and tailor again" });
+  await expect(add).toBeDisabled();
+  await sheet.getByLabel("Role or project").click();
+  await page.getByRole("option", { name: /Taka Pay/ }).click();
+  await sheet.getByLabel("What you did with it").fill("Built the GraphQL gateway for the merchant dashboard.");
+  await add.click();
+
+  await expect(page.getByText("Added GraphQL to your profile.")).toBeVisible();
+  await expect(page).toHaveURL(/\/tailor\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  await expect(page).not.toHaveURL(new RegExp(first), { timeout: 30_000 });
+  await expect(page.getByRole("list", { name: "Matched keywords" })).toContainText("GraphQL");
+  await expect(page.getByRole("list", { name: "Missing keywords" })).not.toContainText("GraphQL");
+
+  // His line is in his profile, marked as added by him.
+  await page.goto("/profile");
+  await expect(page.getByText("Built the GraphQL gateway for the merchant dashboard.")).toBeVisible();
+});

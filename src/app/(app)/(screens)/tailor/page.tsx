@@ -38,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   return (
     <TailorWorkspace
       initialPost={initialPost}
+      jobId={initialPost ? job : undefined}
       disabled={needsKey}
       notice={
         needsKey && (

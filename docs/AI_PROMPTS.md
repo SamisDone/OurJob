@@ -165,7 +165,7 @@ Rules:
 
 ## P3. Tailor
 
-**Input:** MasterProfile, JobSpec, `matched` (keywords he has, with the profile item IDs that prove each), `gaps` (keywords he lacks), options (pages: 1 or 2, emphasis, tone, spelling US/UK).
+**Input:** MasterProfile, JobSpec, `matched` (keywords he has, with the profile item IDs that prove each), `gaps` (keywords he lacks), options (pages: 1 or 2, emphasis, tone, spelling US/UK). Tone is "concise" (default: cut filler, keep every detail rule F keeps) or "detailed" (keep more of each source bullet's context). Emphasis is his own text from "Tailor again" (max 200 characters); the prompt says it may change order and project choice, never facts or rules, and the validator checks the result as always.
 
 **Output schema: TailoredResume**
 ```ts
@@ -270,6 +270,8 @@ When a bullet from a single source bullet fails 2c or 2d, code puts that source 
 7. **Style:** no em dash (U+2014) and no banned words; auto-fix em dashes to a comma or period in code, flag banned words for the fix loop.
 8. **Length:** estimate rendered length (characters per line heuristic); if over the page target, ask the fix loop to shorten bullets, then drop projects; a role bullet goes only if it is clearly irrelevant.
 9. **Kept experience, each source bullet exactly once:** every source bullet of every role, and of every project on the CV, is used by exactly one tailored bullet. A bullet that only repeats source bullets used earlier is removed (9a); a source bullet left out without a note naming its id with a specific reason is put back in his own words, in code; one with such a note is reported ("Left out from Parcelwise: ..."). Bullets removed for accuracy after the fix loop get such a note automatically. (Counting bullets per item was not enough: a CV once had two bullets from one source and lost the other.)
+
+**His own edits** (`editBullet` in `src/lib/tailor/edit.ts`): after tailoring he may reword any bullet. The whole CV is validated again with original-restoring off, and the edit is refused when that bullet fails 2b (copied job claim), 3 (numbers), 4 (a skill not in his profile), 5 (gap keyword) or the "added" half of 2d. Dropping a detail (2c) and words from the banned list are his choice and allowed. Only that bullet changes (with the em dash fix from 7); the LaTeX and the tailored score are made again.
 
 **Fix loop:** send only the failing items back to the model with the specific errors, max 2 rounds, and no round starts after 30 s (`FIX_BUDGET_MS`). A single-source bullet still failing gets its source text back; anything else still failing is dropped, and the UI lists what was dropped and why in a "Removed for accuracy" panel.
 

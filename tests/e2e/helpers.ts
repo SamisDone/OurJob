@@ -20,6 +20,8 @@ export const E2E_USER = {
 export const SHELL_USERS = {
   fresh: { id: "00000000-0000-4000-8000-000000000002", email: "fresh@example.com", name: "Fresh Person" },
   confirmed: { id: "00000000-0000-4000-8000-000000000003", email: "confirmed@example.com", name: "Nadia Chowdhury" },
+  /** Also Nadia, confirmed; tailor.spec.ts changes her profile ("I have this"), so no other test uses her. */
+  editor: { id: "00000000-0000-4000-8000-000000000004", email: "editor@example.com", name: "Nadia Chowdhury" },
 } as const;
 
 /** Mints an Auth.js session cookie for a fictional person, so tests never call Google. */

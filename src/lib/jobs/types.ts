@@ -41,6 +41,8 @@ export type ValidatorReport = {
   fixRounds: number;
   firstPassClean: boolean;
   timings: { parseMs: number; tailorMs: number; fixMs: number[]; totalMs: number };
+  /** Bullets he reworded himself after tailoring, each checked by the validator again. */
+  edits?: { ref: string; at: string }[];
 };
 
 export type PipelineStats = {

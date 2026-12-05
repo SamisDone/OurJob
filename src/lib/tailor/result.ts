@@ -35,3 +35,30 @@ export function toTailorResult(
       .filter((x): x is { where: string; text: string; reason: string } => x !== null),
   };
 }
+
+/** The bullets of a tailored CV by role and project, with the refs an edit names. */
+export function editableBullets(profile: MasterProfile, t: TailoredResume) {
+  const role = (id: string) => profile.experience.find((e) => e.id === id);
+  const project = (id: string) => profile.projects.find((p) => p.id === id);
+  return [
+    ...t.experience.map((e) => {
+      const r = role(e.experienceId);
+      return {
+        where: r ? `${r.title}, ${r.company}` : "Role",
+        items: e.bullets.map((b, i) => ({ ref: `experience:${e.experienceId}:${i}`, text: b.text })),
+      };
+    }),
+    ...t.projects.map((p) => ({
+      where: project(p.projectId)?.name ?? "Project",
+      items: p.bullets.map((b, i) => ({ ref: `projects:${p.projectId}:${i}`, text: b.text })),
+    })),
+  ].filter((g) => g.items.length);
+}
+
+/** His roles and projects, for "Where have you used it?". */
+export function profilePlaces(profile: MasterProfile) {
+  return [
+    ...profile.experience.map((e) => ({ id: e.id, label: `${e.title}, ${e.company}`, kind: "role" as const })),
+    ...profile.projects.map((p) => ({ id: p.id, label: p.name, kind: "project" as const })),
+  ];
+}

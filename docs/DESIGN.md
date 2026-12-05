@@ -159,7 +159,7 @@ Empty state: "No new matches today. 412 companies checked at 6:32 AM. Add a comp
 ### 5.4 Tailor workspace
 
 ```
-Tailor                                                    [New job post] [Export ▾] [Open in Overleaf]
+Tailor                                   [New job post] [Tailor again] [Export ▾] [Open in Overleaf]
 Your CV for Senior Backend Engineer at Lumen Labs, ready to open in Overleaf.
 
 ┌ [Preview] [LaTeX] [Changes 3] ───────────────┐  ┌ Estimated ATS match ─────────┐
@@ -178,10 +178,11 @@ Your CV for Senior Backend Engineer at Lumen Labs, ready to open in Overleaf.
 - **Before tailoring:** a "Job post" section (no frame) with a Textarea for the job post ("Paste the full job post. Messy text from a select-all is fine."), `Ctrl/Cmd + Enter` to run, and **Tailor my CV** as the one primary button.
 - **Progress:** a section with the named steps, "Reading the job" then "Tailoring your CV" (a check when done, a Spinner while running), and the result layout in skeletons. No spinner-only states.
 - **After tailoring:** from 1280 px, the CV tabs on the left and a 400 px column on the right with the score section above the job post section, no frames. Below that, one column in this order: score, CV, job post.
-- **Tabs:** Preview (the CV on a white sheet at true letter proportions, zoom Fit width / 100% / 125%, "Open full size" in a Dialog, page count), LaTeX (read-only Geist Mono with line numbers and Copy), Changes (reworded, moved, left out, with old wording struck through).
+- **Tabs:** Preview (the CV on a white sheet at true letter proportions, zoom Fit width / 100% / 125%, "Open full size" in a Dialog, page count), LaTeX (read-only Geist Mono with line numbers and Copy), Changes (reworded, moved, left out, with old wording struck through), Edit (every bullet under its role or project heading, each with an Edit button that turns it into a Textarea with Save and Cancel; `Ctrl/Cmd + Enter` saves, `Escape` cancels; refused wording shows a destructive Alert "This wording was not saved." with each reason, and the bullet stays as it was). The demo has no Edit tab.
+- **Tailor again:** an outline button in the header opens a Dialog: Length (1 page / 2 pages) and Tone (Concise / Detailed) as outline ToggleGroups, Emphasis (optional) as an Input ("Lead with projects"), and **Tailor again**. It shows the same three steps, then opens the new CV; the old one stays in Recent. A failure shows a destructive Alert under the header.
 - **Score section** (`ScoreCard`, no frame; the landing page puts a border around it because there it is a sample of the app): "Estimated ATS match", the number out of 100 with the gain over the master CV as a success badge, a Progress bar with points for each part of the score (`AtsReport.components`), then Matched (success badges) and Missing (destructive badges).
 - **Job post section:** the job text in a bordered scroll area with matched words on a `--success-soft` wash and missing words on a `--destructive-soft` wash, as `<mark>` elements. No circles, no underlines.
-- **Missing keyword actions:** "I have this" opens a small Sheet: "Where have you used GraphQL?" with a picker of his roles and projects plus a one-line description. Saved to the master profile as `user_added`, then re-tailor. "Not for this job" hides it.
+- **Missing keyword actions:** on a saved CV each Missing badge is a menu button (badge look, chevron, 28 px tall, 36 px on touch screens) with "I have this" and "Not for this job". "I have this" opens a small Sheet: "Where have you used GraphQL?" with a Select of his roles and projects, "What you did with it" (one line, 10 to 300 characters, it becomes a bullet there) and "It is a" (skill category), then **Add and tailor again**. Saved to the master profile as `user_added` (the skill, that item's tech line, his line as a bullet), then the CV is tailored again. "Not for this job" hides it for this CV; a muted line "Hidden for this job: X." with "Show it again" sits under the list.
 - **Open in Overleaf** is the primary button. After click, toast: "Opened in Overleaf in a new tab." Copy LaTeX and Download .tex sit in an "Export" menu.
 - **CV readability:** the sheet is never drawn narrower than 612 px (9 pt text at 9 px). Where the column is narrower, it scrolls sideways inside its frame, with a note saying so. The sheet matches the pdflatex output: black text, the name in small caps, section headings bold upright, no app colors.
 

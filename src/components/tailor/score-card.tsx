@@ -1,6 +1,13 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ChevronDown, EyeOff, Plus } from "lucide-react";
 import { PageSection } from "@/components/shell/page-states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 
@@ -16,13 +23,23 @@ export function ScoreCard({
   parts,
   matched,
   missing,
+  ignored = [],
+  onHave,
+  onIgnore,
 }: {
   score: number;
   master: number;
   parts: ScorePart[];
   matched: string[];
   missing: string[];
+  /** Missing keywords he hid with "Not for this job". */
+  ignored?: string[];
+  /** A saved CV: each missing keyword opens a menu with "I have this" and "Not for this job". */
+  onHave?: (term: string) => void;
+  onIgnore?: (terms: string[], ignored: boolean) => void;
 }) {
+  const hidden = missing.filter((k) => ignored.includes(k));
+  const shown = missing.filter((k) => !ignored.includes(k));
   return (
     <PageSection
       id="score-h"
@@ -86,18 +103,54 @@ export function ScoreCard({
         </div>
         <div className="space-y-3">
           <h3 className="text-sm font-medium">
-            Missing <span className="text-muted-foreground">{missing.length}</span>
+            Missing <span className="text-muted-foreground">{shown.length}</span>
           </h3>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Missing keywords">
-            {missing.map((k) => (
-              <li key={k}>
-                <Badge variant="destructive">{k}</Badge>
-              </li>
-            ))}
-          </ul>
+          {shown.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5" aria-label="Missing keywords">
+              {shown.map((k) => (
+                <li key={k}>
+                  {onHave && onIgnore ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Badge asChild variant="destructive" className="h-7 cursor-pointer pr-1.5 pointer-coarse:h-9">
+                          <button type="button" aria-label={`${k}: missing. Options`}>
+                            {k}
+                            <ChevronDown data-icon="inline-end" aria-hidden />
+                          </button>
+                        </Badge>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="min-w-44">
+                        <DropdownMenuItem onSelect={() => onHave(k)}>
+                          <Plus />I have this
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onIgnore([k], true)}>
+                          <EyeOff />
+                          Not for this job
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : (
+                    <Badge variant="destructive">{k}</Badge>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="text-sm text-muted-foreground">
-            Missing words stay out of your CV unless your profile shows you have them.
+            {onHave
+              ? "Missing words stay out of your CV unless your profile shows you have them. If you do have one, add where you used it."
+              : "Missing words stay out of your CV unless your profile shows you have them."}
           </p>
+          {hidden.length > 0 && onIgnore && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span>
+                Hidden for this job: {hidden.join(", ")}.
+              </span>
+              <Button variant="link" size="sm" className="h-auto p-0" onClick={() => onIgnore(hidden, false)}>
+                Show {hidden.length === 1 ? "it" : "them"} again
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </PageSection>

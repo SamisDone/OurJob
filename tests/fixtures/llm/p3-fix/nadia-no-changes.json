@@ -1,0 +1,5 @@
+{
+  "_note": "Fictional. The fix loop's answer for Nadia Chowdhury in e2e: no changes, so problems the validator cannot fix itself stay as reported issues.",
+  "match": ["Parcelwise", "<problems>"],
+  "output": { "changes": [] }
+}

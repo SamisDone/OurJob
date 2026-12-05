@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { ApiError, errorResponse, limitPerHour, withUser } from "@/lib/api";
-import { runTailoring } from "@/lib/tailor/service";
+import { retailorOptionsSchema, retailorRequest, runTailoring, type TailorRequest } from "@/lib/tailor/service";
 
 /** Tailoring takes 10 to 30 s with lite; Vercel Hobby allows up to 300 s (checked 2026-10-30). */
 export const maxDuration = 300;
@@ -16,17 +17,29 @@ export type TailorEvent =
   | { type: "done"; id: string }
   | { type: "error"; error: string; status: number };
 
+const bodySchema = z.union([
+  /** "Tailor again" on a saved CV: its job post and job, with these options. */
+  z.object({ from: z.string(), options: retailorOptionsSchema.optional() }),
+  z.object({ jd: z.string(), jobId: z.string().nullish() }),
+]);
+
 /**
- * POST { jd }: tailors his confirmed profile to the pasted job post. The
- * response is a stream of JSON lines: one "stage" event as each step starts,
- * then "done" with the saved tailoring's id, or "error" with copy to show.
+ * POST { jd, jobId? }: tailors his confirmed profile to the pasted job post.
+ * POST { from, options? }: tailors the same post again ("Tailor again").
+ * The response is a stream of JSON lines: one "stage" event as each step
+ * starts, then "done" with the saved tailoring's id, or "error" with copy to show.
  */
 export const POST = withUser(async (req, { user }) => {
-  const body = (await req.json().catch(() => null)) as { jd?: unknown } | null;
-  const jd = typeof body?.jd === "string" ? body.jd.trim() : "";
-  if (jd.length < 80) throw new ApiError(400, "Paste the whole job post. That looks too short to tailor to.");
-  if (jd.length > 40_000)
-    throw new ApiError(400, "That post is longer than 40,000 characters. Paste only the job post.");
+  const body = bodySchema.parse(await req.json().catch(() => null));
+  let request: TailorRequest;
+  if ("from" in body) request = await retailorRequest(user.id, body.from, body.options);
+  else {
+    const jd = body.jd.trim();
+    if (jd.length < 80) throw new ApiError(400, "Paste the whole job post. That looks too short to tailor to.");
+    if (jd.length > 40_000)
+      throw new ApiError(400, "That post is longer than 40,000 characters. Paste only the job post.");
+    request = { jd, jobId: body.jobId };
+  }
   limitPerHour(user.id, "tailor", 30);
 
   const enc = new TextEncoder();
@@ -55,7 +68,7 @@ export const POST = withUser(async (req, { user }) => {
           deadline.signal.addEventListener("abort", () => reject(deadline.signal.reason)),
         );
         const id = await Promise.race([
-          runTailoring(user.id, jd, (stage) => send({ type: "stage", stage }), deadline.signal),
+          runTailoring(user.id, request, (stage) => send({ type: "stage", stage }), deadline.signal),
           stopped,
         ]);
         send({ type: "done", id });

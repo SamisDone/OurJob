@@ -25,6 +25,8 @@ import { ChangesList, type CvChange } from "./changes-list";
 import { LatexView } from "./latex-view";
 import { MarkedPost, type Mark } from "./marked-post";
 import { ScoreCard, type ScorePart } from "./score-card";
+import { BulletEditor, HaveThisSheet, RetailorDialog, type EditableGroup, type Place, type RetailorChoice } from "./tailor-actions";
+import { useTailorRun } from "./use-tailor-run";
 
 const DESCRIPTION = "Paste a job post and get your CV rewritten for it, ready to open in Overleaf.";
 
@@ -41,6 +43,15 @@ export type TailorResult = {
   missing: string[];
   /** Left out or removed for accuracy, with why. */
   removed?: { where: string; text: string; reason: string }[];
+  /** A saved CV (not the demo): what tailoring again, "I have this" and editing bullets need. */
+  saved?: {
+    id: string;
+    bullets: EditableGroup[];
+    /** His roles and projects now, for "I have this". */
+    places: Place[];
+    ignored: string[];
+    options: RetailorChoice;
+  };
 };
 
 /** Before tailoring: one text area for the job post and one button. */
@@ -204,6 +215,38 @@ export function TailorResultView({
 }) {
   const r = result;
   const overleaf = useOverleaf(r.latex);
+  const tailor = useTailorRun();
+  const [have, setHave] = useState<string | null>(null);
+  const [ignored, setIgnored] = useState(r.saved?.ignored ?? []);
+  const saved = r.saved;
+  const again = (o: RetailorChoice) => saved && void tailor.run({ from: saved.id, options: o });
+  const ignore = async (terms: string[], hide: boolean) => {
+    if (!saved) return;
+    const before = ignored;
+    setIgnored(hide ? [...new Set([...ignored, ...terms])] : ignored.filter((t) => !terms.includes(t)));
+    try {
+      for (const term of terms) {
+        const res = await fetch(`/api/tailor/${saved.id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ op: "ignoreGap", term, ignored: hide }),
+        });
+        if (!res.ok) throw new Error();
+      }
+    } catch {
+      setIgnored(before);
+      toast("That was not saved. Try again.");
+    }
+  };
+  const working = (
+    <>
+      for <span className="font-medium text-foreground">{r.job.title}</span> at{" "}
+      <span className="font-medium text-foreground">{r.job.company}</span>
+    </>
+  );
+  if (tailor.step !== null) {
+    return <TailorWorking step={tailor.step} title={title} description={<>Tailoring your CV again {working}.</>} />;
+  }
   const newPost = (children: ReactNode, props: { variant: "ghost"; size?: "sm" }) =>
     newPostHref ? (
       <Button asChild {...props}>
@@ -233,6 +276,7 @@ export function TailorResultView({
               </>,
               { variant: "ghost" },
             )}
+            {saved && <RetailorDialog current={saved.options} onRun={again} />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
@@ -266,11 +310,32 @@ export function TailorResultView({
       />
 
       {above}
+      {tailor.error && (
+        <Alert variant="destructive" role="alert" className="mb-8">
+          <CircleAlert />
+          <AlertTitle>The CV was not tailored again.</AlertTitle>
+          <AlertDescription>{tailor.error}</AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={tailor.clearError}>
+              Dismiss
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
       {/* Phones: score, CV, job post. Wide screens: CV on the left, score and job post on the right. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-12 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="xl:col-start-2 xl:row-start-1">
           <div className="space-y-6">
-            <ScoreCard score={r.score} master={r.master} parts={r.parts} matched={r.matched} missing={r.missing} />
+            <ScoreCard
+              score={r.score}
+              master={r.master}
+              parts={r.parts}
+              matched={r.matched}
+              missing={r.missing}
+              ignored={ignored}
+              onHave={saved ? setHave : undefined}
+              onIgnore={saved ? (terms, hide) => void ignore(terms, hide) : undefined}
+            />
             {r.removed && r.removed.length > 0 && (
               <Alert variant="warning">
                 <CircleAlert />
@@ -296,6 +361,7 @@ export function TailorResultView({
             <TabsTrigger value="changes">
               Changes <span className="text-muted-foreground">{r.changes.length}</span>
             </TabsTrigger>
+            {saved && <TabsTrigger value="edit">Edit</TabsTrigger>}
           </TabsList>
           <TabsContent value="preview">
             <CvPreview doc={r.cv} />
@@ -306,6 +372,11 @@ export function TailorResultView({
           <TabsContent value="changes">
             <ChangesList changes={r.changes} />
           </TabsContent>
+          {saved && (
+            <TabsContent value="edit">
+              <BulletEditor tailoringId={saved.id} groups={saved.bullets} />
+            </TabsContent>
+          )}
         </Tabs>
         <div className="xl:col-start-2 xl:row-start-2">
           <PageSection
@@ -333,6 +404,14 @@ export function TailorResultView({
           </PageSection>
         </div>
       </div>
+      {saved && (
+        <HaveThisSheet
+          term={have}
+          places={saved.places}
+          onOpenChange={(o) => !o && setHave(null)}
+          onSaved={() => again(saved.options)}
+        />
+      )}
     </Page>
   );
 }
