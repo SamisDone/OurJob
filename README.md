@@ -6,6 +6,17 @@ Anyone can try the demo without an account: it tailors the made-up CV of Nadia C
 
 Status: in use; see [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
+![Today: fresh remote jobs ranked by fit, with pay, post date and a match score](docs/screenshots/today.png)
+
+| | |
+|---|---|
+| ![A CV tailored to one job, with its estimated ATS match](docs/screenshots/tailor.png) | ![The tracker, from saved to offer](docs/screenshots/tracker.png) |
+| **Tailor:** your CV rewritten for one job from your own experience, the LaTeX ready for Overleaf, and an estimated ATS match that shows its work. | **Tracker:** the jobs you saved and applied to, with notes and the CV you sent. |
+| ![The companies the daily search checks](docs/screenshots/companies.png) | ![Today on a phone, in the dark theme](docs/screenshots/today-phone.png) |
+| **Companies:** whose own job boards the search checks, and where each one came from. | **On a phone,** in light or dark. |
+
+Every person, company and job in these pictures is made up. `README_SHOTS=1 pnpm exec playwright test tests/e2e/readme-shots.spec.ts --project=desktop --workers=1` takes them again.
+
 ## Run it locally
 
 Requirements: Node.js 22 or newer, pnpm 10, Docker (for a local Postgres).
@@ -43,7 +54,7 @@ docker start ourjob-pg
 pnpm preview:ui
 ```
 
-A browser window opens on `/preview/today` and `/preview/tailor`, signed in as the fictional Nadia Chowdhury. No Google sign-in, API key or `.env.local` is needed: the script starts `next dev` with a throwaway secret and the mock LLM, and mints the session cookie the same way the e2e tests do. Add `?state=loading`, `empty`, `error` or `late` to Today, and `?state=paste` or `working` to Tailor. For the phone layout, open DevTools and pick a phone in the device toolbar. Close the window to stop. If it says another dev server is running, stop that one first (`pnpm dev` in this folder).
+A browser window opens on `/preview/today` and `/preview/tailor` (`/preview/tracker` and `/preview/companies` work too), signed in as the fictional Nadia Chowdhury. No Google sign-in, API key or `.env.local` is needed: the script starts `next dev` with a throwaway secret and the mock LLM, and mints the session cookie the same way the e2e tests do. Add `?state=loading`, `empty`, `error` or `late` to Today, and `?state=paste` or `working` to Tailor. For the phone layout, open DevTools and pick a phone in the device toolbar. Close the window to stop. If it says another dev server is running, stop that one first (`pnpm dev` in this folder).
 
 ## Self-host it
 
@@ -131,8 +142,9 @@ Owners can start a search from the Today screen. Create a [fine-grained personal
 2. In _Settings_, add your own Gemini key (free, from Google AI Studio). Every model call about you uses it.
 3. Add your CV and any of your LinkedIn PDF, GitHub and portfolio, check the profile and confirm it.
 4. Set your search preferences in _Settings_ (country, time zone, minimum pay). The next daily search uses them.
+5. Open _Companies_ to see whose job boards are checked. Add one by pasting its careers page: OurJob finds the board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee, or reads the careers page itself when it publishes its jobs for search engines.
 
-Check that `/design` answers with a 404, and, in _Settings > Storage_, how much of Neon's free 1 GB is used. Each daily search deletes closed jobs older than 90 days that nobody saved or tailored.
+Check that `/design` answers with a 404, how the daily searches went in _Settings > Daily search_, and, in _Settings > Storage_, how much of Neon's free 1 GB is used. Each daily search deletes closed jobs older than 90 days that nobody saved or tailored.
 
 ### Update
 

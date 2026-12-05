@@ -22,6 +22,8 @@ export const SHELL_USERS = {
   confirmed: { id: "00000000-0000-4000-8000-000000000003", email: "confirmed@example.com", name: "Nadia Chowdhury" },
   /** Also Nadia, confirmed; tailor.spec.ts changes her profile ("I have this"), so no other test uses her. */
   editor: { id: "00000000-0000-4000-8000-000000000004", email: "editor@example.com", name: "Nadia Chowdhury" },
+  /** An owner with no profile, for companies.spec.ts: hiding a company saves this person's search preferences. */
+  companies: { id: "00000000-0000-4000-8000-000000000005", email: "companies@example.com", name: "Rumi Haque" },
 } as const;
 
 /** Mints an Auth.js session cookie for a fictional person, so tests never call Google. */

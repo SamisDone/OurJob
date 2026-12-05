@@ -29,6 +29,7 @@ export function activeNavHref(pathname: string): string | null {
   if (under(pathname, "/preview/today")) return "/today";
   if (under(pathname, "/preview/tailor")) return "/tailor";
   if (under(pathname, "/preview/companies")) return "/companies";
+  if (under(pathname, "/preview/tracker")) return "/tracker";
   return [...primaryNav, ...secondaryNav].find((item) => under(pathname, item.href))?.href ?? null;
 }
 

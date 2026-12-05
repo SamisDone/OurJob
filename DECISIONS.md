@@ -715,3 +715,9 @@ The pipeline stats view (BUILD_PLAN Phase 4) is a Settings section for owners, b
 ## 2026-12-05: Well-known flag for every company
 
 The well-known flag was only set by the seed import, so a famous company that arrived through Himalayas, the remoteintech directory or the Companies screen ("Stripe" from a job board) got the lesser-known boost. The daily run now applies `data/well-known-companies.json` to the whole companies table before fetching (one UPDATE that touches only rows whose flag changes), and a name taken off the list loses the flag. The "under 500 open roles" half of the rule (JOB_SOURCES.md section 6) was missing from the ranking; it now uses the open roles from the company's last crawl. A company not crawled yet (a job-board company with no board) counts as small, because nothing says otherwise.
+
+## 2026-12-05: README screenshots, and the shell's main area
+
+The README screenshots (`docs/screenshots/`) are taken by `tests/e2e/readme-shots.spec.ts` from the preview routes only, so every person, company and job in them is fictional (golden rule 5); it is skipped unless `README_SHOTS=1`. Four desktop screens and one phone screen, about 120 KB each.
+
+Taking them showed a layout bug on the real Tracker at desktop widths: the shell's `SidebarInset` is a flex item without `min-w-0`, so once the board hydrated, the main area grew to the board's full width (1440 px next to the 256 px sidebar) and pushed the header's search button past the window. The inset now has `min-w-0` and the board scrolls inside the page as designed. `/preview/tracker` also now marks Tracker in the sidebar and breadcrumbs, like the other previews.

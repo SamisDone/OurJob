@@ -76,7 +76,7 @@ Build in phases. Each phase ends with its done criteria met, tests passing, and 
 - Command palette complete. Built 2026-12-05: Run search now, job search and company search.
 - Data export and delete.
 - Onboarding step 5 (live first search).
-- README with screenshots, a self-host guide (accounts to create, env vars, GitHub secrets, deploy), and a contributor guide for adding companies and sources.
+- README with screenshots, a self-host guide (accounts to create, env vars, GitHub secrets, deploy), and a contributor guide for adding companies and sources. Built 2026-12-05; the screenshots come from `tests/e2e/readme-shots.spec.ts`.
 - Full accessibility pass and Lighthouse pass (performance and accessibility 90+).
 - Final design pass: DESIGN.md section 11 on every screen.
 

@@ -16,7 +16,7 @@ const clean = async (sql: postgres.Sql) => {
   await sql`update search_preferences set data = jsonb_set(data, '{excludedCompanies}',
               coalesce((select jsonb_agg(c) from jsonb_array_elements(data->'excludedCompanies') c
                         where c <> to_jsonb('Quillstack E2E'::text)), '[]'::jsonb))
-            where user_id = ${SHELL_USERS.confirmed.id} and data ? 'excludedCompanies'`;
+            where user_id = ${SHELL_USERS.companies.id} and data ? 'excludedCompanies'`;
 };
 
 const seed = async (sql: postgres.Sql) => {
@@ -32,7 +32,8 @@ test("an owner stops and starts checking a company, confirms its board, hides it
   baseURL,
 }, info) => {
   test.skip(info.project.name === "phone", "Changes shared rows: one project is enough.");
-  const user = SHELL_USERS.confirmed;
+  // A separate person: hiding saves search preferences, which would change the confirmed person's onboarding.
+  const user = SHELL_USERS.companies;
   await signInAs(context, baseURL!, user.email, user.name, user.id);
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   await seed(sql);
@@ -103,8 +104,8 @@ async function ownerFlow(page: Page) {
   await find.fill("Fernway E2E");
   await expect(page.getByRole("row", { name: /Fernway E2E/ })).toHaveCount(0);
 
-  // The command palette finds a company and opens it on this screen.
-  await page.goto("/today");
+  // The command palette finds a company and opens it on the Companies screen.
+  await page.goto("/settings");
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog");
   await palette.getByRole("combobox").fill("quillstack e2e");

@@ -16,6 +16,8 @@ Before you start: `pnpm install`, a local Postgres (see "Run it locally" in the 
 
 ## Add a company
 
+The quickest way, on your own deployment: _Companies > Add a company_, paste the careers page, check the board it finds and track it. That changes only your database. To add a company for everyone who runs OurJob, add it to the seed file as below.
+
 Companies whose job board runs on a supported ATS (Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee) go in [`data/companies.seed.json`](data/companies.seed.json), kept in alphabetical order:
 
 ```json
@@ -44,7 +46,7 @@ Companies whose job board runs on a supported ATS (Greenhouse, Lever, Ashby, Wor
 3. **Prefer companies that hire remotely** and, if you can, lesser-known ones that pay well. The famous names are easy to find elsewhere.
 4. Run `pnpm test`: a test checks that the file parses, is in alphabetical order and has no company or board twice.
 
-The next daily run picks the company up. Companies listed in the [remoteintech directory](https://github.com/remoteintech/remote-jobs) are imported every week with their boards found automatically (`pnpm companies:import --dry-run --limit=20` shows what it finds), so adding a remote company there helps this project and others. A company famous enough that everyone already watches it can also go in `data/well-known-companies.json`: for people who ask for lesser-known companies in their search preferences, the feed ranks those a little higher than the famous ones.
+The next daily run picks the company up. A company whose careers page is not on a supported ATS but publishes schema.org `JobPosting` data for search engines is read through its careers page (the `careers-jsonld` adapter); it cannot go in the seed file, but the weekly import and the Companies screen find it. Companies listed in the [remoteintech directory](https://github.com/remoteintech/remote-jobs) are imported every week with their boards found automatically (`pnpm companies:import --dry-run --limit=20` shows what it finds), so adding a remote company there helps this project and others. A company famous enough that everyone already watches it can also go in `data/well-known-companies.json`: for people who ask for lesser-known companies in their search preferences, the feed ranks those a little higher than the famous ones.
 
 ## Add a job source
 
@@ -53,7 +55,9 @@ There are two kinds of adapter, both under `src/lib/sources/`:
 | Kind | File | Shape | Examples |
 |---|---|---|---|
 | A company job board (tier 1) | `boards.ts` | `BoardAdapter`: `url(slug)` and `parse(json)` to `Posting[]`, or `fetchPostings` when a board needs more than one request; `normalizePosting` does the rest | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee |
+| A careers site with JobPosting data (tier 1) | `careers-jsonld.ts` | a `BoardAdapter` whose slug is the careers page URL | any company site that publishes JSON-LD |
 | A job board or feed (tier 2) | `feeds.ts` | `FeedAdapter`: `fetch(ctx)` to `NormalizedJob[]`, through `ctx.http` | Himalayas, Jobicy, Remotive |
+| An aggregator with a key (tier 3) | `feeds.ts` | a `FeedAdapter` with `tier: 3` and `enabled(ctx)`, which is off without its key | JSearch |
 
 Steps:
 

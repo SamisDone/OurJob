@@ -207,8 +207,8 @@ export function AppShell({
           Skip to content
         </a>
         <AppSidebar user={user} active={activeNavHref(pathname)} />
-        {/* Room for the phone bottom bar. */}
-        <SidebarInset id="main" className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        {/* Room for the phone bottom bar; min-w-0 so a wide child (the tracker board) scrolls inside the page instead of widening it past the window. */}
+        <SidebarInset id="main" className="min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <SiteHeader pathname={pathname} onSearch={() => setPaletteOpen(true)} />
           {children}
         </SidebarInset>
