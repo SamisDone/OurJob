@@ -46,6 +46,7 @@ const resetBoards = () => {
     "jobicy.com/api/jobs": { jobs: [] },
     "remoteok.com/api": [{ legal: "API Terms of Service" }],
     "www.arbeitnow.com/api/job-board-api": { data: [], links: { next: null } },
+    "hn.algolia.com/api/v1/search_by_date": { hits: [] },
     // The day's exchange rates (a real Frankfurter answer); a missing one would show as an "fx" run error.
     "api.frankfurter.dev/v1/latest": read("tests/fixtures/fx/frankfurter-latest-usd.json"),
   };

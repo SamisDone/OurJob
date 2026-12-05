@@ -19,7 +19,7 @@ import type { NormalizedJob } from "./types";
  * a run).
  */
 
-export type FeedId = "himalayas" | "remotive" | "jobicy" | "remoteok" | "arbeitnow" | "weworkremotely";
+export type FeedId = "himalayas" | "remotive" | "jobicy" | "remoteok" | "arbeitnow" | "weworkremotely" | "hackernews";
 
 export type FeedContext = {
   http: PoliteClient;
@@ -459,6 +459,105 @@ export const weworkremotely: FeedAdapter = {
   },
 };
 
+/* Hacker News "Who is hiring?": the monthly thread through the Algolia HN Search API
+   (public, no key). Companies write the posts themselves, first line by convention
+   "Company | Role | Place | REMOTE | Pay | URL". Read by code, not a model: a thread has
+   hundreds of posts and the daily run has no shared key (DECISIONS.md, 2026-12-05). */
+const hnComment = z.object({
+  id: z.number(),
+  created_at: z.string(),
+  text: z.string().nullish(),
+});
+const HN_ROLE =
+  /\b(engineer|engineering|developer|scientist|designer|architect|analyst|manager|lead|sre|devops|founding|cto|head of|intern|researcher|programmer|roles?)\b/i;
+const HN_ONSITE = /\b(onsite|on-site|in[- ]person|in office)\b/i;
+const HN_CAREERS = /careers|jobs|apply|greenhouse|lever\.co|ashbyhq|workable|smartrecruiters|recruitee|workatastartup/i;
+
+export type HnPost = {
+  company: string;
+  roles: string[];
+  /** The parts of the first line that say the job is remote, as written. */
+  remoteText: string[];
+  employment?: string;
+  urls: string[];
+};
+
+/** An attribute value as written in HN's HTML ("https:&#x2F;&#x2F;a.com&#x2F;?x=1&amp;y=2") to plain text. */
+const attrText = (v: string) =>
+  v
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+
+/** The first line of a top-level comment, split on "|". null when it is not a job post. */
+export function parseHnPost(html: string): HnPost | null {
+  const firstHtml = html.split(/<p>/i)[0];
+  const first = htmlToText(sanitizeHtml(firstHtml)).replace(/\s+/g, " ").trim();
+  const parts = first
+    .split("|")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return null;
+  const company = parts[0].replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (!company || company.length > 80) return null;
+  const rest = parts.slice(1);
+  const remoteText = rest.filter((p) => /\bremote\b/i.test(p) && !HN_ONSITE.test(p));
+  const roles = rest.filter((p) => HN_ROLE.test(p) && !/\bremote\b/i.test(p) && !/^https?:/i.test(p));
+  const employment = rest.find((p) => /full[- ]?time|part[- ]?time|contract|intern/i.test(p));
+  const urls = [...html.matchAll(/href="([^"]+)"/gi)]
+    .map((m) => attrText(m[1]))
+    .filter((u) => /^https?:\/\//i.test(u) && !/news\.ycombinator\.com/i.test(u));
+  return { company, roles, remoteText, employment, urls };
+}
+
+export const hackernews: FeedAdapter = {
+  id: "hackernews",
+  tier: 2,
+  label: "Hacker News",
+  async fetch({ http, now }) {
+    const search = await http.getJson<{ hits?: { objectID: string; title?: string }[] }>(
+      "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=5",
+    );
+    const thread = (search.hits ?? []).find((h) => /^Ask HN: Who is hiring\?/i.test(h.title ?? ""));
+    if (!thread) return [];
+    const item = await http.getJson<{ children?: unknown[] }>(`https://hn.algolia.com/api/v1/items/${thread.objectID}`);
+    const out: NormalizedJob[] = [];
+    for (const raw of item.children ?? []) {
+      const p = hnComment.safeParse(raw);
+      if (!p.success || !p.data.text) continue;
+      const c = p.data;
+      const posted = new Date(c.created_at);
+      if (Number.isNaN(posted.getTime()) || now.getTime() - posted.getTime() > FRESH_DAYS * DAY) continue;
+      const post = parseHnPost(c.text!);
+      if (!post || !post.remoteText.length) continue;
+      const { workplace, remoteScope } = locate(post.remoteText, { workplace: "remote" });
+      const link = `https://news.ycombinator.com/item?id=${c.id}`;
+      const careers = post.urls.find((u) => HN_CAREERS.test(u)) ?? post.urls[0];
+      const body = text(c.text!);
+      out.push({
+        source: "hackernews",
+        tier: 2,
+        sourceJobId: String(c.id),
+        companyName: post.company,
+        title: post.roles.length ? post.roles.join(", ").slice(0, 200) : "Multiple roles",
+        ...body,
+        applyUrl: careers ?? link,
+        canonicalUrl: canonicalUrl(link),
+        locationRaw: post.remoteText.join("; "),
+        workplace,
+        remoteScope,
+        employmentType: employmentType(post.employment),
+        salary: parseSalaryText(body.descriptionText.split("\n")[0]),
+        postedAt: posted,
+        postedAtSource: "source_field",
+        attribution: { label: "Hacker News", url: link },
+      });
+    }
+    return out;
+  },
+};
+
 export const FEEDS: Record<FeedId, FeedAdapter> = {
   himalayas,
   remotive,
@@ -466,4 +565,5 @@ export const FEEDS: Record<FeedId, FeedAdapter> = {
   remoteok,
   arbeitnow,
   weworkremotely,
+  hackernews,
 };

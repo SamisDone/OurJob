@@ -633,3 +633,7 @@ Three more tier 2 feeds from JOB_SOURCES.md section 4, coded against real respon
 - **Apply-link resolution cannot use them:** like Himalayas and Jobicy, all three send Apply to their own page, so the company's ATS board is not known from the feed.
 - **Dry runs:** Remote OK, Arbeitnow and We Work Remotely all fetched and ranked real jobs with no errors.
 
+## 2026-12-05: Hacker News "Who is hiring?" read by code, not P6
+
+The last tier 2 source, through the public Algolia HN API (two requests a run: the thread list and the latest "Who is hiring?" thread). The plan was to read each post with the model (P6). Not done: a thread has 170 to 380 posts, the daily run has had no shared Gemini key since everyone brings their own (2026-12-05, free plan), and spending one person's quota on posts for everyone would be wrong. The posts follow a convention instead, "Company | Role | Place | REMOTE | Pay | URL", so `parseHnPost` splits the first line: the company (without "(Series B)" or "(YC P25)"), role parts, remote parts (a part saying remote that does not also say onsite or in person), the employment type, and every link. A post with no remote part is skipped. The remote parts go to the same location rules as every other source, pay is parsed from the first line, and Apply goes to the post's careers or ATS link, else its first link, else the comment. A post is fresh for 7 days after it was written, like any job. Dry run on the December thread: dozens of remote posts ranked, no errors. AI_PROMPTS.md P6 says it is not used.
+

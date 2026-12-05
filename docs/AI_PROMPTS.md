@@ -319,6 +319,8 @@ From MasterProfile, suggest: 3 to 6 target titles he plausibly fits, top 10 skil
 
 ## P6. Hacker News "Who is hiring?" comment parse
 
+**Not used (2026-12-05):** posts are read by code instead (`parseHnPost` in `src/lib/sources/feeds.ts`), because a thread has hundreds of posts and the daily run has no shared key since each person brings their own. The spec below stays for a later version that reads posts the first line does not cover.
+
 **Input:** one top-level comment (HTML stripped).
 
 **Output:** `{ isJobPost: boolean; company?: string; website?: string; careersUrl?: string; roles: { title: string; location?: string; remoteText?: string; salaryText?: string }[]; applyUrl?: string }`.
