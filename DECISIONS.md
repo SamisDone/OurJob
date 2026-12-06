@@ -765,3 +765,9 @@ Finishing it found three more things:
 - **The account avatar is decorative** (`aria-hidden`): its initial came first in the button's name ("N Account: Nadia Chowdhury").
 
 Started in a second session and finished in the main one (the second session stopped answering). The Tailor screen's "New post" button in the job post section, which did the same as "New job post" in the header, is removed in the same change (the design pass's one removal for that screen).
+
+## 2026-12-06: Showcase video in the README
+
+A 2-minute tour (`docs/showcase/ourjob-showcase.mp4`, 1080p, no sound) recorded from a local production build with the e2e data: the landing page, a live demo run on the mock model, the result's score, LaTeX and changes, then the preview routes for Today, Tracker and Companies, the dark theme and the phone layout. Every person, company and job in it is made up. The README shows a still (`docs/showcase/poster.jpg`) that links to the file.
+
+The file lives in the repo, compressed to a few MB, rather than as a GitHub upload: an upload plays inline in the README but needs the GitHub web editor and does not travel with forks. Frames were captured with Chrome's screencast over CDP and joined with ffmpeg; headless Chrome draws no pointer, so the cursor, captions and title cards are overlays injected into the page during recording.

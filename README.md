@@ -6,6 +6,10 @@ Anyone can try the demo without an account: it tailors the made-up CV of Nadia C
 
 Status: in use; see [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
+[![A CV tailored to one job in the demo, with its estimated ATS match. Click to watch the 2-minute video.](docs/showcase/poster.jpg)](docs/showcase/ourjob-showcase.mp4)
+
+**[Watch the 2-minute tour](docs/showcase/ourjob-showcase.mp4)** (MP4, no sound): the demo tailoring a CV, the match score, the LaTeX, then the daily job feed, the tracker, companies, the dark theme and the phone layout.
+
 ![Today: fresh remote jobs ranked by fit, with pay, post date and a match score](docs/screenshots/today.png)
 
 | | |
@@ -15,7 +19,7 @@ Status: in use; see [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 | ![The companies the daily search checks](docs/screenshots/companies.png) | ![Today on a phone, in the dark theme](docs/screenshots/today-phone.png) |
 | **Companies:** whose own job boards the search checks, and where each one came from. | **On a phone,** in light or dark. |
 
-Every person, company and job in these pictures is made up. `README_SHOTS=1 pnpm exec playwright test tests/e2e/readme-shots.spec.ts --project=desktop --workers=1` takes them again.
+Every person, company and job in these pictures and in the video is made up. `README_SHOTS=1 pnpm exec playwright test tests/e2e/readme-shots.spec.ts --project=desktop --workers=1` takes them again.
 
 ## Run it locally
 
